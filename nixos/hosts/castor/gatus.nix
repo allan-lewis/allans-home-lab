@@ -426,6 +426,12 @@
           "[CERTIFICATE_EXPIRATION] > 168h"
           "[BODY] == pat(*pong*)"
         ];
+        extra-labels = {
+          slo_public = "true";
+          slo_name = "Immich";
+          slo_desc = "Photo and video library";
+          slo_url = "https://photos.allanandvaia.com";
+        };
       }
       {
         name = "Trilium";
