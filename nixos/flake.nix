@@ -4,22 +4,23 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-2611.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
-    home-manager-unstable.url = "github:nix-community/home-manager/master";
-    home-manager-unstable.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    #: home-manager hasn't cut a release-26.11 branch yet; track master until it does
+    home-manager-2611.url = "github:nix-community/home-manager/master";
+    home-manager-2611.inputs.nixpkgs.follows = "nixpkgs-2611";
 
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
 
-    sops-nix-unstable.url = "github:Mic92/sops-nix";
-    sops-nix-unstable.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    sops-nix-2611.url = "github:Mic92/sops-nix";
+    sops-nix-2611.inputs.nixpkgs.follows = "nixpkgs-2611";
   };
 
-  outputs = { nixpkgs, nixpkgs-unstable, home-manager, home-manager-unstable, sops-nix, sops-nix-unstable, ... }:
+  outputs = { nixpkgs, nixpkgs-2611, home-manager, home-manager-2611, sops-nix, sops-nix-2611, ... }:
 
   let
     system = "x86_64-linux";
@@ -90,9 +91,9 @@
       regulus = mkHost "regulus" { };
       pollux = mkHost "pollux" { };
       deneb = mkHost "deneb" {
-        nixpkgsFlake = nixpkgs-unstable;
-        homeManagerFlake = home-manager-unstable;
-        sopsNixFlake = sops-nix-unstable;
+        nixpkgsFlake = nixpkgs-2611;
+        homeManagerFlake = home-manager-2611;
+        sopsNixFlake = sops-nix-2611;
         hostNixosVersion = "26.11";
       };
     };
