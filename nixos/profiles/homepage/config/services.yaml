@@ -52,7 +52,7 @@
             username: homepage
             password: "{{HOMEPAGE_VAR_CHECKMK_PASSWORD}}"
     - Gatus:
-        icon: gatus.png
+        icon: sh-gatus.png
         href: https://gatus.nixos.allanshomelab.com
         description: Health dashboard
         widget:
@@ -69,7 +69,7 @@
             password: "{{HOMEPAGE_VAR_GRAFANA_PASSWORD}}"
             fields: ['dashboards', 'datasources']
     - Prometheus:
-        icon: prometheus.png
+        icon: sh-prometheus.png
         href: https://prometheus.nixos.allanshomelab.com
         description: Monitoring/alerting toolkit
         widget:
@@ -125,7 +125,7 @@
             url: https://bazarr.media.allanshomelab.com
             key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
     - Immich:
-        icon: immich.png
+        icon: sh-immich.png
         href: https://photos.allanandvaia.com
         description: Photo and video management
         widget:
@@ -157,7 +157,7 @@
             url: https://lidarr.media.allanshomelab.com
             key: "{{HOMEPAGE_VAR_LIDARR_KEY}}"
     - Plex:
-        icon: plex.png
+        icon: sh-plex.png
         href: https://plex.media.allanshomelab.com
         description: Media server
         widget:
@@ -197,7 +197,7 @@
             url: https://sonarr.media.allanshomelab.com
             key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
     - Tautulli:
-        icon: tautulli.png
+        icon: sh-tautulli.png
         href: https://tautulli.media.allanshomelab.com
         description: Plex monitoring and analytics
         widget:
@@ -226,7 +226,7 @@
             url: https://notes.allanshomelab.com
             key: "{{HOMEPAGE_VAR_TRILIUM_TOKEN}}"
     - Vaultwarden:
-        icon: bitwarden.png
+        icon: sh-bitwarden.png
         href: https://vault.allanshomelab.com
         description: Secrets management
 
@@ -242,7 +242,7 @@
           username: "{{HOMEPAGE_VAR_FRIGATE_USERNAME}}"
           password: "{{HOMEPAGE_VAR_FRIGATE_PASSWORD}}"
     - Homeassistant:
-        icon: home-assistant.png
+        icon: sh-home-assistant.png
         href: https://home.allanshomelab.com
         description: Home automation server
         widget:

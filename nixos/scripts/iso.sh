@@ -11,7 +11,7 @@ OUT=".build/nix-iso/${HOSTNAME}"
 
 USER_NAME="lab"
 STATE_VERSION="26.11"
-NIXPKGS_REF="nixos-unstable"
+NIXPKGS_REF="nixos-26.11"
 
 die() {
   echo "ERROR: $*" >&2
