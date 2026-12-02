@@ -140,11 +140,15 @@ in
 
     services.homelab.tasks.enable = lib.mkDefault true;
 
-    # Ensure dirs exist (do NOT create secret file)
+    # Ensure dirs exist (do NOT create secret file). Skip the password file's
+    # parent when it's under sops-nix's secrets dir: that path is a symlink
+    # sops-nix manages itself, and a "d" tmpfiles rule fights that symlink on
+    # every activation (systemd-tmpfiles errors with "already exists and is
+    # not a directory", which switch-to-configuration treats as a failure).
     systemd.tmpfiles.rules = [
       "d ${cfg.backupDir} 0755 root root -"
-      "d ${builtins.dirOf cfg.passwordFile} 0755 root root -"
-    ];
+    ] ++ lib.optional (builtins.dirOf cfg.passwordFile != "/run/secrets")
+      "d ${builtins.dirOf cfg.passwordFile} 0755 root root -";
 
     services.homelab.tasks.tasks.postgres-db-backup = {
       description = "Homelab Postgres DB backup";

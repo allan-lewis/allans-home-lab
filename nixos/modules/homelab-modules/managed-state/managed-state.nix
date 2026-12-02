@@ -9,6 +9,7 @@ let
     #!${py}/bin/python3
     import os
     import sys
+    import time
     import yaml
     import json
     import fcntl
@@ -22,6 +23,8 @@ let
     DEFAULT_SSH_IDENTITY = ${builtins.toJSON cfg.sshIdentityPath}
     DEFAULT_LOGFILE = "managed-state.log"
     DEFAULT_LOCKFILE = "managed-state.lock"
+    LOCK_WAIT_TIMEOUT_SEC = 60
+    LOCK_POLL_INTERVAL_SEC = 1
     RSYNC_RESTORE_FLAGS = ${builtins.toJSON cfg.restoreRsyncFlags}
     RSYNC_BACKUP_FLAGS = ${builtins.toJSON cfg.backupRsyncFlags}
 
@@ -412,11 +415,20 @@ let
 
 
     def acquire_lock():
+        # The scheduled (default-mode) run and a switch-triggered restore run
+        # can legitimately overlap (e.g. a switch lands on the hourly backup
+        # tick). Wait a bounded amount of time for the other run to finish
+        # its ~second(s)-long rsync pass rather than failing immediately.
         f = open(lockfile_path(), "w", encoding="utf-8")
-        try:
-            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            die("another managed-state run is already in progress")
+        deadline = time.monotonic() + LOCK_WAIT_TIMEOUT_SEC
+        while True:
+            try:
+                fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    die("another managed-state run is already in progress")
+                time.sleep(LOCK_POLL_INTERVAL_SEC)
         f.write(str(os.getpid()))
         f.flush()
         return f
