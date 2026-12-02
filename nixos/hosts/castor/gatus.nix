@@ -360,6 +360,12 @@
           "[CERTIFICATE_EXPIRATION] > 168h"
           "[BODY] == pat(*Frigate*)"
         ];
+        extra-labels = {
+          slo_public = "true";
+          slo_name = "Frigate";
+          slo_desc = "Network video recorder";
+          slo_url = "https://nvr.allanshomelab.com";
+        };
       }
       {
         name = "Allan's Home Lab (www)";
@@ -442,6 +448,12 @@
           "[CERTIFICATE_EXPIRATION] > 168h"
           "[BODY] == pat(*Trilium*)"
         ];
+        extra-labels = {
+          slo_public = "true";
+          slo_name = "Trilium";
+          slo_desc = "Note taking";
+          slo_url = "https://notes.allanshomelab.com";
+        };
       }
       {
         name = "Grafana";
