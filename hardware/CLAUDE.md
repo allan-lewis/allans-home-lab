@@ -24,7 +24,7 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 
 - **Shelf:** `rack-10in/shelf-zimaboard.scad`. The faceplate has hex vents, a stencil name and keystones 11-12; the floor is 6 thick with diamond windows.
 - **Faceplate text:** Big Shoulders Stencil Bold, scaled so "allanshomelab.com" would be 130 wide, inset 0.3 to widen the bridges, with vents as tall as the letters.
-- **Plain panel:** `panel-keystone`, `panel-vanity`, `panel-vent`, `panel-blank` (2U, 1U vent field across the middle) or `panel-solid` (1U, no cutouts).
+- **Plain panel:** `panel-keystone`, `panel-cable-comb` (rear, 9 S-shaped cable slots), `panel-vanity`, `panel-vent`, `panel-blank` (2U, 1U vent field across the middle) or `panel-solid` (1U, no cutouts).
 - **Rail-mounted accessory with no panel:** `hook-cable-loop.scad`, an 18-wide plate with teardrop-topped slots that prints on its side.
 
 `just hw-render rack-10in/<part>.scad [yes]` takes a path relative to `hardware/`.
@@ -45,6 +45,6 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 ## Parts status (as of 2026-10-31)
 
 - **Confirmed in print:** ZimaBoard 2 shelf with the diamond floor; original ZimaBoard fit mock-up; SSD cage prototype.
-- **No print result yet:** `shelf-zimaboard.scad`; `hook-cable-loop.scad`.
+- **No print result yet:** `shelf-zimaboard.scad`; `hook-cable-loop.scad`; `panel-cable-comb.scad`.
 - **Shelved:** the USW-Flex-2.5G-8-PoE mount is good enough as-is, so leave it and its clips alone unless asked. The rear bumps sit several mm behind the switch, and the drop-in clips (2-5 mm) didn't fit.
 - **Cabling for the original ZimaBoard:** its power/SATA adapter is proprietary, so extend on the drive side with male-to-female SATA extenders, not female-to-female.
