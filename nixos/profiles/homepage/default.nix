@@ -37,7 +37,7 @@ in
     configDir = "/var/lib/homepage/config";
     allowedHosts = "homepage.nixos.allanshomelab.com,allanshomelab.com";
     environmentFile = config.sops.secrets.homepage_env.path;
-    image = "ghcr.io/gethomepage/homepage:v2.8.0";
+    image = "ghcr.io/gethomepage/homepage:v2.9.0";
   };
 
   systemd.services.podman-homepage.restartTriggers = [
