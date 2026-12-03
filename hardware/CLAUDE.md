@@ -19,13 +19,14 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 - `lib/keystone.scad`: `keystone_opening()`, `keystone_housing(xs, y, base_z)`.
 - `lib/zimaboard.scad`: `rail(x, z0, z1, height, ramp, width)`, `board_retention()`, `drive_cage()`.
 - `lib/zimaboard2.scad`: retention for the ZimaBoard 2 and its PCIe NVMe card.
+- `lib/rail-mount.scad`: slide-on mount for rear-rail accessories. `rail_base()` (and `rail_base_print()`) is an 18 x 44 x 5 base screwed through one U's holes; `rail_carrier(depth, roof)` is a U that slides down onto it, with its back plate ending `depth` from the rail and a channel behind the base for the screw heads. Exposes `width`, `length`, `base_h` and friends, so including files shouldn't reuse those names.
 
 ## Where to start a new part
 
 - **Shelf:** `rack-10in/shelf-zimaboard.scad`. The faceplate has hex vents, a stencil name and keystones 11-12; the floor is 6 thick with diamond windows.
 - **Faceplate text:** Big Shoulders Stencil Bold, scaled so "allanshomelab.com" would be 130 wide, inset 0.3 to widen the bridges, with vents as tall as the letters.
 - **Plain panel:** `panel-keystone`, `panel-keystone-labeled` (9 ports, engraved labels), `panel-cable-comb` (rear, 9 S-shaped cable slots), `panel-vanity`, `panel-vent`, `panel-blank` (2U, 1U vent field across the middle) or `panel-solid` (1U, no cutouts).
-- **Rail-mounted accessory with no panel:** `hook-cable-loop.scad`, an 18-wide plate with teardrop-topped slots that prints on its side.
+- **Rail-mounted accessory with no panel:** build it on `lib/rail-mount.scad`, as `raceway-rail.scad` (a cable channel cover) and `hook-cable-loop.scad` (a square U for a cable coil) do. Each part file lays out its own base next to the accessory, and the accessory prints standing on its bottom end.
 
 `just hw-render rack-10in/<part>.scad [yes]` takes a path relative to `hardware/`.
 
@@ -40,11 +41,13 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 - **Shelf floors:** use the diamond lattice with 25 mm diamonds and 4 mm struts, solid out to the first whole diamond at the outer edges. It printed well on the ZimaBoard 2 shelf; hexes were slow and the earlier 60 degree windows printed badly.
 - **Ramps:** features starting away from the faceplate need 45 degree ramps (`rail(..., ramp = true)`).
 - **Corner rounding:** keep it under half the thinnest feature, or `offset` erases that feature.
+- **Retention against pulling and twisting:** hooks or catches on thin walls come off, because a pull or a twist springs the wall outward and a part's length is a long lever against a 1-2 mm hook; 45 degree catches make it worse by forcing the wall out. What held on the raceway rail was boxing each wall's foot into a closed slot (floor, inner flange, outer post), so it can only slide. Any flex a detent needs goes into a slit-freed finger, leaving the rest rigid.
+- **Profiles that must be strong or exact:** print standing on end, so each layer holds the whole cross-section; undercuts and hooks then need no overhangs and bend along the layers.
 - **Two boards on one shelf:** two original ZimaBoards side by side collide with keystones 2 and 11.
 
-## Parts status (as of 2026-10-31)
+## Parts status (as of 2026-12-02)
 
-- **Confirmed in print:** ZimaBoard 2 shelf with the diamond floor; original ZimaBoard fit mock-up; SSD cage prototype.
-- **No print result yet:** `shelf-zimaboard.scad`; `hook-cable-loop.scad`; `panel-cable-comb.scad`.
+- **Confirmed in print:** ZimaBoard 2 shelf with the diamond floor; original ZimaBoard fit mock-up; SSD cage prototype; `raceway-rail.scad` and the slide-on `hook-cable-loop.scad` on `lib/rail-mount.scad`, with captured feet and detent fingers.
+- **No print result yet:** `shelf-zimaboard.scad`; `panel-cable-comb.scad`.
 - **Shelved:** the USW-Flex-2.5G-8-PoE mount is good enough as-is, so leave it and its clips alone unless asked. The rear bumps sit several mm behind the switch, and the drop-in clips (2-5 mm) didn't fit.
 - **Cabling for the original ZimaBoard:** its power/SATA adapter is proprietary, so extend on the drive side with male-to-female SATA extenders, not female-to-female.
