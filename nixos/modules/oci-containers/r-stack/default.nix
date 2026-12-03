@@ -158,7 +158,7 @@
   };
 
   virtualisation.oci-containers.containers.transmission = {
-    image = "ghcr.io/linuxserver/transmission:4.1.4@sha256:ebec328b123a430e5b04ff1ff09956d443cac3e37f696c1e7e42ea6f1aad6633";
+    image = "ghcr.io/linuxserver/transmission:4.1.4@sha256:3411e2bbf2bf753c1ad9a5c86b24dfe1d4069b7d171b0fc414826c9a83cf0018";
 
     autoStart = true;
 
