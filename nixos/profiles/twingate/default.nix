@@ -59,7 +59,7 @@ in
 
     services.homelab.twingateConnector = {
       enable = true;
-      image = "twingate/connector:1.96.0@sha256:f02bcac59a7cd1617fcfb63a462b1ac6bcea81c55a54b295ba79373945c7e83a";
+      image = "twingate/connector:1.97.0@sha256:d933874c28b0c164a28fb4a3d036920ee11851fa6b876575f27e9da3e173e358";
       environmentFile = config.sops.templates."twingate-connector.env".path;
     };
   };
