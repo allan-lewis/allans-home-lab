@@ -42,7 +42,7 @@
   };
 
   virtualisation.oci-containers.containers.prowlarr = {
-    image = "ghcr.io/linuxserver/prowlarr:3.1.0@sha256:39f07a8b9d1368ca4bb15c5bcc38e2eca0a7690784d2bbe6595bf4ecb5538b03";
+    image = "ghcr.io/linuxserver/prowlarr:3.1.0@sha256:d79a4a6172a81ea74ddbca6d2fb9206511a3824d44b22d411b802df2570d1181";
 
     autoStart = true;
 
