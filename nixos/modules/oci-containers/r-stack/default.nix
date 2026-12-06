@@ -64,7 +64,7 @@
   };
 
   virtualisation.oci-containers.containers.bazarr = {
-    image = "ghcr.io/linuxserver/bazarr:1.6.2@sha256:6a49c3a85092037e8e4c2f4fa290bd2ce81bfe61004f728715906dfabafd32a1";
+    image = "ghcr.io/linuxserver/bazarr:1.6.2@sha256:84298381bfde2bdae58fd8f9bf70af7852425fc6c61231729ffbc5e0cf96c571";
 
     autoStart = true;
 
