@@ -2,7 +2,7 @@
 
 {
   virtualisation.oci-containers.containers.frigate = {
-    image = "ghcr.io/blakeblackshear/frigate:0.18.3@sha256:d1a3e0008557bb3f3314d442ecd4ba68e9b16ab7872d64612649f7a6e5156635";
+    image = "ghcr.io/blakeblackshear/frigate:0.18.4@sha256:a9e0ec7bddeef8ee1d1b4862104c2986156eece3dbf94727d86e0580c05e6358";
 
     autoStart = true;
 
