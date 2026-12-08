@@ -58,6 +58,18 @@ in
         wget
       ];
 
+      #: nixos-rebuild switch never touches the live kernel hostname (only
+      #: /etc/hostname, for the *next* boot) - normally harmless since a
+      #: host's hostName never changes after its first boot. But a freshly
+      #: cloned VM's very first boot runs the untouched Proxmox template
+      #: (no hostName set), and the first switch against it activates the
+      #: real config live without a reboot, leaving the kernel hostname
+      #: wrong until one happens. Apply it immediately on every activation
+      #: so a first switch is correct right away.
+      system.activationScripts.hostName = lib.mkIf (config.networking.hostName != "") ''
+        ${pkgs.net-tools}/bin/hostname "${config.networking.hostName}"
+      '';
+
       #: nixos-managed directories
       systemd.tmpfiles.rules = [
         "d /home/lab/.config 0755 lab lab -"
