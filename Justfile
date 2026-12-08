@@ -119,6 +119,10 @@ nixos-switch host: all-inventory-build
 nixos-sops-secret secret:
   {{run_prefix}} sops {{secret}}
 
+# Refresh nixos/flake.lock (all inputs, or one with input=<name>) and show the diff
+nixos-flake-update input="":
+  ./nixos/scripts/flake-update.sh "{{input}}"
+
 #############################
 #### TRUENAS ################
 #############################

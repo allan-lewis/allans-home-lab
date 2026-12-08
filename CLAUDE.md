@@ -14,6 +14,7 @@ just all-terraform <host> apply 0     # Terraform dry run; 1 applies (also: dest
 just nixos-check <host>               # check a host's flake config without touching the host
 just nixos-test <host>                # remote build + temporary activation
 just nixos-switch <host>              # remote build + permanent switch
+just nixos-flake-update [input]       # refresh nixos/flake.lock (one input, or all) and print the diff
 just linux-converge "<tags>" "<host>" # Ansible converge of legacy Linux hosts
 just hw-render [path] [yes]           # render OpenSCAD to STL (and PNG with "yes") under hardware/build/
 ```

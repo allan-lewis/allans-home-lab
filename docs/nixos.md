@@ -521,6 +521,20 @@ This repo is designed around repeatability. If something drifts, the preferred r
 
 That does not mean manual debugging never happens. It means the end state should still be brought back under declarative control.
 
+### Keep `flake.lock` Fresh Between Releases
+
+Locking `nixpkgs`/`home-manager`/`sops-nix` to a release branch (e.g. `nixos-26.05`) is not a one-time thing. Those branches keep receiving security fixes and package bumps for the lifetime of the release, but a locked flake only sees them when the lock is explicitly updated — this is independent of, and happens far more often than, moving to a new NixOS version. Nothing in this repo automates it yet: Renovate here only tracks container image digests/versions (`renovate.json`'s `customManagers` regex is scoped to `image = "..."` in `.nix` files), not flake inputs.
+
+Do this periodically (every few weeks is reasonable for a homelab; sooner if a specific CVE prompts it):
+
+1. `just nixos-flake-update` to refresh every input and print the resulting `flake.lock` diff (or `just nixos-flake-update <input-name>` for one input at a time — e.g. just `nixpkgs` — when you want a narrower, easier-to-reason-about diff). During the staged 26.11 rollout this repo pins two parallel tracks per input (`nixpkgs` and `nixpkgs-2611`, etc. — see `CLAUDE.md`'s "Staged version rollouts" note); update whichever track(s) are actually in use rather than assuming one update covers both.
+2. Skim the printed diff — mainly a sanity check that revisions bumped forward on the expected branch, not that a ref silently changed.
+3. `just all-inventory-build` then `just nixos-check <host>` for the fleet (or at least a representative host per track) before touching anything live.
+4. Roll out with `just nixos-switch <host>`, one host at a time rather than all at once — same reasoning as any other fleet change: a bad patch-level bump is rare but easier to isolate one host at a time than fleet-wide.
+5. Commit the `flake.lock` diff with a plain `chore(flake): update inputs`-style message once it's validated.
+
+Note `nixos/template/flake.lock` (the Proxmox VM template/image) and `shared/terraform/roots/host_provisioning/.terraform.lock.hcl` (the Terraform provider) are separate lockfiles with their own update cadence — this process only covers the main `nixos/flake.lock`.
+
 ---
 
 ## Troubleshooting
