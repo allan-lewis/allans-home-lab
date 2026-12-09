@@ -2,7 +2,7 @@
 
 {
   virtualisation.oci-containers.containers.plex = {
-    image = "lscr.io/linuxserver/plex:1.43.5@sha256:a03df1da02040d864973ad52f55f70d593959f4b963489741263b89047a92700";
+    image = "lscr.io/linuxserver/plex:1.43.6@sha256:460c1e6b1660910264f233d329dd9ee78d84685d779458e852e30649f0c255cc";
 
     autoStart = true;
 
