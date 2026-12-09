@@ -19,6 +19,7 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 - `lib/keystone.scad`: `keystone_opening()`, `keystone_housing(xs, y, base_z)`.
 - `lib/zimaboard.scad`: `rail(x, z0, z1, height, ramp, width)`, `board_retention()`, `drive_cage()`.
 - `lib/zimaboard2.scad`: retention for the ZimaBoard 2 and its PCIe NVMe card.
+- `lib/fan80.scad`: 80 mm fan constants (`FAN_SIZE`, `FAN_DEPTH`, `FAN_HOLE_SPACING`) and `fan80_cutout()`, a 2D guarded opening plus horizontally slotted screw holes centered on the origin; `fan80_screw_holes(d)` alone, e.g. for counterbores.
 - `lib/rail-mount.scad`: slide-on mount for rear-rail accessories. `rail_base()` (and `rail_base_print()`) is an 18 x 44 x 5 base screwed through one U's holes; `rail_carrier(depth, roof)` is a U that slides down onto it, with its back plate ending `depth` from the rail and a channel behind the base for the screw heads. Exposes `width`, `length`, `base_h` and friends, so including files shouldn't reuse those names.
 
 ## Where to start a new part
@@ -48,6 +49,6 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 ## Parts status (as of 2026-12-02)
 
 - **Confirmed in print:** ZimaBoard 2 shelf with the diamond floor; original ZimaBoard fit mock-up; SSD cage prototype; `raceway-rail.scad` and the slide-on `hook-cable-loop.scad` on `lib/rail-mount.scad`, with captured feet and detent fingers.
-- **No print result yet:** `shelf-zimaboard.scad`; `panel-cable-comb.scad`.
+- **No print result yet:** `shelf-zimaboard.scad`; `panel-cable-comb.scad`; `panel-fan-80x2.scad` (2U rear panel for two 80 mm fans, counterbored to leave 2 mm under the screw heads); `guard-fan-80.scad` (2 mm intake-side guard for one fan). The panel's mock-up, `panel-fan-80x2-mockup.scad`, fit with round holes but bent the plate slightly, so the holes are now slotted.
 - **Shelved:** the USW-Flex-2.5G-8-PoE mount is good enough as-is, so leave it and its clips alone unless asked. The rear bumps sit several mm behind the switch, and the drop-in clips (2-5 mm) didn't fit.
 - **Cabling for the original ZimaBoard:** its power/SATA adapter is proprietary, so extend on the drive side with male-to-female SATA extenders, not female-to-female.
