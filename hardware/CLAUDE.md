@@ -46,9 +46,9 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 - **Profiles that must be strong or exact:** print standing on end, so each layer holds the whole cross-section; undercuts and hooks then need no overhangs and bend along the layers.
 - **Two boards on one shelf:** two original ZimaBoards side by side collide with keystones 2 and 11.
 
-## Parts status (as of 2026-12-02)
+## Parts status (as of 2026-12-09)
 
-- **Confirmed in print:** ZimaBoard 2 shelf with the diamond floor; original ZimaBoard fit mock-up; SSD cage prototype; `raceway-rail.scad` and the slide-on `hook-cable-loop.scad` on `lib/rail-mount.scad`, with captured feet and detent fingers.
-- **No print result yet:** `shelf-zimaboard.scad`; `panel-cable-comb.scad`; `panel-fan-80x2.scad` (2U rear panel for two 80 mm fans, counterbored to leave 2 mm under the screw heads); `guard-fan-80.scad` (2 mm intake-side guard for one fan). The panel's mock-up, `panel-fan-80x2-mockup.scad`, fit with round holes but bent the plate slightly, so the holes are now slotted.
+- **Confirmed in print:** ZimaBoard 2 shelf with the diamond floor; original ZimaBoard fit mock-up; SSD cage prototype; `raceway-rail.scad` and the slide-on `hook-cable-loop.scad` on `lib/rail-mount.scad`, with captured feet and detent fingers; `panel-fan-80x2.scad` with two NF-A8 fans, counterbored to leave 2 mm under the fan screw heads, and `guard-fan-80.scad` on the intake side. The panel's mock-up, `panel-fan-80x2-mockup.scad`, fit with round holes but bent the plate slightly, so the fan screw holes are slotted 1.5 mm horizontally.
+- **No print result yet:** `shelf-zimaboard.scad`; `panel-cable-comb.scad`.
 - **Shelved:** the USW-Flex-2.5G-8-PoE mount is good enough as-is, so leave it and its clips alone unless asked. The rear bumps sit several mm behind the switch, and the drop-in clips (2-5 mm) didn't fit.
 - **Cabling for the original ZimaBoard:** its power/SATA adapter is proprietary, so extend on the drive side with male-to-female SATA extenders, not female-to-female.
