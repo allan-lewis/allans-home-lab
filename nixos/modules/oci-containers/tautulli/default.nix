@@ -2,7 +2,7 @@
 
 {
   virtualisation.oci-containers.containers.tautulli = {
-    image = "ghcr.io/tautulli/tautulli:v2.19.1@sha256:239cd6dbc429a0eb441bdf88a7a015871e2d4d6e02b6e6039af30c0487528a8e";
+    image = "ghcr.io/tautulli/tautulli:v2.19.2@sha256:cdf46e346a80aede9bdffbec989c79af93e56816f4781d27b6e21a2de0a5fddb";
 
     autoStart = true;
 
