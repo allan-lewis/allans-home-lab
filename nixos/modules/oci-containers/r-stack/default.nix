@@ -42,7 +42,7 @@
   };
 
   virtualisation.oci-containers.containers.prowlarr = {
-    image = "ghcr.io/linuxserver/prowlarr:3.1.0@sha256:d79a4a6172a81ea74ddbca6d2fb9206511a3824d44b22d411b802df2570d1181";
+    image = "ghcr.io/linuxserver/prowlarr:3.1.0@sha256:dd1955e22e17c7a82d6b4c5768dd5d825134f2881f3fcca86d6cead79e27921f";
 
     autoStart = true;
 
@@ -64,7 +64,7 @@
   };
 
   virtualisation.oci-containers.containers.bazarr = {
-    image = "ghcr.io/linuxserver/bazarr:1.6.2@sha256:84298381bfde2bdae58fd8f9bf70af7852425fc6c61231729ffbc5e0cf96c571";
+    image = "ghcr.io/linuxserver/bazarr:1.6.2@sha256:355c460add0e1689cbfafea6bd7d09ef83daab7b85a4139c537245dff9bc8b6b";
 
     autoStart = true;
 
@@ -86,7 +86,7 @@
   };
 
   virtualisation.oci-containers.containers.lidarr = {
-    image = "ghcr.io/linuxserver/lidarr:3.1.6@sha256:f5b694074c3b3bcd2ee5a51c862075b5f287430ee48eb4b82fe637e07708af2d";
+    image = "ghcr.io/linuxserver/lidarr:3.1.6@sha256:4bf29d573ad9090b1ca27aef7072213d9c2a9284d3e8b459909e40d0fe05cb77";
 
     autoStart = true;
 
