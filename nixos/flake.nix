@@ -84,10 +84,20 @@
   {
     nixosConfigurations = {
       antares = mkHost "antares" { };
-      capella = mkHost "capella" { };
+      capella = mkHost "capella" {
+        nixpkgsFlake = nixpkgs-2611;
+        homeManagerFlake = home-manager-2611;
+        sopsNixFlake = sops-nix-2611;
+        hostNixosVersion = "26.11";
+      };
       bellatrix = mkHost "bellatrix" { };
       castor = mkHost "castor" { };
-      regulus = mkHost "regulus" { };
+      regulus = mkHost "regulus" {
+        nixpkgsFlake = nixpkgs-2611;
+        homeManagerFlake = home-manager-2611;
+        sopsNixFlake = sops-nix-2611;
+        hostNixosVersion = "26.11";
+      };
       pollux = mkHost "pollux" { };
       deneb = mkHost "deneb" {
         nixpkgsFlake = nixpkgs-2611;
