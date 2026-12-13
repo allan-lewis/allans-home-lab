@@ -83,7 +83,12 @@
   in
   {
     nixosConfigurations = {
-      antares = mkHost "antares" { };
+      antares = mkHost "antares" {
+        nixpkgsFlake = nixpkgs-2611;
+        homeManagerFlake = home-manager-2611;
+        sopsNixFlake = sops-nix-2611;
+        hostNixosVersion = "26.11";
+      };
       capella = mkHost "capella" {
         nixpkgsFlake = nixpkgs-2611;
         homeManagerFlake = home-manager-2611;
