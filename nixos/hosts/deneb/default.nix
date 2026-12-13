@@ -7,8 +7,8 @@
 
     ../../modules/virtual-machine
 
-    ../../profiles/prometheus-stack
     ../../profiles/homelab-watchman
+    ../../profiles/prometheus-stack
   ];
 
   networking.hostName = hostName;
