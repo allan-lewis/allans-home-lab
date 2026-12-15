@@ -538,8 +538,18 @@
         ];
       }
       {
+        name = "UniFi Gateway";
+        group = "Sites (Network)";
+        url = "https://gateway.unifi.allanshomelab.com";
+        conditions = [
+          "[STATUS] == 200"
+          "[CERTIFICATE_EXPIRATION] > 168h"
+          "[BODY] == pat(*UniFi OS*)"
+        ];
+      }
+      {
         name = "KVM (Sirius)";
-        group = "Sites (KVM)";
+        group = "Sites (Network)";
         url = "https://sirius.kvm.allanshomelab.com";
         conditions = [
           "[STATUS] == 200"
