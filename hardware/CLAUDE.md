@@ -19,6 +19,7 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 - `lib/keystone.scad`: `keystone_opening()`, `keystone_housing(xs, y, base_z)`.
 - `lib/zimaboard.scad`: `rail(x, z0, z1, height, ramp, width)`, `board_retention()`, `drive_cage()`.
 - `lib/zimaboard2.scad`: retention for the ZimaBoard 2 and its PCIe NVMe card.
+- `lib/switch-hub.scad`: `device_retention(pocket)` (side rails, front corner stops, rear lip) for a TL-SG105 switch and a Caseta Smart Hub; `pocket(size, clearance, x, gap)` builds a pocket for any other box-shaped device, `gap` behind the faceplate.
 - `lib/fan80.scad`: 80 mm fan constants (`FAN_SIZE`, `FAN_DEPTH`, `FAN_HOLE_SPACING`) and `fan80_cutout()`, a 2D guarded opening plus horizontally slotted screw holes centered on the origin; `fan80_screw_holes(d)` alone, e.g. for counterbores.
 - `lib/rail-mount.scad`: slide-on mount for rear-rail accessories. `rail_base()` (and `rail_base_print()`) is an 18 x 44 x 5 base screwed through one U's holes; `rail_carrier(depth, roof)` is a U that slides down onto it, with its back plate ending `depth` from the rail and a channel behind the base for the screw heads. Exposes `width`, `length`, `base_h` and friends, so including files shouldn't reuse those names.
 
@@ -36,10 +37,12 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 - **2.5" drive cage:** 69.85 wide + 0.25 per side; 7 thick + 0.4; grooves 2.5 deep; walls and ledges 2.
 - **Original ZimaBoard:** 74.6 x 34.9 x 138.1, with no clearance added because the ruler measurements run long. IceWhale's GLB is distorted, so use it for connector locations only.
 - **ZimaBoard 2:** 77 x 30.8 x 140, with 0.3 clearance per side.
+- **TP-Link TL-SG105:** 100 x 25 x 98 (port face width, height, depth), from TP-Link's spec, with 0.3 clearance per side; confirmed on the mock-up. Its power jack is on the LED side, so it sits 38.1 (1.5") behind the faceplate for the plug.
+- **Lutron Caseta Smart Hub (L-BDG2):** 69.9 x 30.23 x 69.9, from Lutron's spec; the pocket is 0.2 per side smaller than that (69.5 x 69.5), confirmed on the mock-up. It sits with its rear in line with the switch's.
 
 ## Print lessons
 
-- **Shelf floors:** use the diamond lattice with 25 mm diamonds and 4 mm struts, solid out to the first whole diamond at the outer edges. It printed well on the ZimaBoard 2 shelf; hexes were slow and the earlier 60 degree windows printed badly.
+- **Shelf floors:** use the diamond lattice with 25 mm diamonds and 4 mm struts, solid out to the first whole diamond at the outer edges. It printed well on the ZimaBoard 2 shelf; hexes were slow and the earlier 60 degree windows printed badly. With several fields, put them on one grid so rows and columns line up across the shelf, as `shelf-switch-hub.scad` does, rather than centering a `diamond_lattice` in each.
 - **Ramps:** features starting away from the faceplate need 45 degree ramps (`rail(..., ramp = true)`).
 - **Corner rounding:** keep it under half the thinnest feature, or `offset` erases that feature.
 - **Retention against pulling and twisting:** hooks or catches on thin walls come off, because a pull or a twist springs the wall outward and a part's length is a long lever against a 1-2 mm hook; 45 degree catches make it worse by forcing the wall out. What held on the raceway rail was boxing each wall's foot into a closed slot (floor, inner flange, outer post), so it can only slide. Any flex a detent needs goes into a slit-freed finger, leaving the rest rigid.
@@ -48,7 +51,7 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 
 ## Parts status (as of 2026-12-09)
 
-- **Confirmed in print:** ZimaBoard 2 shelf with the diamond floor; original ZimaBoard fit mock-up; SSD cage prototype; `raceway-rail.scad` and the slide-on `hook-cable-loop.scad` on `lib/rail-mount.scad`, with captured feet and detent fingers; `panel-fan-80x2.scad` with two NF-A8 fans, counterbored to leave 2 mm under the fan screw heads, and `guard-fan-80.scad` on the intake side. The panel's mock-up, `panel-fan-80x2-mockup.scad`, fit with round holes but bent the plate slightly, so the fan screw holes are slotted 1.5 mm horizontally.
-- **No print result yet:** `shelf-zimaboard.scad`; `panel-cable-comb.scad`.
+- **Confirmed in print:** ZimaBoard 2 shelf with the diamond floor; switch and hub pockets on `shelf-switch-hub-mockup.scad`; original ZimaBoard fit mock-up; SSD cage prototype; `raceway-rail.scad` and the slide-on `hook-cable-loop.scad` on `lib/rail-mount.scad`, with captured feet and detent fingers; `panel-fan-80x2.scad` with two NF-A8 fans, counterbored to leave 2 mm under the fan screw heads, and `guard-fan-80.scad` on the intake side. The panel's mock-up, `panel-fan-80x2-mockup.scad`, fit with round holes but bent the plate slightly, so the fan screw holes are slotted 1.5 mm horizontally.
+- **No print result yet:** `shelf-zimaboard.scad`; `shelf-switch-hub.scad`; `panel-cable-comb.scad`.
 - **Shelved:** the USW-Flex-2.5G-8-PoE mount is good enough as-is, so leave it and its clips alone unless asked. The rear bumps sit several mm behind the switch, and the drop-in clips (2-5 mm) didn't fit.
 - **Cabling for the original ZimaBoard:** its power/SATA adapter is proprietary, so extend on the drive side with male-to-female SATA extenders, not female-to-female.
