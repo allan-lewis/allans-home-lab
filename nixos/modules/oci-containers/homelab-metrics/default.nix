@@ -2,7 +2,7 @@
 
 {
   services.homelab.containers.homelab-metrics = {
-    image = "docker.io/allanelewis/homelab-metrics:v2026.07.0@sha256:e19acc00c52741bfab0acba6248e4c56e75866c042f605d1bffb636a216dfa46";
+    image = "docker.io/allanelewis/homelab-metrics:v2026.12.0@sha256:3cb556324319b52f9990d70191dbca080f722aabacebcd13c15d763bc6231737";
 
     port = 9102;
 
