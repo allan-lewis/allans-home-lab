@@ -352,8 +352,8 @@
         ];
         extra-labels = {
           slo_public = "true";
-          slo_name = "Allan's Home Lab";
-          slo_desc = "Homelab dashboard";
+          slo_name = "Homelab Dashboard";
+          slo_desc = "Homelab status dashboard";
           slo_url = "https://allanshomelab.com";
         };
       }
