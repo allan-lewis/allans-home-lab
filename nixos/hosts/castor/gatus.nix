@@ -350,6 +350,12 @@
           "[CERTIFICATE_EXPIRATION] > 168h"
           "[BODY] == pat(*Dashboard*)"
         ];
+        extra-labels = {
+          slo_public = "true";
+          slo_name = "Allan's Home Lab";
+          slo_desc = "Homelab dashboard";
+          slo_url = "https://allanshomelab.com";
+        };
       }
       {
         name = "Frigate";
