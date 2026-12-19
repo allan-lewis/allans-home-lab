@@ -110,7 +110,7 @@
   };
 
   virtualisation.oci-containers.containers.radarr = {
-    image = "ghcr.io/linuxserver/radarr:7.0.3@sha256:751d7e70b06fc824806d70b652f08d7ff347cf06725b14460fb36cea03bafd78";
+    image = "ghcr.io/linuxserver/radarr:7.0.3@sha256:36ca305c28b951d6bee129b2f1eb20ad63bc7c03bffa2fcb94413ffdfe0ed09b";
 
     autoStart = true;
 
