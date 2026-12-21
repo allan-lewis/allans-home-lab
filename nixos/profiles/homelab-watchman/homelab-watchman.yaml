@@ -1,0 +1,18 @@
+homelab_watchman:
+    ai_api_key: ENC[AES256_GCM,data:GVof051ZIPWQWYorKK1oLb9WHKK1TGtyYY832iX14cEeE8vcHrRkYruoidbKH7+lCgAfrwl/iWPBhx/GFiWhis4aO4hreOKObCS4HprKQdGdUPkTVt5jeuyWFNnPKxGvXCKaJ/hAJJkU3A==,iv:f5ZL4NCKT6NWe8iVLYXx21DOxJlQx/+7TF9T9NEm3Hs=,tag:qAbjGs6WH+vsnXYrAtJF/A==,type:str]
+    github_token: ENC[AES256_GCM,data:4KENVuIzh+KjTOHHYNr7ClLUfqC7h+n4KyKi+wLcw28sj6+JNPh/SCmatT7n8l44+0akbCjr/u6CKuuUvo6DQxxSwl5foqAPOk0ebSUwrR9s8SpRd08pvWb6cRrT,iv:fFlJVfZPiV+hLkcxw/ixKA/ypph2wzQDTqGGKcavl9g=,tag:krAchpvbjWEQ4Ql2M/wgEg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSByNUI0M05QV3I1SDZ0T0k0
+            Z0ZyaU5HTExnaDJDNHFpdGtybHJBdFRGQUNvCjVyWXp3M0hkbnkxaVlJWFVwU1I5
+            Z2I5ZzhlSUMzc3lkT1pNcGJZOUFkekUKLS0tIHhmek5VcGZXbUVEd0t5aFdFWGRP
+            d3UyVFRhZ2lISERYK3NTaDdJbWw2QXMKes+if4vorjUbH5IkNgKmedqSEfG+bOe/
+            k5nJIR7tGFww+Zdo+95EtIGjf1YddLyw1kQDpX2n2lzbR57mBeYFIQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1rsa3wqfhq3fxjmkqf3809wln39f64qvlqgwxy4usx9jng7t545xs8ts3dp
+    lastmodified: "2026-12-11T23:17:42Z"
+    mac: ENC[AES256_GCM,data:M6WPlkQj7p859Cg00qChiIZtZ3+4d9H2l/3xWyR1mnUKm1cmkMf5NHZ9yhVA4KmijZ5ASknlhBFtQ22e03cSCSQWMtCjr1EnEQy79NnYJ8bpxFxnLtmXgVmR4H8GRUdwa0fM7dZDBusy2FX2iBLUrNg0dHgK3ZtFzFgJqHMNLvo=,iv:M7deE2Z1nEc+1a5vnLLGNypA8PVMRI3rfXjLHbbmDMI=,tag:6baF4l+tK3XJIQPAag1/Nw==,type:str]
+    unencrypted_suffix: _unencrypted
+    version: 3.13.3

@@ -40,6 +40,12 @@
         authentik = false;
       }
       {
+        name = "gateway";
+        host = "gateway.unifi.allanshomelab.com";
+        url = "https://192.168.10.1";
+        authentik = false;
+      }
+      {
         name = "gatus";
         host = "gatus.nixos.allanshomelab.com";
         url = "http://castor.ip.allanshomelab.com:8080";

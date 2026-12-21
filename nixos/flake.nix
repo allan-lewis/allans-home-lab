@@ -9,8 +9,7 @@
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
-    #: home-manager hasn't cut a release-26.11 branch yet; track master until it does
-    home-manager-2611.url = "github:nix-community/home-manager/master";
+    home-manager-2611.url = "github:nix-community/home-manager/release-26.11";
     home-manager-2611.inputs.nixpkgs.follows = "nixpkgs-2611";
 
     sops-nix.url = "github:Mic92/sops-nix";
@@ -84,11 +83,31 @@
   in
   {
     nixosConfigurations = {
-      antares = mkHost "antares" { };
-      capella = mkHost "capella" { };
-      bellatrix = mkHost "bellatrix" { };
+      antares = mkHost "antares" {
+        nixpkgsFlake = nixpkgs-2611;
+        homeManagerFlake = home-manager-2611;
+        sopsNixFlake = sops-nix-2611;
+        hostNixosVersion = "26.11";
+      };
+      capella = mkHost "capella" {
+        nixpkgsFlake = nixpkgs-2611;
+        homeManagerFlake = home-manager-2611;
+        sopsNixFlake = sops-nix-2611;
+        hostNixosVersion = "26.11";
+      };
+      bellatrix = mkHost "bellatrix" {
+        nixpkgsFlake = nixpkgs-2611;
+        homeManagerFlake = home-manager-2611;
+        sopsNixFlake = sops-nix-2611;
+        hostNixosVersion = "26.11";
+      };
       castor = mkHost "castor" { };
-      regulus = mkHost "regulus" { };
+      regulus = mkHost "regulus" {
+        nixpkgsFlake = nixpkgs-2611;
+        homeManagerFlake = home-manager-2611;
+        sopsNixFlake = sops-nix-2611;
+        hostNixosVersion = "26.11";
+      };
       pollux = mkHost "pollux" { };
       deneb = mkHost "deneb" {
         nixpkgsFlake = nixpkgs-2611;

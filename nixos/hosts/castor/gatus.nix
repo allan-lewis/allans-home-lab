@@ -350,6 +350,12 @@
           "[CERTIFICATE_EXPIRATION] > 168h"
           "[BODY] == pat(*Dashboard*)"
         ];
+        extra-labels = {
+          slo_public = "true";
+          slo_name = "Homelab Dashboard";
+          slo_desc = "Homelab status dashboard";
+          slo_url = "https://allanshomelab.com";
+        };
       }
       {
         name = "Frigate";
@@ -538,8 +544,18 @@
         ];
       }
       {
+        name = "UniFi Gateway";
+        group = "Sites (Network)";
+        url = "https://gateway.unifi.allanshomelab.com";
+        conditions = [
+          "[STATUS] == 200"
+          "[CERTIFICATE_EXPIRATION] > 168h"
+          "[BODY] == pat(*UniFi OS*)"
+        ];
+      }
+      {
         name = "KVM (Sirius)";
-        group = "Sites (KVM)";
+        group = "Sites (Network)";
         url = "https://sirius.kvm.allanshomelab.com";
         conditions = [
           "[STATUS] == 200"
