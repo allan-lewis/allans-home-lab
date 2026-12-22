@@ -33,9 +33,10 @@ in
     # buildpack, with /workspace as its working directory. Volume
     # ownership and in-container paths both have to match that exactly,
     # or the app gets permission-denied writing its H2 db/metrics file.
+    # data/ itself is created (and restored/backed up) by the
+    # homelab.managedDirectories entry in profiles/homelab-watchman.
     systemd.tmpfiles.rules = [
       "d /var/lib/homelab-watchman 0755 1002 1001 -"
-      "d /var/lib/homelab-watchman/data 0755 1002 1001 -"
       "d /var/lib/homelab-watchman/metrics 0755 1002 1001 -"
     ];
 
@@ -61,6 +62,11 @@ in
       ];
 
       autoStart = true;
+    };
+
+    systemd.services.podman-watchman = {
+      requires = [ "homelab-task-managed-state-restore.service" ];
+      after = [ "homelab-task-managed-state-restore.service" ];
     };
   };
 }
