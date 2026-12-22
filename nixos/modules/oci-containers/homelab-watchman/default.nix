@@ -53,6 +53,7 @@ in
 
       environment = {
         SPRING_PROFILES_ACTIVE = "server";
+        HOMELAB_WATCHMAN_SCHEDULE_CRON = "0 0 */6 * * *";
       };
 
       environmentFiles = [
