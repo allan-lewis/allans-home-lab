@@ -127,5 +127,18 @@ in
       ];
       relabel_configs = friendlyRelabelConfigs;
     }
+
+    {
+      # Served under /api like the rest of watchman's server API.
+      job_name = "homelab-watchman";
+      metrics_path = "/api/metrics";
+      static_configs = [
+        {
+          targets = [ "pollux.ip.allanshomelab.com:8089" ];
+          labels.__meta_friendly_instance = "pollux";
+        }
+      ];
+      relabel_configs = friendlyRelabelConfigs;
+    }
   ];
 }
