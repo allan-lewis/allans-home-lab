@@ -7,6 +7,7 @@
 
     ../../modules/virtual-machine
 
+    ../../profiles/homelab-watchman
     ../../profiles/prometheus-stack
   ];
 
