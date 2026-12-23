@@ -93,12 +93,8 @@ in
       "x-scheme-handler/https" = [ "google-chrome.desktop" ];
     };
 
-    #: configure hyprland
-    xdg.configFile."hypr/hyprland.conf".text =
-      builtins.replaceStrings
-        [ "\${pkgs.polkit_gnome}" ]
-        [ "${pkgs.polkit_gnome}" ]
-        (builtins.readFile ./dotfiles/hypr/hyprland.conf);
+    #: configure hyprland (>= 0.57 only reads hyprland.lua; hyprlang was removed)
+    xdg.configFile."hypr/hyprland.lua".source = ./dotfiles/hypr/hyprland.lua;
 
     #: configure wallpaper
     home.file."wallpapers/default.png".source = activeTheme.wallpaper;

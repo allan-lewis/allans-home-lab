@@ -42,7 +42,7 @@
   };
 
   virtualisation.oci-containers.containers.prowlarr = {
-    image = "ghcr.io/linuxserver/prowlarr:3.1.0@sha256:dd1955e22e17c7a82d6b4c5768dd5d825134f2881f3fcca86d6cead79e27921f";
+    image = "ghcr.io/linuxserver/prowlarr:3.2.1@sha256:77efc7ec80d94d6b576d1ed59f5c03cfb61ff805dbbc20d89e55838c859d86cb";
 
     autoStart = true;
 
@@ -64,7 +64,7 @@
   };
 
   virtualisation.oci-containers.containers.bazarr = {
-    image = "ghcr.io/linuxserver/bazarr:1.6.2@sha256:355c460add0e1689cbfafea6bd7d09ef83daab7b85a4139c537245dff9bc8b6b";
+    image = "ghcr.io/linuxserver/bazarr:1.6.3@sha256:2d7c552d6fdd3c5da3f95f9c0c8dda9dd67f776ece05678ce3b4322a110853f1";
 
     autoStart = true;
 
@@ -86,7 +86,7 @@
   };
 
   virtualisation.oci-containers.containers.lidarr = {
-    image = "ghcr.io/linuxserver/lidarr:3.1.6@sha256:4bf29d573ad9090b1ca27aef7072213d9c2a9284d3e8b459909e40d0fe05cb77";
+    image = "ghcr.io/linuxserver/lidarr:3.1.6@sha256:6713e0119fc5f56fd3beedd71f2f517a69d205233f0fee49b221fb4e0107f12b";
 
     autoStart = true;
 
@@ -110,7 +110,7 @@
   };
 
   virtualisation.oci-containers.containers.radarr = {
-    image = "ghcr.io/linuxserver/radarr:7.0.3@sha256:751d7e70b06fc824806d70b652f08d7ff347cf06725b14460fb36cea03bafd78";
+    image = "ghcr.io/linuxserver/radarr:7.0.3@sha256:36ca305c28b951d6bee129b2f1eb20ad63bc7c03bffa2fcb94413ffdfe0ed09b";
 
     autoStart = true;
 
@@ -134,7 +134,7 @@
   };
 
   virtualisation.oci-containers.containers.sonarr = {
-    image = "ghcr.io/linuxserver/sonarr:4.0.20@sha256:c36c8bb62f8d935799f49302abe37d5837471db2b0905703cd0eae548fb3a2cf";
+    image = "ghcr.io/linuxserver/sonarr:4.0.20@sha256:3f33f1e94b3d784a5c0a51467d1c9b5ef9a77dd107c6a31444ef3e78a7386606";
 
     autoStart = true;
 
@@ -158,7 +158,7 @@
   };
 
   virtualisation.oci-containers.containers.transmission = {
-    image = "ghcr.io/linuxserver/transmission:4.1.5@sha256:b840053215b1ddd8a5e9e3f8b75e68538b02a26504eac348ae6171c4b8759fda";
+    image = "ghcr.io/linuxserver/transmission:4.1.5@sha256:808ed7f067cc7a14fdfb85eb26e1f7e163b13e0020f802827b47b3ca54cc7778";
 
     autoStart = true;
 

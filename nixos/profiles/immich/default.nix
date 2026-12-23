@@ -1,7 +1,7 @@
 { defaultNasHost, remoteBackupRoot, config, ... }:
 
 let
-  immichVersion = "v3.4.2";
+  immichVersion = "v3.4.3";
 in 
 {
   imports = [
