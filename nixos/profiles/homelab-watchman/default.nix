@@ -32,6 +32,6 @@
   services.homelab.watchman = {
     enable = true;
     environmentFile = config.sops.templates."homelab-watchman.env".path;
-    image = "docker.io/allanelewis/homelab-watchman:v2026.12.6@sha256:bef94fdcbbe0afba8ca6018602c6614b4fc46f7b0404ebbf30b2e12080b980a6";
+    image = "docker.io/allanelewis/homelab-watchman:v2026.12.7@sha256:ff586e8fd7d4b4a6a0cb8be5fb7c990a96365462765ff304215ea2cc00b59bab";
   };
 }
