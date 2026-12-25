@@ -13,7 +13,7 @@ in
 
   config = {
     virtualisation.oci-containers.containers.trilium = {
-      image = "docker.io/triliumnext/trilium:v0.108.1@sha256:a07b23d5e68fa2d685c7eb1bae5d95165a4935911cb09664511ef3bf9c1a23e0";
+      image = "docker.io/triliumnext/trilium:v0.109.0@sha256:a69c83bdc79bcaf4d1aba33eee25984856d82f2ae14cf6fa50e6e6dbb24e170d";
 
       autoStart = true;
 
