@@ -5,6 +5,7 @@
     ./gatus.nix
     ./prometheus.nix
 
+    ../../modules/rex
     ../../modules/virtual-machine
 
     ../../profiles/homelab-watchman
