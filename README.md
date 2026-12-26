@@ -176,11 +176,11 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [x] Build the image with a pinned, checksum-verified prebuilt `trunk` instead of compiling it (builds take 1:15 instead of 5:20), and run it non-root on `distroless/cc-debian12`.
   - [x] Fill in operator in `docs/releasing.md`.
   - [x] After merge: tag `operator/v1.0.0`, check the published image, and set the new image ref in Nix by hand (`restructure/3/pin-operator-image`). `1.0.0`, `1.0`, `1` and `latest` all point to `sha256:30369d3f…`; it runs non-root, and a smoke test against the real Prometheus passes. Pollux switches in Phase 4.
-- [ ] Retire `homelab-dashboard`
+- [x] Retire `homelab-dashboard`
   - [x] Give the old repository a README pointing at `apps/operator/` (pushed straight to its `main`).
   - [x] Remove it from bellatrix's `devCheckouts`. In the homepage bookmarks, replace it with operator (the bookmark change reaches pollux with its Phase 4 switch).
-  - [ ] Archive the GitHub repository. Its Docker Hub secrets were GitHub repository secrets, so they go with it. Leave its images on Docker Hub.
-- [ ] Verify: the bots bump the next operator release. Checking it on pollux is in Phase 4.
+  - [x] Archive the GitHub repository. Its Docker Hub secrets were GitHub repository secrets, so they go with it. Leave its images on Docker Hub.
+- [ ] Verify: Renovate opens a bump PR for the next operator release. It already tracks `homelab-operator 1.0.0@sha256:30369d3f…` in `infra/nixos/profiles/homelab-operator/`. Checking it on pollux is in Phase 4.
 
 ### Phase 4 — Fleet Migration
 
