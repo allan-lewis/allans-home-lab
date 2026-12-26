@@ -168,6 +168,11 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
   - [ ] Import the watchman profile on pollux again.
   - [ ] After merge: switch pollux. Check that castor's `homelab-watchman` scrape job comes up and the `HomelabWatchman*` alerts stay quiet.
 - [ ] Switch pollux to `homelab-operator:1.0.0` once Phase 3 has set the image ref. Check that the public status page and the Authentik login work.
+- [ ] Stop regulus's openvpn secrets logging `removing secret: …` on every switch — `restructure/4/fix-openvpn-secret-paths`
+  - **Cause:** the five secrets in `infra/nixos/profiles/openvpn-gateway/` use custom paths under `/run/secrets/openvpn/`, named differently from the secrets. `/run/secrets` links into sops-nix's generation directory, so each switch finds extra files there and removes them. The tailscale auth key had the same problem; #752 fixed it.
+  - [ ] Drop the custom paths, and point `client.conf`'s `auth-user-pass`, `cert`, `key`, `tls-auth` and `ca` lines at the default secret paths.
+  - [ ] After merge: switch regulus, check that the VPN reconnects and its public IP is still the VPN's, and that a second switch logs no `removing secret` lines.
+- Castor and pollux print `removing secret: tailscale-authkey` once more on their first switch after #752, then never again.
 
 ### Phase 5 — Clean up
 
