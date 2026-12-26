@@ -1,0 +1,94 @@
+# operator (apps/operator): check every change, publish on an operator/vX.Y.Z tag.
+# See docs/releasing.md.
+name: operator
+
+on:
+  pull_request:
+    paths:
+      - apps/operator/**
+      - .github/workflows/operator.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/operator/**
+      - .github/workflows/operator.yml
+    # Path filters don't apply to tag pushes, so every operator tag runs.
+    tags: ['operator/v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: operator-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/operator
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/operator
+      - run: cargo fmt --check
+      # The frontend only compiles for wasm32, so each binary is linted and
+      # tested on its own target.
+      - run: cargo clippy --locked --bin server -- -D warnings
+      - run: cargo clippy --locked --target wasm32-unknown-unknown --bin homelab-operator -- -D warnings
+      - run: cargo test --locked --bin server
+      - name: Build the image
+        run: docker build -t homelab-operator:ci .
+
+  publish:
+    needs: check
+    if: startsWith(github.ref, 'refs/tags/operator/v')
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: allanelewis/homelab-operator
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the version from the tag
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#operator/v}"
+          if ! [[ "$version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "Tag $GITHUB_REF_NAME isn't operator/vX.Y.Z" >&2
+            exit 1
+          fi
+          crate="$(sed -n 's/^version = "\(.*\)"$/\1/p' apps/operator/Cargo.toml | head -n1)"
+          if [ "$crate" != "$version" ]; then
+            echo "Tag says $version but apps/operator/Cargo.toml says $crate; bump Cargo.toml first" >&2
+            exit 1
+          fi
+          {
+            echo "full=$version"
+            echo "minor=${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+            echo "major=${BASH_REMATCH[1]}"
+          } >> "$GITHUB_OUTPUT"
+      - name: Build
+        working-directory: apps/operator
+        run: |
+          docker build \
+            --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
+            --label org.opencontainers.image.revision=${{ github.sha }} \
+            --label org.opencontainers.image.version=${{ steps.version.outputs.full }} \
+            -t "$IMAGE:${{ steps.version.outputs.full }}" .
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Push X.Y.Z, X.Y, X and latest
+        run: |
+          full="$IMAGE:${{ steps.version.outputs.full }}"
+          docker push "$full"
+          for tag in ${{ steps.version.outputs.minor }} ${{ steps.version.outputs.major }} latest; do
+            docker tag "$full" "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done

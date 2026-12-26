@@ -169,8 +169,13 @@ Herald goes first because it's the smallest and changes least. It proves the app
     - return errors instead of panicking in `login`, `logout` and `/api/me`;
     - add a `.dockerignore`, and a README covering purpose, configuration, local runs and deployment.
 - [ ] Release from here — `restructure/3/release-operator`
-  - [ ] Add `.github/workflows/operator.yml`: `cargo test --bin server` and `docker build`, publish on `operator/v*` tags.
-  - [ ] Tag `operator/v1.0.0` and set the new image ref in Nix by hand. Pollux switches in Phase 4.
+  - [x] Add `.github/workflows/operator.yml`:
+    - checks: `cargo fmt --check`, clippy on both binaries, `cargo test --bin server` and `docker build`;
+    - publish on `operator/v*` tags, refusing a tag that doesn't match `Cargo.toml`'s version;
+    - push with the shared `DOCKERHUB_*` secrets.
+  - [x] Build the image with a pinned, checksum-verified prebuilt `trunk` instead of compiling it (builds take 1:15 instead of 5:20), and run it non-root on `distroless/cc-debian12`.
+  - [x] Fill in operator in `docs/releasing.md`.
+  - [ ] After merge: tag `operator/v1.0.0`, check the published image, and set the new image ref in Nix by hand. Pollux switches in Phase 4.
 - [ ] Archive `homelab-dashboard` and remove it from bellatrix's `devCheckouts`. Leave its images on Docker Hub.
 - [ ] Verify: the bots bump the next operator release. Checking it on pollux is in Phase 4.
 
