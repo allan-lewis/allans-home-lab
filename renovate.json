@@ -25,5 +25,21 @@
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
     }
+  ],
+  "packageRules": [
+    {
+      "description": "allanelewis/* images are moving from calendar tags (v2026.12.7) to semver (1.0.0). Keep each scheme to itself so calendar tags never out-sort semver ones. Remove once the old calendar tags are deleted from Docker Hub (restructure Phase 4).",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["allanelewis/**", "docker.io/allanelewis/**"],
+      "matchCurrentValue": "/^v\\d{4}\\.\\d{1,2}\\.\\d+$/",
+      "allowedVersions": "/^v\\d{4}\\.\\d{1,2}\\.\\d+$/"
+    },
+    {
+      "description": "Semver-tagged allanelewis/* images only move to other semver tags (see the rule above).",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["allanelewis/**", "docker.io/allanelewis/**"],
+      "matchCurrentValue": "/^\\d+\\.\\d+\\.\\d+$/",
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/"
+    }
   ]
 }
