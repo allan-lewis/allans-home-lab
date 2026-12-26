@@ -124,7 +124,7 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [ ] After merge: archive the GitHub repository. Leave its images on Docker Hub.
 - [x] Verify on the hosts switched so far:
   - [x] bellatrix, deneb, altair and vega run `homelab-herald:1.0.0` by digest (`sha256:f81a9e42…`), with the old container and Compose project gone.
-  - [x] Prometheus still scrapes `homelab_public_ip_*` and `nixos_system_*` from every target, and records `herald_build_info` for bellatrix. Deneb, altair and vega aren't scrape targets.
+  - [x] Prometheus still scrapes `homelab_public_ip_*` and `nixos_system_*` from every target, and records `herald_build_info` for bellatrix. Deneb, altair and vega are sandboxes and aren't scraped, by design.
   - [x] A change that only touches `infra/` doesn't trigger the herald workflow: merging #751 ran no herald job.
 
 ### Phase 2 — `homelab-watchman` → `apps/watchman/`
