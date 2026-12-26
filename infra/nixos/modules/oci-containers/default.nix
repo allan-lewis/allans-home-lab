@@ -2,7 +2,7 @@
 
 {
   imports = [
-    ./homelab-metrics
+    ./homelab-herald
     ./podman.nix
   ];
 }

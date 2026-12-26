@@ -1,0 +1,47 @@
+---
+# herald (apps/herald) replaced homelab-metrics. Remove the old Compose
+# project first: its container holds port 9102, so the new one can't start
+# alongside it. Both steps are no-ops once the old project is gone.
+- name: Check for the old homelab-metrics Compose project
+  ansible.builtin.stat:
+    path: /opt/docker-compose/homelab-metrics/docker-compose.yaml
+  register: old_homelab_metrics
+
+- name: Stop and remove the old homelab-metrics container
+  ansible.builtin.command:
+    cmd: docker compose down --remove-orphans
+    chdir: /opt/docker-compose/homelab-metrics
+  when: old_homelab_metrics.stat.exists
+
+- name: Remove the old homelab-metrics project directory
+  ansible.builtin.file:
+    path: /opt/docker-compose/homelab-metrics
+    state: absent
+
+- name: Ensure homelab-herald project directory exists
+  ansible.builtin.file:
+    path: /opt/docker-compose/homelab-herald
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Render homelab-herald compose file
+  ansible.builtin.template:
+    src: homelab-herald.compose.yaml.j2
+    dest: /opt/docker-compose/homelab-herald/docker-compose.yaml
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Pull homelab-herald image
+  ansible.builtin.shell:
+    cmd: docker compose pull
+    chdir: /opt/docker-compose/homelab-herald
+  changed_when: false
+
+- name: Start homelab-herald container
+  ansible.builtin.shell:
+    cmd: docker compose up -d
+    chdir: /opt/docker-compose/homelab-herald
+  changed_when: false
