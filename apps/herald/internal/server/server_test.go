@@ -25,22 +25,20 @@ func get(t *testing.T, h http.Handler, method, path string) *httptest.ResponseRe
 
 func TestHealthz(t *testing.T) {
 	var seen string
-	for _, mode := range []Mode{Direct, Proxy} {
-		h := NewHandler(mode, metricsStub(&seen))
-		rec := get(t, h, http.MethodGet, "/healthz")
-		if rec.Code != http.StatusOK || rec.Body.String() != healthBody ||
-			rec.Header().Get("Content-Type") != "application/json" {
-			t.Fatalf("mode %d: /healthz = %d %q %q", mode, rec.Code, rec.Body, rec.Header())
-		}
-		if seen != "" {
-			t.Fatalf("mode %d: /healthz reached the metrics handler", mode)
-		}
+	h := NewHandler(metricsStub(&seen))
+	rec := get(t, h, http.MethodGet, "/healthz")
+	if rec.Code != http.StatusOK || rec.Body.String() != healthBody ||
+		rec.Header().Get("Content-Type") != "application/json" {
+		t.Fatalf("/healthz = %d %q %q", rec.Code, rec.Body, rec.Header())
+	}
+	if seen != "" {
+		t.Fatal("/healthz reached the metrics handler")
 	}
 }
 
-func TestDirectMode(t *testing.T) {
+func TestRoutes(t *testing.T) {
 	var seen string
-	h := NewHandler(Direct, metricsStub(&seen))
+	h := NewHandler(metricsStub(&seen))
 
 	if rec := get(t, h, http.MethodGet, "/metrics"); rec.Code != http.StatusOK || seen != "/metrics" {
 		t.Fatalf("/metrics = %d, handler saw %q", rec.Code, seen)
@@ -48,17 +46,6 @@ func TestDirectMode(t *testing.T) {
 	for _, path := range []string{"/", "/metrics/extra", "/favicon.ico"} {
 		if rec := get(t, h, http.MethodGet, path); rec.Code != http.StatusNotFound {
 			t.Errorf("%s = %d, want 404", path, rec.Code)
-		}
-	}
-}
-
-func TestProxyModeForwardsEveryOtherPath(t *testing.T) {
-	var seen string
-	h := NewHandler(Proxy, metricsStub(&seen))
-	for _, path := range []string{"/metrics", "/", "/anything"} {
-		seen = ""
-		if rec := get(t, h, http.MethodGet, path); rec.Code != http.StatusOK || seen != path {
-			t.Errorf("%s = %d, handler saw %q", path, rec.Code, seen)
 		}
 	}
 }

@@ -15,7 +15,7 @@ func TestLoadDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	if cfg.Port != DefaultPort || cfg.PublicIPURL != DefaultPublicIPURL ||
-		cfg.PublicIPInterval != DefaultPublicIPInterval || cfg.NixOSMetrics || cfg.Proxying() {
+		cfg.PublicIPInterval != DefaultPublicIPInterval || cfg.NixOSMetrics {
 		t.Fatalf("unexpected defaults: %+v", cfg)
 	}
 }
@@ -31,16 +31,6 @@ func TestLoadOverrides(t *testing.T) {
 	}
 	if cfg.Port != 9203 || !cfg.NixOSMetrics || cfg.PublicIPURL != "http://127.0.0.1:8080/ip" {
 		t.Fatalf("overrides not applied: %+v", cfg)
-	}
-}
-
-func TestLoadProxyMode(t *testing.T) {
-	cfg, err := Load(env(map[string]string{"FORWARD_METRICS_URL": "http://localhost:9100"}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !cfg.Proxying() || cfg.ForwardURL.Host != "localhost:9100" {
-		t.Fatalf("proxy mode not configured: %+v", cfg)
 	}
 }
 
@@ -61,15 +51,12 @@ func TestLoadRejectsBadValues(t *testing.T) {
 		vars    map[string]string
 		mention string
 	}{
-		"non-numeric port":    {map[string]string{"PORT": "http"}, "PORT"},
-		"port out of range":   {map[string]string{"PORT": "70000"}, "PORT"},
-		"port zero":           {map[string]string{"PORT": "0"}, "PORT"},
-		"forward URL scheme":  {map[string]string{"FORWARD_METRICS_URL": "localhost:9100"}, "FORWARD_METRICS_URL"},
-		"forward URL no host": {map[string]string{"FORWARD_METRICS_URL": "http://"}, "FORWARD_METRICS_URL"},
-		"typo in bool":        {map[string]string{"ENABLE_NIXOS_METRICS": "ture"}, "ENABLE_NIXOS_METRICS"},
-		"public IP URL":       {map[string]string{"PUBLIC_IP_URL": "ftp://example.com"}, "PUBLIC_IP_URL"},
-		"proxy with nixos": {map[string]string{
-			"FORWARD_METRICS_URL": "http://localhost:9100", "ENABLE_NIXOS_METRICS": "true"}, "ENABLE_NIXOS_METRICS"},
+		"non-numeric port":   {map[string]string{"PORT": "http"}, "PORT"},
+		"port out of range":  {map[string]string{"PORT": "70000"}, "PORT"},
+		"port zero":          {map[string]string{"PORT": "0"}, "PORT"},
+		"removed proxy mode": {map[string]string{"FORWARD_METRICS_URL": "http://localhost:9100"}, "FORWARD_METRICS_URL"},
+		"typo in bool":       {map[string]string{"ENABLE_NIXOS_METRICS": "ture"}, "ENABLE_NIXOS_METRICS"},
+		"public IP URL":      {map[string]string{"PUBLIC_IP_URL": "ftp://example.com"}, "PUBLIC_IP_URL"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {

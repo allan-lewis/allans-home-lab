@@ -22,7 +22,8 @@ Go comes from the `devops` NixOS profile on bellatrix. There's no per-project de
 - **Keep output identical when refactoring.** Before changing collection code, compare `/metrics` from the old and new builds on bellatrix. That's how the rewrite from homelab-metrics was checked.
   - Bellatrix already runs the deployed herald on 9102, so use another port.
   - The public IP is real data; don't paste it into PRs or commits.
-- **Environment variable names predate the rename** (`PORT`, `ENABLE_NIXOS_METRICS`, `FORWARD_METRICS_URL`) and are set by the NixOS module and the Ansible template. Don't rename them without updating both.
+- **Environment variable names predate the rename** (`PORT`, `ENABLE_NIXOS_METRICS`) and are set by the NixOS module and the Ansible template. Don't rename them without updating both.
+- **Proxy mode was removed on purpose.** It was unused. `FORWARD_METRICS_URL` is rejected at startup; don't bring the feature back without a real need.
 - **No global state.** Collectors register on a registry built in `main.go`'s `newRegistry`, and background work takes a context. The original code registered metrics and started its refresh loop from `init()`, which made it untestable; don't reintroduce that.
 - **The NixOS reader must degrade, not fail.**
   - It legitimately sees a current system with no generation link (after `nixos-rebuild test`), and a booted generation that has been garbage-collected. Both report generation `0` rather than an error.

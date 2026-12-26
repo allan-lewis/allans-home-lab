@@ -41,7 +41,7 @@ The `nixos_system_*` metrics only appear when `ENABLE_NIXOS_METRICS` is on.
 |---|---|
 | `GET /metrics` | The metrics above, in Prometheus text format. |
 | `GET /healthz` | `{"status":"ok"}` while the process is serving. Collection problems show up in the metrics, not here. |
-| anything else | `404` (in proxy mode, everything except `/healthz` is forwarded; see below). |
+| anything else | `404` |
 
 ## Configuration
 
@@ -51,16 +51,11 @@ herald is configured entirely by environment variables. Malformed values stop it
 |---|---|---|
 | `PORT` | `9102` | Port to listen on. Prometheus scrapes 9102 on every host. |
 | `ENABLE_NIXOS_METRICS` | off | `true`/`yes`/`on`/`1` turns on the NixOS collector. Only use it on NixOS hosts, with `/nix/var/nix/profiles` and `/run` mounted read-only at the same paths. |
-| `FORWARD_METRICS_URL` | unset | Proxy mode: forward every request except `/healthz` to this URL's `/metrics`, and collect nothing locally. Can't be combined with `ENABLE_NIXOS_METRICS`. |
 | `PUBLIC_IP_URL` | `https://icanhazip.com` | Plain-text service that returns the caller's public IP. Override it for local testing. |
 
 The command itself takes no arguments except `--version`.
 
-### Proxy mode
-
-Proxy mode lets a host whose exporter can't listen on 9102 still be scraped there: herald listens on 9102 and relays to the other exporter. Upstream failures return `502`.
-
-No host uses it today. The Ansible template still supports it (`homelab_metrics_forward_url`), so it's kept.
+homelab-metrics also had a proxy mode (`FORWARD_METRICS_URL`) that relayed another exporter's metrics on 9102. Nothing used it, so herald dropped it. herald refuses to start if that variable is still set, so a leftover setting can't go unnoticed.
 
 ## Build and run locally
 
@@ -112,5 +107,4 @@ Until the first `herald/v1.0.0` release, hosts keep running the old `allanelewis
 | `internal/config` | Environment variable parsing and validation. |
 | `internal/publicip` | The public IP lookup and its two metrics. |
 | `internal/nixos` | The NixOS generation reader (`Read`) and its Prometheus collector. |
-| `internal/proxy` | Proxy mode. |
 | `internal/server` | HTTP routes. |

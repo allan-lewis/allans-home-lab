@@ -17,7 +17,6 @@ import (
 
 	"github.com/allan-lewis/allans-home-lab/apps/herald/internal/config"
 	"github.com/allan-lewis/allans-home-lab/apps/herald/internal/nixos"
-	"github.com/allan-lewis/allans-home-lab/apps/herald/internal/proxy"
 	"github.com/allan-lewis/allans-home-lab/apps/herald/internal/publicip"
 	"github.com/allan-lewis/allans-home-lab/apps/herald/internal/server"
 	"github.com/prometheus/client_golang/prometheus"
@@ -31,7 +30,7 @@ var version = "dev"
 const usage = `usage: herald [--version]
 
 herald takes no other arguments; it is configured with environment
-variables (PORT, ENABLE_NIXOS_METRICS, FORWARD_METRICS_URL, PUBLIC_IP_URL).
+variables (PORT, ENABLE_NIXOS_METRICS, PUBLIC_IP_URL).
 See README.md.
 `
 
@@ -61,18 +60,11 @@ func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	var handler http.Handler
-	if cfg.Proxying() {
-		logger.Info("proxy mode: forwarding metrics requests", "target", cfg.ForwardURL.String())
-		handler = server.NewHandler(server.Proxy, proxy.New(cfg.ForwardURL, logger))
-	} else {
-		reg, err := newRegistry(ctx, cfg, logger)
-		if err != nil {
-			return err
-		}
-		handler = server.NewHandler(server.Direct,
-			promhttp.InstrumentMetricHandler(reg, promhttp.HandlerFor(reg, promhttp.HandlerOpts{})))
+	reg, err := newRegistry(ctx, cfg, logger)
+	if err != nil {
+		return err
 	}
+	handler := server.NewHandler(promhttp.InstrumentMetricHandler(reg, promhttp.HandlerFor(reg, promhttp.HandlerOpts{})))
 
 	srv := &http.Server{
 		Addr:              fmt.Sprintf(":%d", cfg.Port),
@@ -104,8 +96,7 @@ func run(logger *slog.Logger) error {
 	return nil
 }
 
-// newRegistry registers everything herald exports in direct mode and
-// starts the public IP refresh loop, which stops when ctx is cancelled.
+// newRegistry registers everything herald exports and starts the public IP refresh loop, which stops when ctx is cancelled.
 func newRegistry(ctx context.Context, cfg config.Config, logger *slog.Logger) (*prometheus.Registry, error) {
 	reg := prometheus.NewRegistry()
 

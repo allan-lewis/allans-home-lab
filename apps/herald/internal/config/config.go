@@ -30,11 +30,6 @@ type Config struct {
 	// Port is the TCP port to listen on (env PORT).
 	Port int
 
-	// ForwardURL, when set, switches herald into proxy mode: every request
-	// except /healthz is forwarded to this URL's /metrics endpoint, and
-	// herald collects nothing itself (env FORWARD_METRICS_URL).
-	ForwardURL *url.URL
-
 	// NixOSMetrics enables the NixOS generation collector (env
 	// ENABLE_NIXOS_METRICS). Only meaningful on NixOS hosts, with the Nix
 	// profile directory and /run mounted into the container.
@@ -46,11 +41,6 @@ type Config struct {
 
 	// PublicIPInterval is how often the public address is refreshed.
 	PublicIPInterval time.Duration
-}
-
-// Proxying reports whether herald runs in proxy mode.
-func (c Config) Proxying() bool {
-	return c.ForwardURL != nil
 }
 
 // Load builds a Config from getenv (normally os.Getenv). Unset or empty
@@ -71,12 +61,10 @@ func Load(getenv func(string) string) (Config, error) {
 		cfg.Port = port
 	}
 
-	if raw := strings.TrimSpace(getenv("FORWARD_METRICS_URL")); raw != "" {
-		u, err := parseHTTPURL(raw)
-		if err != nil {
-			return Config{}, fmt.Errorf("FORWARD_METRICS_URL: %w", err)
-		}
-		cfg.ForwardURL = u
+	// homelab-metrics had a proxy mode, configured by this variable. It was
+	// removed, so refuse to start rather than quietly do something else.
+	if strings.TrimSpace(getenv("FORWARD_METRICS_URL")) != "" {
+		return Config{}, fmt.Errorf("FORWARD_METRICS_URL is set, but herald no longer supports proxy mode; remove it")
 	}
 
 	enabled, err := parseBool(getenv("ENABLE_NIXOS_METRICS"))
@@ -90,10 +78,6 @@ func Load(getenv func(string) string) (Config, error) {
 			return Config{}, fmt.Errorf("PUBLIC_IP_URL: %w", err)
 		}
 		cfg.PublicIPURL = raw
-	}
-
-	if cfg.Proxying() && cfg.NixOSMetrics {
-		return Config{}, fmt.Errorf("ENABLE_NIXOS_METRICS has no effect with FORWARD_METRICS_URL set; unset one of them")
 	}
 
 	return cfg, nil
