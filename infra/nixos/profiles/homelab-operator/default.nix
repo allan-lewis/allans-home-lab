@@ -14,8 +14,6 @@
   services.homelab.operator = {
     enable = true;
     environmentFile = config.sops.secrets.homelab_operator_env.path;
-    # Still the last homelab-dashboard image; the first homelab-operator
-    # release replaces it (restructure Phase 3, release-operator).
-    image = "allanelewis/homelab-dashboard:v2026.12.1@sha256:99ddbc03644d36000d61305d07765ad9bcf648e627b124bd5f7cc0b5803d3b18";
+    image = "docker.io/allanelewis/homelab-operator:1.0.0@sha256:30369d3ff77252b574ec3e04c31e50b4451a0768deae08a4ec355a7ab654e368";
   };
 }
