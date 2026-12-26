@@ -102,7 +102,7 @@ Metrics goes first because it's the smallest and changes least. It proves the ap
    - Add the Docker Hub credentials as repository secrets, shared by all apps.
 4. Fill in `docs/releasing.md` with the real flow.
 5. Tag `metrics/v1.0.0`. Merge watchman's bump PR, which covers both the Nix module and the Ansible compose template. Then switch or converge the hosts that run it.
-6. Archive `homelab-metrics`.
+6. Archive `homelab-metrics` and remove it from bellatrix's `devCheckouts` list in the `devops` profile.
 
 **Done when** every host runs `homelab-metrics:1.0.0` by digest, Prometheus still scrapes `homelab_public_ip_*`, and a change that only touches `infra/` doesn't trigger the metrics workflow.
 
@@ -115,7 +115,7 @@ Metrics goes first because it's the smallest and changes least. It proves the ap
    - Run `compileJava test bootBuildImage` on path changes.
    - Publish on a `watchman/v*` tag, with `APP_VERSION` taken from the tag minus its prefix.
 5. Tag `watchman/v1.0.0`. Watchman bumps itself; merge and switch.
-6. Archive `homelab-watchman`.
+6. Archive `homelab-watchman` and remove it from bellatrix's `devCheckouts` list.
 
 **Done when** scheduled scans run on `1.0.0`, `/api/metrics` shows no new error stages, and bump PRs for third-party images keep arriving.
 
@@ -129,7 +129,7 @@ Metrics goes first because it's the smallest and changes least. It proves the ap
    - Keep the public hostname, the Authentik redirect URIs and the `HOMELAB_DASHBOARD_*` env var names for now. Renaming those is a separate, later change.
 3. Add `.github/workflows/operator.yml` (`cargo test --bin server` and `docker build`; publish on an `operator/v*` tag).
 4. Tag `operator/v1.0.0`. Change the image ref in Nix by hand, since the bots won't follow a new image name, then switch `pollux`.
-5. Archive `homelab-dashboard`. Leave its images on Docker Hub.
+5. Archive `homelab-dashboard` and remove it from bellatrix's `devCheckouts` list. Leave its images on Docker Hub.
 
 **Done when** the public status page and the Authentik login both work on `pollux` from `homelab-operator:1.0.0`, and the next operator release gets bumped by the bots.
 
