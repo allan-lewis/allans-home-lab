@@ -50,7 +50,8 @@ allans-home-lab/
 - **App history isn't carried over.** Each app comes in as a fresh copy, and its old repository is archived with a README pointing here.
 - **App personas (final):** each app is named for a person in its role. **herald** runs on each host and announces that host's state, **watchman** watches and gathers, and **operator** is where you act.
 - **Image names:** `allanelewis/homelab-watchman` stays. `allanelewis/homelab-herald` and `allanelewis/homelab-operator` are new; `allanelewis/homelab-metrics` and `allanelewis/homelab-dashboard` are retired.
-- **Renovate and watchman both bumping image refs is intentional.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own.
+- **Renovate and watchman both bumping image refs in `infra/` is intentional for now.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own. Under `apps/` and `.github/`, only Renovate updates dependencies, until watchman takes over (Phase 4).
+- **Long-term, watchman replaces Renovate entirely.**
 - **Watchman runs from bellatrix, not as a deployed service,** for the foreseeable future. Its NixOS profile isn't imported by any host.
 
 ## Working Conventions
@@ -150,6 +151,11 @@ Herald goes first because it's the smallest and changes least. It proves the app
 
 - [ ] Delete the old calendar-versioned tags for `homelab-watchman` from Docker Hub — `restructure/4/drop-version-guards`
 - [ ] Remove the version-scheme rules from Renovate.
+- [ ] Plan watchman fully replacing Renovate. This is a project of its own, so this step only produces the plan:
+  - the ecosystems watchman would need to cover, which Renovate handles today: Go modules (including the `go` line in `go.mod`), Dockerfile base images, GitHub Actions, and whatever watchman and operator bring (Gradle, Cargo);
+  - keeping each app's toolchain in step: the `go.mod` `go` line and the Dockerfile builder image move together;
+  - the order to switch ecosystems over in;
+  - removing `renovate.json` and the Renovate app at the end.
 - [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/4/extract-hardware`
 - [ ] Replace this README with a permanent one for the monorepo, and make sure `docs/releasing.md` and `docs/contracts.md` are current.
 

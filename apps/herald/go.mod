@@ -1,6 +1,6 @@
 module github.com/allan-lewis/allans-home-lab/apps/herald
 
-go 1.26
+go 1.27
 
 require (
 	github.com/prometheus/client_golang v1.22.0
