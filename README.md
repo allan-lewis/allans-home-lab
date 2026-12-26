@@ -50,6 +50,7 @@ allans-home-lab/
 - **App history isn't carried over.** Each app comes in as a fresh copy, and its old repository is archived with a README pointing here.
 - **Image names:** `allanelewis/homelab-metrics` and `allanelewis/homelab-watchman` stay. `allanelewis/homelab-operator` is new, and `allanelewis/homelab-dashboard` is retired.
 - **Renovate and watchman both bumping image refs is intentional.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own.
+- **Watchman runs from bellatrix, not as a deployed service,** for the foreseeable future. Its NixOS profile isn't imported by any host.
 
 ## Working Conventions
 
@@ -67,11 +68,12 @@ allans-home-lab/
 - [x] Clean up branches: merge `feature/january-2027` and delete merged branches. The immich bump PR stays open on purpose.
 - [x] Give bellatrix the `gh` CLI, using a fine-grained token stored with sops.
 - [x] Turn this README into the plan, and preserve the old one in `docs/overview.md` — `restructure/0/codify-plan`
-- [ ] Ship a last calendar-versioned watchman release from `homelab-watchman` — `restructure/0/configurable-scan-root`
-  - [ ] Make the scan root configurable (default: the repository root). The fixed paths in `NodeExporterVersionExtractor`, `AuthentikVersionExtractor`, `ImmichVersionExtractor` and `LinuxComposeImageRefExtractor` become relative to it.
-  - [ ] Add a version guard so old calendar tags on `allanelewis/*` images (`v2026.12.7`) don't sort above semver tags (`1.0.0`).
-  - [ ] Release it and deploy to pollux.
-- [ ] Add a matching Renovate `allowedVersions` rule for `allanelewis/*` images — `restructure/0/add-version-guard`
+- [x] Ship a last calendar-versioned watchman release (`v2026.12.8`) from `homelab-watchman` — `restructure/0/configurable-scan-root`
+  - [x] Make the scan root configurable (default: the repository root). The fixed paths in `NodeExporterVersionExtractor`, `AuthentikVersionExtractor`, `ImmichVersionExtractor` and `LinuxComposeImageRefExtractor` become relative to it.
+  - [x] Keep old calendar tags on `allanelewis/*` images (`v2026.12.7`) from sorting above semver tags (`1.0.0`). No guard was needed: watchman only compares same-shape tags, so the two schemes never match. A test pins that down.
+  - [x] Store dependency state by repository-relative path. It was keyed by the per-run temp folder, which added a duplicate row per dependency on every scan.
+  - [x] Release it.
+- [x] Add Renovate rules that keep calendar and semver tags on `allanelewis/*` images apart — `restructure/0/add-version-guard`
 - [ ] Move everything into `infra/`, `hardware/` and `docs/` — `restructure/0/move-infra`
   - [ ] Move `inventory/`, `nixos/`, `linux/`, `appliance/`, `shared/`, `dotfiles/`, `artifacts/`, the `Justfile`, and `docs/{nixos,linux,appliances,operations}.md` under `infra/`. Move `docs/hardware.md` to `hardware/docs/`.
   - [ ] Fix the scripts that set `REPO_ROOT` from `git rev-parse --show-toplevel`: `nixos/scripts/vm-template.sh`, `linux/scripts/vm-template-ubuntu.sh` and `appliance/scripts/vm-template.sh`.
@@ -86,7 +88,7 @@ allans-home-lab/
     - `infra/CLAUDE.md` gets today's `CLAUDE.md` without its hardware section, which moves into `hardware/CLAUDE.md`.
     - Start `docs/contracts.md`: Gatus `slo_*` labels, `homelab_slo_*` recording rules, `homelab_task_*` metrics, and a placeholder for the operator↔watchman API.
     - Start `docs/releasing.md` as a stub.
-  - [ ] Point watchman's scan root at `infra/`.
+  - [ ] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in Doppler for watchman runs on bellatrix.
 - [ ] Verify Phase 0:
   - `just infra all-inventory-build` passes, `just infra nixos-check <host>` passes for every host, and a Terraform dry run is clean for one VM.
   - `just hardware hw-render` renders cleanly.
@@ -104,7 +106,7 @@ Metrics goes first because it's the smallest and changes least. It proves the ap
   - [ ] Add `.github/workflows/metrics.yml`: test and build on changes to `apps/metrics/**`, publish on `metrics/v*` tags.
   - [ ] Add the shared Docker Hub credentials as repository secrets.
   - [ ] Fill in `docs/releasing.md` with the real flow.
-  - [ ] Tag `metrics/v1.0.0`, merge watchman's bump PR (Nix module and Ansible template), and switch or converge the hosts that run it.
+  - [ ] Tag `metrics/v1.0.0`, set the first semver image ref by hand in the Nix module and the Ansible template (the bots won't move from calendar to semver tags), and switch or converge the hosts that run it.
 - [ ] Archive `homelab-metrics` and remove it from bellatrix's `devCheckouts`.
 - [ ] Verify: every host runs `homelab-metrics:1.0.0` by digest, Prometheus still scrapes `homelab_public_ip_*`, and a change that only touches `infra/` doesn't trigger the metrics workflow.
 
@@ -113,13 +115,13 @@ Metrics goes first because it's the smallest and changes least. It proves the ap
 - [ ] Import the source — `restructure/2/import-watchman`
   - [ ] Copy the source and `docs/` into `apps/watchman/`. Add a `Justfile` wrapping `./gradlew`, update `CLAUDE.md`, and add `mod watchman` at the root.
   - [ ] Check that `.gitignore` keeps the Gradle wrapper and ignores `build/`, `.gradle/`, `data/` and `.logs/`.
-  - [ ] Make `infra/` the default scan root and remove the override from its Nix config.
+  - [ ] Make `infra/` the default scan root and remove `HOMELAB_WATCHMAN_SCAN_ROOT` from Doppler.
   - [ ] Point the release-notes lookup for `allanelewis/*` images at this repository's `<app>/v*` tags.
 - [ ] Release from here — `restructure/2/release-watchman`
   - [ ] Add `.github/workflows/watchman.yml`: `compileJava test bootBuildImage` on changes, publish on `watchman/v*` tags with `APP_VERSION` taken from the tag.
-  - [ ] Tag `watchman/v1.0.0`; watchman bumps itself; merge and switch pollux.
+  - [ ] Tag `watchman/v1.0.0` and set the first semver image ref by hand.
 - [ ] Archive `homelab-watchman` and remove it from bellatrix's `devCheckouts`.
-- [ ] Verify: scheduled scans run on `1.0.0`, `/api/metrics` shows no new error stages, and bump PRs for third-party images keep arriving.
+- [ ] Verify: watchman runs from `apps/watchman/` on bellatrix with the same dependencies as before, and bump PRs for third-party images keep arriving.
 
 ### Phase 3 — `homelab-dashboard` → `apps/operator/`
 
@@ -136,7 +138,7 @@ Metrics goes first because it's the smallest and changes least. It proves the ap
 ### Phase 4 — Clean up
 
 - [ ] Delete the old calendar-versioned tags for `homelab-metrics` and `homelab-watchman` from Docker Hub — `restructure/4/drop-version-guards`
-- [ ] Remove the version guards from Renovate and watchman.
+- [ ] Remove the version-scheme rules from Renovate.
 - [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/4/extract-hardware`
 - [ ] Replace this README with a permanent one for the monorepo, and make sure `docs/releasing.md` and `docs/contracts.md` are current.
 
