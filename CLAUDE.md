@@ -17,6 +17,6 @@ allans-home-lab is a monorepo being restructured; the root [README](README.md) i
 ## Working across projects
 
 - **The root `Justfile` only loads each project's `Justfile` as a module.** Recipes run in their own project's folder, so `just infra nixos-check deneb` from the root is the same as `just nixos-check deneb` inside `infra/`. Run `just` to list everything.
-- **Before changing something another project consumes, check `docs/contracts.md`.** Examples: Gatus `slo_*` labels, the `homelab_slo_*` recording rules, `homelab_task_*` metrics, exporter metric names, and the fixed paths watchman scans.
+- **Before changing something another project consumes, check `docs/contracts.md`.** Examples: Gatus `slo_*` labels, the `homelab_slo_*` recording rules, `homelab_task_*` metrics, and exporter metric names.
 - **Secrets:** sops rules in `.sops.yaml` apply only under `infra/`. Most `infra` recipes run under Doppler.
 - **Restructure work** goes on `restructure/<phase>/<goal>` branches, and PR titles start with `Restructure <phase>:`. Tick the README checkbox in the PR that finishes the step.

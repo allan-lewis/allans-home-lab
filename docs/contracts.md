@@ -42,20 +42,6 @@ The dashboard discovers the public set by querying `gatus_results_endpoint_succe
   - Renaming or removing any of these, or one of those labels, is a major version bump.
   - herald's own health metrics (`herald_build_info`, `herald_nixos_collect_success`) aren't consumed by anything yet.
 
-## watchman
-
-- **Producer:** `homelab-watchman` (moving to `apps/watchman/` in Phase 2).
-- **Consumers:**
-  - **Scan targets** in this repository, with fixed paths relative to the scan root:
-    - `nixos/profiles/immich/default.nix` (`immichVersion`);
-    - `nixos/profiles/authentik/default.nix` (`authentikVersion`);
-    - `linux/ansible/roles/linux_services/defaults/main.yaml` (`node_exporter_version`);
-    - `image = "..."` refs in any `.nix` file;
-    - compose-style `image:` refs under `linux/`;
-    - `required_providers` version floors in any `.tf` file.
-  - **Metrics:** the `HomelabWatchman*` alerts read its `/api/metrics`.
-- **Scan root:** `HOMELAB_WATCHMAN_SCAN_ROOT=infra`, set in Doppler for local runs on bellatrix and in the container module (`infra/nixos/modules/oci-containers/homelab-watchman/`) for a deployment. Both need to change together until Phase 2 makes `infra` the default.
-
 ## operator ↔ watchman API
 
-Not defined yet. Once the dashboard's data gathering moves into watchman, watchman's generated `apps/watchman/openapi.json` becomes this contract and both sides check it in CI.
+Not defined yet. Once the rebuilt watchman takes over the dashboard's data gathering, watchman's generated `apps/watchman/openapi.json` becomes this contract and both sides check it in CI.
