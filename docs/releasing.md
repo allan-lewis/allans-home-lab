@@ -2,7 +2,7 @@
 
 Each app under `apps/` is versioned and released on its own, from a git tag. CI builds the image and pushes it to Docker Hub. Deploying it is a separate change in `infra/`.
 
-Today this covers herald. Watchman and operator follow the same pattern from Phases 2 and 3.
+Today this covers herald. Operator follows the same pattern from Phase 3, and the rebuilt watchman after the restructure.
 
 ## Scheme
 

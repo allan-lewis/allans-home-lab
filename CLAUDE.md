@@ -12,7 +12,7 @@ allans-home-lab is a monorepo being restructured; the root [README](README.md) i
 | `hardware/` | 3D-printed rack parts as OpenSCAD source | `hardware/CLAUDE.md`, `just hardware <recipe>` |
 | `docs/` | Docs that span projects: [contracts.md](docs/contracts.md) and [releasing.md](docs/releasing.md) | |
 | `apps/herald/` | herald (Go, formerly homelab-metrics): per-host exporter for public IP and NixOS generation metrics | `apps/herald/CLAUDE.md`, `just herald <recipe>` |
-| `apps/` (more) | `watchman` (Java) and `operator` (Rust, formerly homelab-dashboard) arrive in Phases 2–3 | |
+| `apps/` (more) | `operator` (Rust, formerly homelab-dashboard) arrives in Phase 3; `watchman` (Java) is rebuilt after the restructure | |
 
 ## Working across projects
 

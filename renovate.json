@@ -28,7 +28,7 @@
   ],
   "packageRules": [
     {
-      "description": "allanelewis/* images are moving from calendar tags (v2026.12.7) to semver (1.0.0). Keep each scheme to itself so calendar tags never out-sort semver ones. Remove once the old calendar tags are deleted from Docker Hub (restructure Phase 4).",
+      "description": "allanelewis/* images are moving from calendar tags (v2026.12.7) to semver (1.0.0). Keep each scheme to itself so calendar tags never out-sort semver ones. Remove once the old calendar tags are deleted from Docker Hub (restructure Phase 5).",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["allanelewis/**", "docker.io/allanelewis/**"],
       "matchCurrentValue": "/^v\\d{4}\\.\\d{1,2}\\.\\d+$/",
