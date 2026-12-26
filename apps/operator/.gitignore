@@ -1,0 +1,9 @@
+target/
+dist/
+.git/
+.env
+.envrc
+*.log
+.restored_from_backup
+.vscode/
+.claude/settings.local.json

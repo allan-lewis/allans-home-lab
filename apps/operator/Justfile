@@ -1,0 +1,40 @@
+# operator: run `just <recipe>` here, or `just operator <recipe>` from the repo root.
+#
+# One crate, two binaries: the Leptos frontend (`homelab-operator`, built to
+# WASM by trunk into dist/) and the Axum `server`, which serves dist/ and the API.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# List recipes
+default:
+    @just --list
+
+# Build the frontend into dist/; the running server picks it up without a restart
+web:
+    trunk build
+
+# Run the server on port 3000 with its config from Doppler (homelab/prd)
+server:
+    doppler run -- cargo run --bin server
+
+# Build the frontend, then run the server
+dev: web server
+
+# Run the server's tests (the frontend only builds for wasm32)
+test:
+    cargo test --bin server
+
+# Check formatting, and run clippy on the server and the frontend
+check:
+    cargo fmt --check
+    cargo clippy --bin server -- -D warnings
+    cargo clippy --target wasm32-unknown-unknown --bin homelab-operator -- -D warnings
+
+# Build the container image locally as homelab-operator:<version>
+image version="dev":
+    docker build -t homelab-operator:{{version}} .
+
+# Remove build output
+clean:
+    cargo clean
+    rm -rf dist

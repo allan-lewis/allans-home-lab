@@ -30,7 +30,7 @@ in
 
   #: open firewall ports for local development
   networking.firewall.allowedTCPPorts = [
-    3000 # homelab-dashboard
+    3000 # operator (dev server; see apps/operator)
     9203 # herald (dev port; see apps/herald)
   ];
 

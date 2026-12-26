@@ -8,7 +8,7 @@
     ../../modules/tailscale
 
     ../../profiles/checkmk
-    ../../profiles/homelab-dashboard
+    ../../profiles/homelab-operator
     ../../profiles/homepage
     ../../profiles/trilium
     ../../profiles/twingate

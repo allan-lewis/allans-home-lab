@@ -158,10 +158,16 @@ Herald goes first because it's the smallest and changes least. It proves the app
 
 ### Phase 3 — `homelab-dashboard` → `apps/operator/`
 
-- [ ] Import and rename — `restructure/3/import-operator`
-  - [ ] Copy into `apps/operator/`. Rename the crate (and its wasm binary) to `homelab-operator`; the `server` binary keeps its name.
-  - [ ] Add a `Justfile` and `mod operator` at the root. Carry over `CLAUDE.md`, fixing its outdated CI notes, and check that `Cargo.lock` is tracked.
-  - [ ] Rename the NixOS profile, container module, image and sops env file to `homelab-operator`. Keep the hostname, the Authentik redirect URIs and the `HOMELAB_DASHBOARD_*` env var names for now.
+- [x] Import and rename — `restructure/3/import-operator`
+  - [x] Copy into `apps/operator/`. Rename the crate (and its wasm binary) to `homelab-operator`; the `server` binary keeps its name.
+  - [x] Add a `Justfile` and `mod operator` at the root. Carry over `CLAUDE.md`, fixing its outdated CI notes, and check that `Cargo.lock` is tracked.
+  - [x] Rename the NixOS profile, container module, container and sops env file to `homelab-operator`. Keep the hostname, the Authentik redirect URIs and the `HOMELAB_DASHBOARD_*` env var names for now. The image ref stays on the last `homelab-dashboard` release until the first `homelab-operator` one. Pollux picks up the rename with its Phase 4 switch.
+  - [x] Review the code:
+    - run `cargo fmt`, and fix clippy;
+    - add the first tests: PromQL escaping, helpers, and which routes need a login;
+    - give the session a new ID on login (session fixation);
+    - return errors instead of panicking in `login`, `logout` and `/api/me`;
+    - add a `.dockerignore`, and a README covering purpose, configuration, local runs and deployment.
 - [ ] Release from here — `restructure/3/release-operator`
   - [ ] Add `.github/workflows/operator.yml`: `cargo test --bin server` and `docker build`, publish on `operator/v*` tags.
   - [ ] Tag `operator/v1.0.0` and set the new image ref in Nix by hand. Pollux switches in Phase 4.
