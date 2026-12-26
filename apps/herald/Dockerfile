@@ -1,6 +1,6 @@
 # Build a static binary; the runtime image only needs CA certificates (for
 # the HTTPS public IP lookup), which distroless/static provides.
-FROM golang:1.26-alpine AS build
+FROM golang:1.27-alpine AS build
 
 WORKDIR /src
 
