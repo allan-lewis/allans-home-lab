@@ -146,15 +146,15 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [x] Docs:
     - Drop watchman's scan targets and scan root from `docs/contracts.md`, and the reference to them in the root `CLAUDE.md`.
     - Make `docs/releasing.md` and `infra/docs/operations.md` say that only Renovate opens bump PRs.
-  - [ ] After merge:
+  - [x] After merge:
     - delete every `HOMELAB_WATCHMAN_*` secret from Doppler;
     - revoke watchman's GitHub token and AI API key;
     - switch bellatrix and remove its `homelab-watchman` checkout.
-- [ ] Archive `homelab-watchman`. Leave its images on Docker Hub.
-- [ ] Verify:
-  - `infra/` has no watchman references left;
+- [x] Archive `homelab-watchman`. Leave its images on Docker Hub.
+- [x] Verify:
+  - `infra/` has no watchman references left, and Doppler has no `HOMELAB_WATCHMAN_*` secrets;
   - Renovate's dashboard covers every dependency under `infra/`, `apps/` and `.github/`;
-  - the immich, authentik and node_exporter bumps come from Renovate.
+  - the immich, authentik and node_exporter bumps came from Renovate (#758, #757, #756).
 
 ### Phase 3 — `homelab-dashboard` → `apps/operator/`
 
