@@ -9,6 +9,10 @@ let
     name = "gh-with-token";
     paths = [ pkgs.gh ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
+    # symlinkJoin doesn't carry over gh's meta, so without this lib.getExe
+    # (used by home-manager's gh module) guesses bin/gh-with-token, which
+    # doesn't exist.
+    meta.mainProgram = "gh";
     postBuild = ''
       wrapProgram $out/bin/gh \
         --run 'if [ -z "''${GH_TOKEN:-}" ] && [ -r ${ghTokenFile} ]; then export GH_TOKEN="$(< ${ghTokenFile})"; fi'
