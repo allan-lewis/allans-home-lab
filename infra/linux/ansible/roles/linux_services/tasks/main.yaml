@@ -14,6 +14,6 @@
   ansible.builtin.include_tasks: docker_ubuntu.yaml
   when: is_ubuntu and has_docker
 
-- name: Install homelab metrics
-  ansible.builtin.include_tasks: homelab_metrics.yaml
+- name: Install herald (formerly homelab-metrics)
+  ansible.builtin.include_tasks: homelab_herald.yaml
   when: has_docker
