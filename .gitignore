@@ -3,6 +3,10 @@
 # -----------------------------
 .DS_Store
 Thumbs.db
+.AppleDouble
+.Spotlight-V100
+.Trashes
+Icon?
 *.swp
 *.swo
 *.bak
@@ -11,21 +15,16 @@ Thumbs.db
 .vscode/
 .idea/
 
-# -----------------------------
-# Python / Ansible internals
-# -----------------------------
-__pycache__/
-*.pyc
-*.pyo
-*.retry
-*.log
-*.tar.gz
+# Local Claude Code settings
+.claude/settings.local.json
 
 # -----------------------------
-# Environment / credentials
+# Credentials: never commit plaintext.
+# The sops-encrypted *.env files under infra/nixos are tracked on purpose.
 # -----------------------------
 .env
 .env.*
+!/infra/nixos/**/*.env
 secrets.yml
 *.vault
 *.key
@@ -36,82 +35,52 @@ secrets.yml
 *.secret
 
 # -----------------------------
-# Artifacts / build output
+# Logs and runtime files
 # -----------------------------
-artifacts/
-*.json
-*.gz
-*.zip
-*.tgz
-
-# Keep the manifest structure but ignore its contents
-!artifacts/.gitkeep
-
-# -----------------------------
-# Ansible cache
-# -----------------------------
-.ansible/
-*.retry
-
-# -----------------------------
-# Terraform / Packer (future layers)
-# -----------------------------
-*.tfstate
-*.tfstate.*
-.terraform/
-packer_cache/
-*.iso
-output-*/
-
-# -----------------------------
-# Local runtime / tmp
-# -----------------------------
-*.lock
+*.log
 *.pid
 *.sock
-tmp/
-logs/
-cache/
-
-# -----------------------------
-# GitHub Actions runner junk
-# -----------------------------
 *.out
 *.err
-*.log
 *.coverage
 
 # -----------------------------
-# macOS metadata
+# Python / Ansible
 # -----------------------------
-.AppleDouble
-.Spotlight-V100
-.Trashes
-Icon?
-
-!/infra/** 
-!template-manifest.json
-!archinstall_config.json
-!renovate.json
-
-.iso-build/
-.template-build-ubuntu/
-.build/
-
-/infra/os/nixos/result
-/infra/os/nixos/result-*
-
-/inventory/generated
-!/inventory/schemas/*.json
-!*/flake.lock
-!/appliance/**/*
-!/linux/**/*
-!/nixos/**/*
-/nixos/assets/nvim/lazyvim.json
-/nixos/assets/nvim/.neoconf.json
+__pycache__/
+*.pyc
+*.pyo
+*.retry
+.ansible/
 
 # -----------------------------
-# Hardware (3D printing) render output
+# Terraform / Packer
+# -----------------------------
+.terraform/
+*.tfstate
+*.tfstate.*
+packer_cache/
+output-*/
+*.iso
+
+# -----------------------------
+# infra/: build output and local state
+# -----------------------------
+/infra/.build/
+/infra/artifacts/
+/infra/.iso-build/
+/infra/.template-build-ubuntu/
+/infra/tmp/
+/infra/logs/
+/infra/cache/
+/infra/nixos/result
+/infra/nixos/result-*
+/infra/inventory/generated/
+/infra/nixos/assets/nvim/lazyvim.json
+/infra/nixos/assets/nvim/.neoconf.json
+
+# -----------------------------
+# hardware/: render output and third-party reference models
 # -----------------------------
 /hardware/build/
 /hardware/reference/*

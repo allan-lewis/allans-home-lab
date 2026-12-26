@@ -1,0 +1,12 @@
+# justfile for hardware/ (OpenSCAD rack parts). Run from the repository root
+# as `just hardware <recipe>`, or from this directory as `just <recipe>`.
+
+set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
+
+# Render 3D-printable models to STL under hardware/build (optionally with PNG previews)
+hw-render target="." preview="no":
+  scripts/render.sh "{{target}}" "{{preview}}"
+
+# Remove rendered output under hardware/build
+hw-clean:
+  rm -rf build

@@ -25,7 +25,7 @@ Models are source; STLs are artifacts.
 The workflow is:
 
 1. Edit or add a `.scad` file under `hardware/`
-2. Render it to STL with `just hw-render`
+2. Render it to STL with `just hardware hw-render`
 3. Slice and print in Bambu Studio
 4. Fold any fit adjustments back into the source parameters
 
@@ -71,20 +71,20 @@ The render script finds OpenSCAD on `PATH` or in `/Applications`. Set `OPENSCAD`
 Render every model:
 
 ```bash
-just hw-render
+just hardware hw-render
 ```
 
 Render one directory or file, relative to `hardware/`:
 
 ```bash
-just hw-render rack-10in
-just hw-render rack-10in/panel-keystone.scad
+just hardware hw-render rack-10in
+just hardware hw-render rack-10in/panel-keystone.scad
 ```
 
 Render with PNG previews alongside the STLs:
 
 ```bash
-just hw-render rack-10in yes
+just hardware hw-render rack-10in yes
 ```
 
 Output mirrors the source tree under `hardware/build/`, e.g. `rack-10in/panel-keystone.scad` → `hardware/build/rack-10in/panel-keystone.stl`.

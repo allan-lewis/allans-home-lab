@@ -36,14 +36,8 @@ need_cmd aws
 need_cmd ssh
 need_cmd scp
 
-# Figure out repo root (prefer git to make script runnable from anywhere inside repo)
-repo_root="$(
-  if command -v git >/dev/null 2>&1 && git rev-parse --show-toplevel >/dev/null 2>&1; then
-    git rev-parse --show-toplevel
-  else
-    pwd
-  fi
-)"
+# infra/ root (this script lives in infra/appliance/scripts), not the git top level
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 os_root="${repo_root}/appliance/${OS}"
 
