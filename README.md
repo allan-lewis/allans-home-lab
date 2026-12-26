@@ -86,7 +86,7 @@ allans-home-lab/
     - `infra/CLAUDE.md` gets today's `CLAUDE.md` without its hardware section, which moves into `hardware/CLAUDE.md`.
     - Start `docs/contracts.md`: Gatus `slo_*` labels, `homelab_slo_*` recording rules, `homelab_task_*` metrics, and a placeholder for the operator↔watchman API.
     - Start `docs/releasing.md` as a stub.
-  - [ ] Point watchman's scan root at `infra/`, and switch pollux once that's approved.
+  - [ ] Point watchman's scan root at `infra/`.
 - [ ] Verify Phase 0:
   - `just infra all-inventory-build` passes, `just infra nixos-check <host>` passes for every host, and a Terraform dry run is clean for one VM.
   - `just hardware hw-render` renders cleanly.
