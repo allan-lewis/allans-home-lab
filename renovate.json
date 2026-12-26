@@ -4,6 +4,10 @@
     "config:recommended",
     ":dependencyDashboard"
   ],
+  "lockFileMaintenance": {
+    "description": "Weekly PR refreshing lock files (Cargo.lock, .terraform.lock.hcl), so in-range updates that no manifest bump would trigger still arrive. Go modules have no lock file maintenance; go.sum follows go.mod bumps.",
+    "enabled": true
+  },
   "kubernetes": {
     "fileMatch": ["\\.yaml$"]
   },
