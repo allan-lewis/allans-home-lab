@@ -50,7 +50,8 @@ allans-home-lab/
 - **App history isn't carried over.** Each app comes in as a fresh copy, and its old repository is archived with a README pointing here.
 - **App personas (final):** each app is named for a person in its role. **herald** runs on each host and announces that host's state, **watchman** watches and gathers, and **operator** is where you act.
 - **Image names:** `allanelewis/homelab-watchman` stays. `allanelewis/homelab-herald` and `allanelewis/homelab-operator` are new; `allanelewis/homelab-metrics` and `allanelewis/homelab-dashboard` are retired.
-- **Renovate and watchman both bumping image refs is intentional.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own.
+- **Renovate and watchman both bumping image refs in `infra/` is intentional for now.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own. Under `apps/` and `.github/`, only Renovate updates dependencies, until watchman takes over (Phase 4).
+- **Long-term, watchman replaces Renovate entirely.**
 - **Watchman runs from bellatrix, not as a deployed service,** for the foreseeable future. Its NixOS profile isn't imported by any host.
 
 ## Working Conventions
@@ -109,12 +110,14 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [x] Add `apps/herald/Justfile`, `README.md` and `CLAUDE.md`, and add `mod herald` to the root `Justfile`.
   - [x] Review the code, fix what's wrong, and add tests. Output on bellatrix is identical to homelab-metrics', plus `herald_build_info` and `herald_nixos_collect_success`.
 - [ ] Release from here — `restructure/1/release-herald`
-  - [ ] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-herald`) and the Ansible compose template to match, so the rename and the new image reach hosts in one switch. Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
+  - [x] Add `.github/workflows/herald.yml`: check and build on changes to `apps/herald/**`, publish `allanelewis/homelab-herald` on `herald/v*` tags.
+  - [x] Add shared Docker Hub credentials (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`) to Doppler and to this repository's secrets, for every app to use.
+  - [x] Fill in `docs/releasing.md` with the real flow.
+  - [ ] After merge: tag `herald/v1.0.0` and check the published image.
+- [ ] Deploy it — `restructure/1/deploy-herald`
+  - [ ] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-herald`) and the Ansible compose template to match, pinning `homelab-herald:1.0.0` by digest by hand (the bots won't follow a new image name). Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
   - [ ] Have the Ansible role stop and remove the old `homelab-metrics` Compose project, or the new container can't bind port 9102.
-  - [ ] Add `.github/workflows/herald.yml`: test and build on changes to `apps/herald/**`, publish `allanelewis/homelab-herald` on `herald/v*` tags.
-  - [ ] Add the shared Docker Hub credentials as repository secrets.
-  - [ ] Fill in `docs/releasing.md` with the real flow.
-  - [ ] Tag `herald/v1.0.0`, set the new image ref by hand in the Nix module and the Ansible template (the bots won't follow a new image name), and switch or converge the hosts that run it.
+  - [ ] After merge: switch every NixOS host and converge the Ansible hosts.
 - [ ] Archive `homelab-metrics` and remove it from bellatrix's `devCheckouts`. Leave its images on Docker Hub.
 - [ ] Verify: every host runs `homelab-herald:1.0.0` by digest, Prometheus still scrapes `homelab_public_ip_*` and `nixos_system_*`, and a change that only touches `infra/` doesn't trigger the herald workflow.
 
@@ -124,6 +127,7 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [ ] Copy the source and `docs/` into `apps/watchman/`. Add a `Justfile` wrapping `./gradlew`, update `CLAUDE.md`, and add `mod watchman` at the root.
   - [ ] Check that `.gitignore` keeps the Gradle wrapper and ignores `build/`, `.gradle/`, `data/` and `.logs/`.
   - [ ] Make `infra/` the default scan root, and remove `HOMELAB_WATCHMAN_SCAN_ROOT` from Doppler and from watchman's container module.
+  - [ ] Publish with the shared `DOCKERHUB_*` secrets, and delete `HOMELAB_WATCHMAN_DOCKERHUB_USERNAME` and `HOMELAB_WATCHMAN_DOCKERHUB_TOKEN` from Doppler.
   - [ ] Point the release-notes lookup for `allanelewis/*` images at this repository's `<app>/v*` tags.
 - [ ] Release from here — `restructure/2/release-watchman`
   - [ ] Add `.github/workflows/watchman.yml`: `compileJava test bootBuildImage` on changes, publish on `watchman/v*` tags with `APP_VERSION` taken from the tag.
@@ -147,6 +151,11 @@ Herald goes first because it's the smallest and changes least. It proves the app
 
 - [ ] Delete the old calendar-versioned tags for `homelab-watchman` from Docker Hub — `restructure/4/drop-version-guards`
 - [ ] Remove the version-scheme rules from Renovate.
+- [ ] Plan watchman fully replacing Renovate. This is a project of its own, so this step only produces the plan:
+  - the ecosystems watchman would need to cover, which Renovate handles today: Go modules (including the `go` line in `go.mod`), Dockerfile base images, GitHub Actions, and whatever watchman and operator bring (Gradle, Cargo);
+  - keeping each app's toolchain in step: the `go.mod` `go` line and the Dockerfile builder image move together;
+  - the order to switch ecosystems over in;
+  - removing `renovate.json` and the Renovate app at the end.
 - [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/4/extract-hardware`
 - [ ] Replace this README with a permanent one for the monorepo, and make sure `docs/releasing.md` and `docs/contracts.md` are current.
 

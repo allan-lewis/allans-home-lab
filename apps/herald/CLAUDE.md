@@ -13,6 +13,8 @@ just image <ver>   # build homelab-herald:<ver> locally
 
 Go comes from the `devops` NixOS profile on bellatrix. There's no per-project dev shell, and none should be added.
 
+**Keep the Go version in step:** the `go` line in `go.mod` (which CI tests with) and the `golang:` builder image in the `Dockerfile` must name the same Go release. Renovate bumps only the Dockerfile, so update both in one change.
+
 ## Things to know before changing code
 
 - **Metric names and labels are a contract.** `homelab_public_ip_*` and `nixos_system_*` (including every `nixos_system_info` label) are read by alert rules in `infra/nixos/profiles/prometheus-stack/rules.yaml` and by the dashboard. See `docs/contracts.md`.
