@@ -88,6 +88,7 @@ allans-home-lab/
     - `infra/CLAUDE.md` gets today's `CLAUDE.md` without its hardware section, which moves into `hardware/CLAUDE.md`.
     - Start `docs/contracts.md`: Gatus `slo_*` labels, `homelab_slo_*` recording rules, `homelab_task_*` metrics, and a placeholder for the operator↔watchman API.
     - Start `docs/releasing.md` as a stub.
+  - [x] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in watchman's container module, for any future deployment.
   - [ ] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in Doppler for watchman runs on bellatrix.
 - [ ] Verify Phase 0:
   - [x] `just infra all-inventory-build` passes, every host evaluates, and each host's system derivation is identical to `main`'s.
@@ -117,7 +118,7 @@ Metrics goes first because it's the smallest and changes least. It proves the ap
 - [ ] Import the source — `restructure/2/import-watchman`
   - [ ] Copy the source and `docs/` into `apps/watchman/`. Add a `Justfile` wrapping `./gradlew`, update `CLAUDE.md`, and add `mod watchman` at the root.
   - [ ] Check that `.gitignore` keeps the Gradle wrapper and ignores `build/`, `.gradle/`, `data/` and `.logs/`.
-  - [ ] Make `infra/` the default scan root and remove `HOMELAB_WATCHMAN_SCAN_ROOT` from Doppler.
+  - [ ] Make `infra/` the default scan root, and remove `HOMELAB_WATCHMAN_SCAN_ROOT` from Doppler and from watchman's container module.
   - [ ] Point the release-notes lookup for `allanelewis/*` images at this repository's `<app>/v*` tags.
 - [ ] Release from here — `restructure/2/release-watchman`
   - [ ] Add `.github/workflows/watchman.yml`: `compileJava test bootBuildImage` on changes, publish on `watchman/v*` tags with `APP_VERSION` taken from the tag.

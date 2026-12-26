@@ -52,7 +52,7 @@ The dashboard discovers the public set by querying `gatus_results_endpoint_succe
     - compose-style `image:` refs under `linux/`;
     - `required_providers` version floors in any `.tf` file.
   - **Metrics:** the `HomelabWatchman*` alerts read its `/api/metrics`.
-- **Scan root:** `HOMELAB_WATCHMAN_SCAN_ROOT`, set to `infra` once Phase 0 lands.
+- **Scan root:** `HOMELAB_WATCHMAN_SCAN_ROOT=infra`, set in Doppler for local runs on bellatrix and in the container module (`infra/nixos/modules/oci-containers/homelab-watchman/`) for a deployment. Both need to change together until Phase 2 makes `infra` the default.
 
 ## operator ↔ watchman API
 
