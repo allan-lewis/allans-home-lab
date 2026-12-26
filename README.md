@@ -135,11 +135,12 @@ Herald goes first because it's the smallest and changes least. It proves the app
 - [x] Decide watchman's future: Renovate takes over all dependency tracking, and watchman is rebuilt later as operator's API and authorization backend (see Decisions) — `restructure/2/decide-watchman-future`
 - [ ] Track what only watchman covers today with Renovate — `restructure/2/track-everything-with-renovate`
   - All three pins are plain version strings: the immich and authentik Compose files are fetched with curl when the service starts, so there's no Nix hash to update.
-  - [ ] **immich:** a regex manager on `immichVersion` in `infra/nixos/profiles/immich/default.nix`, using the `github-releases` datasource for `immich-app/immich`.
-  - [ ] **authentik:** a regex manager on `authentikVersion` in `infra/nixos/profiles/authentik/default.nix`, using the `docker` datasource for `ghcr.io/goauthentik/server`.
-  - [ ] **node_exporter:** a regex manager on `node_exporter_version` in the `linux_services` role's defaults, using `github-releases` for `prometheus/node_exporter`, with the `v` prefix stripped.
-  - [ ] **Terraform providers:** check that the `bpg/proxmox` floors already appear on the dependency dashboard, through Renovate's built-in Terraform manager.
-  - [ ] After merge: the dependency dashboard lists every dependency watchman's last scan found (28). When Renovate opens its own immich bump, close watchman's #712.
+  - [x] **immich:** a regex manager on `immichVersion` in `infra/nixos/profiles/immich/default.nix`, using the `github-releases` datasource for `immich-app/immich`.
+  - [x] **authentik:** a regex manager on `authentikVersion` in `infra/nixos/profiles/authentik/default.nix`, using the `docker` datasource for `ghcr.io/goauthentik/server`.
+  - [x] **node_exporter:** a regex manager on `node_exporter_version` in the `linux_services` role's defaults, using `github-releases` for `prometheus/node_exporter`, with the `v` prefix stripped.
+  - [x] **Terraform providers:** Renovate's built-in Terraform manager already tracks the `bpg/proxmox`, `hashicorp/local` and Terraform floors in `host_provisioning`.
+  - [x] Wind authentik back to `2026.11.0` and node_exporter to `1.13.0`, one patch each, so Renovate has a bump to find. A local Renovate dry run proposes immich `v4.0.1`, authentik `2026.11.1` and node_exporter `1.13.1`. Closed watchman's immich PR (#712).
+  - [ ] After merge: Renovate opens those three PRs, and the dependency dashboard lists every dependency watchman's last scan found (28). Merge the authentik and node_exporter bumps before switching or converging their hosts.
 - [ ] Remove the old watchman from this repository — `restructure/2/remove-watchman`
   - [ ] Delete its NixOS container module and profile, including the `homelab-watchman.yaml` sops file.
   - [ ] Delete castor's `homelab-watchman` scrape job and the `HomelabWatchman*` alerts. Castor picks this up with its Phase 4 switch.

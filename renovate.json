@@ -24,6 +24,31 @@
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "immich: the release tag also selects the upstream docker-compose.yml fetched at service start.",
+      "managerFilePatterns": ["/^infra/nixos/profiles/immich/default\\.nix$/"],
+      "matchStrings": ["immichVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "immich-app/immich",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "authentik: the version is the image tag, and its major.minor selects the upstream compose.yml fetched at service start.",
+      "managerFilePatterns": ["/^infra/nixos/profiles/authentik/default\\.nix$/"],
+      "matchStrings": ["authentikVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "ghcr.io/goauthentik/server",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "node_exporter binary installed by the linux_services Ansible role.",
+      "managerFilePatterns": ["/^infra/linux/ansible/roles/linux_services/defaults/main\\.yaml$/"],
+      "matchStrings": ["node_exporter_version:\\s*\"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "prometheus/node_exporter",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
     }
   ],
   "packageRules": [
