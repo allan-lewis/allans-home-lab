@@ -51,7 +51,7 @@ allans-home-lab/
 - **App personas (final):** each app is named for a person in its role. **herald** runs on each host and announces that host's state, **watchman** watches and gathers, and **operator** is where you act.
 - **Image names:** `allanelewis/homelab-watchman` stays. `allanelewis/homelab-herald` and `allanelewis/homelab-operator` are new; `allanelewis/homelab-metrics` and `allanelewis/homelab-dashboard` are retired.
 - **Renovate and watchman both bumping image refs in `infra/` is intentional for now.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own. Under `apps/` and `.github/`, only Renovate updates dependencies, until watchman takes over (Phase 4).
-- **Long-term, watchman replaces Renovate entirely.**
+- **Watchman's long-term remit is undecided.** Replacing Renovate entirely looked appealing at first, but seeing how much Renovate does for Go modules alone made rebuilding all of it much less so. This gets decided in Phase 4.
 - **Watchman runs from bellatrix, not as a deployed service,** for the foreseeable future. Its NixOS profile isn't imported by any host.
 
 ## Working Conventions
@@ -113,7 +113,7 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [x] Add `.github/workflows/herald.yml`: check and build on changes to `apps/herald/**`, publish `allanelewis/homelab-herald` on `herald/v*` tags.
   - [x] Add shared Docker Hub credentials (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`) to Doppler and to this repository's secrets, for every app to use.
   - [x] Fill in `docs/releasing.md` with the real flow.
-  - [ ] After merge: tag `herald/v1.0.0` and check the published image.
+  - [x] After merge: tag `herald/v1.0.0` and check the published image. `1.0.0`, `1.0`, `1` and `latest` all point to `sha256:f81a9e42…`; it runs non-root and reports version 1.0.0.
 - [ ] Deploy it — `restructure/1/deploy-herald`
   - [ ] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-herald`) and the Ansible compose template to match, pinning `homelab-herald:1.0.0` by digest by hand (the bots won't follow a new image name). Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
   - [ ] Have the Ansible role stop and remove the old `homelab-metrics` Compose project, or the new container can't bind port 9102.
@@ -151,11 +151,11 @@ Herald goes first because it's the smallest and changes least. It proves the app
 
 - [ ] Delete the old calendar-versioned tags for `homelab-watchman` from Docker Hub — `restructure/4/drop-version-guards`
 - [ ] Remove the version-scheme rules from Renovate.
-- [ ] Plan watchman fully replacing Renovate. This is a project of its own, so this step only produces the plan:
-  - the ecosystems watchman would need to cover, which Renovate handles today: Go modules (including the `go` line in `go.mod`), Dockerfile base images, GitHub Actions, and whatever watchman and operator bring (Gradle, Cargo);
-  - keeping each app's toolchain in step: the `go.mod` `go` line and the Dockerfile builder image move together;
-  - the order to switch ecosystems over in;
-  - removing `renovate.json` and the Renovate app at the end.
+- [ ] Decide watchman's remit alongside Renovate. Rebuilding everything Renovate does (Go modules with `go.sum`, Dockerfile base images, GitHub Actions, Gradle, Cargo) no longer looks worth it. The likely answer is for watchman to focus on what Renovate can't track. To decide:
+  - **What only watchman handles today:** versions embedded in Nix let-bindings (`immichVersion`, `authentikVersion`), the `node_exporter` pin in the Ansible role, and Terraform provider floors.
+  - **Whether Renovate can take those over too.** For example, a `customManagers` regex with the `github-releases` datasource for the let-bindings. If it can, watchman may not need a dependency role at all, and its future is the ops data and actions work.
+  - **Image refs in `.nix` files:** both bots cover them today as a cross-check. Keep the duplication or pick one.
+  - **Toolchains stay in step either way:** the `go.mod` `go` line and the Dockerfile builder image move together, whichever bot owns them.
 - [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/4/extract-hardware`
 - [ ] Replace this README with a permanent one for the monorepo, and make sure `docs/releasing.md` and `docs/contracts.md` are current.
 
