@@ -41,7 +41,7 @@ allans-home-lab/
 
 ## Decisions
 
-- **All repositories are public.**
+- **All repositories are public,** except archived ones, which may be made private.
 - **Semantic versioning, per app.**
   - Git tags are `<app>/vX.Y.Z` (e.g. `watchman/v1.2.0`). Images are tagged `X.Y.Z`, `X.Y`, `X` and `latest`.
   - Every app starts at `1.0.0`.
@@ -50,9 +50,9 @@ allans-home-lab/
 - **App history isn't carried over.** Each app comes in as a fresh copy, and its old repository is archived with a README pointing here.
 - **App personas (final):** each app is named for a person in its role. **herald** runs on each host and announces that host's state, **watchman** watches and gathers, and **operator** is where you act.
 - **Image names:** `allanelewis/homelab-watchman` stays. `allanelewis/homelab-herald` and `allanelewis/homelab-operator` are new; `allanelewis/homelab-metrics` and `allanelewis/homelab-dashboard` are retired.
-- **Renovate and watchman both bumping image refs in `infra/` is intentional for now.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own. Under `apps/` and `.github/`, only Renovate updates dependencies, until watchman takes over (Phase 4).
+- **Renovate and watchman both bumping image refs in `infra/` is intentional for now.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own. Under `apps/` and `.github/`, only Renovate updates dependencies. Whether watchman ever takes that over is part of the Phase 2 decision.
 - **Watchman's long-term remit is undecided.** Replacing Renovate entirely looked appealing at first, but seeing how much Renovate does for Go modules alone made rebuilding all of it much less so. This gets decided at the start of Phase 2.
-- **Watchman runs from bellatrix, not as a deployed service,** for the foreseeable future. Its NixOS profile isn't imported by any host.
+- **Watchman runs from bellatrix, not as a deployed service,** until it's deployed to pollux in Phase 4. Its NixOS profile isn't imported by any host until then.
 
 ## Working Conventions
 
@@ -61,7 +61,7 @@ allans-home-lab/
   - The same scheme applies in the old app repos.
   - One branch per PR, deleted after merge. Never create a bare `restructure/<phase>` branch, because git then refuses every branch underneath it.
 - **PR titles:** `Restructure <phase>: <what it does>`.
-- **Switches:** bellatrix and deneb can be switched as needed; every other host needs explicit approval.
+- **Switches:** bellatrix and deneb can be switched as needed; every other host needs explicit approval. Rollouts that are ready but waiting for a good time go in Phase 4.
 
 ## Progress
 
@@ -109,17 +109,23 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [x] Copy into `apps/herald/`. Change the module path to `github.com/allan-lewis/allans-home-lab/apps/herald`, rename the binary and log lines to `homelab-herald`, and add a `version` variable set with `-ldflags`.
   - [x] Add `apps/herald/Justfile`, `README.md` and `CLAUDE.md`, and add `mod herald` to the root `Justfile`.
   - [x] Review the code, fix what's wrong, and add tests. Output on bellatrix is identical to homelab-metrics', plus `herald_build_info` and `herald_nixos_collect_success`.
-- [ ] Release from here — `restructure/1/release-herald`
+- [x] Release from here — `restructure/1/release-herald`
   - [x] Add `.github/workflows/herald.yml`: check and build on changes to `apps/herald/**`, publish `allanelewis/homelab-herald` on `herald/v*` tags.
   - [x] Add shared Docker Hub credentials (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`) to Doppler and to this repository's secrets, for every app to use.
   - [x] Fill in `docs/releasing.md` with the real flow.
   - [x] After merge: tag `herald/v1.0.0` and check the published image. `1.0.0`, `1.0`, `1` and `latest` all point to `sha256:f81a9e42…`; it runs non-root and reports version 1.0.0.
-- [ ] Deploy it — `restructure/1/deploy-herald`
-  - [ ] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-herald`) and the Ansible compose template to match, pinning `homelab-herald:1.0.0` by digest by hand (the bots won't follow a new image name). Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
-  - [ ] Have the Ansible role stop and remove the old `homelab-metrics` Compose project, or the new container can't bind port 9102.
-  - [ ] After merge: switch every NixOS host and converge the Ansible hosts.
-- [ ] Archive `homelab-metrics` and remove it from bellatrix's `devCheckouts`. Leave its images on Docker Hub.
-- [ ] Verify: every host runs `homelab-herald:1.0.0` by digest, Prometheus still scrapes `homelab_public_ip_*` and `nixos_system_*`, and a change that only touches `infra/` doesn't trigger the herald workflow.
+- [x] Deploy it — `restructure/1/deploy-herald`
+  - [x] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-herald`) and the Ansible compose template to match, pinning `homelab-herald:1.0.0` by digest by hand (the bots won't follow a new image name). Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
+  - [x] Have the Ansible role stop and remove the old `homelab-metrics` Compose project, or the new container can't bind port 9102.
+  - [x] After merge: switch bellatrix and deneb, and converge altair and vega. The other NixOS hosts move in Phase 4.
+- [x] Retire `homelab-metrics` — `restructure/1/retire-homelab-metrics`
+  - [x] Give the old repository a README pointing at `apps/herald/` (`restructure/1/point-to-herald` there).
+  - [x] Remove it from bellatrix's `devCheckouts`. In the homepage bookmarks, replace it with herald and add watchman (the bookmark change reaches pollux with its Phase 4 switch). Fix docs that still describe the old image.
+  - [x] Archive the GitHub repository and make it private. Leave its images on Docker Hub.
+- [x] Verify on the hosts switched so far:
+  - [x] bellatrix, deneb, altair and vega run `homelab-herald:1.0.0` by digest (`sha256:f81a9e42…`), with the old container and Compose project gone.
+  - [x] Prometheus still scrapes `homelab_public_ip_*` and `nixos_system_*` from every target, and records `herald_build_info` for bellatrix. Deneb, altair and vega are sandboxes and aren't scraped, by design.
+  - [x] A change that only touches `infra/` doesn't trigger the herald workflow: merging #751 ran no herald job.
 
 ### Phase 2 — `homelab-watchman` → `apps/watchman/`
 
@@ -148,15 +154,31 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [ ] Rename the NixOS profile, container module, image and sops env file to `homelab-operator`. Keep the hostname, the Authentik redirect URIs and the `HOMELAB_DASHBOARD_*` env var names for now.
 - [ ] Release from here — `restructure/3/release-operator`
   - [ ] Add `.github/workflows/operator.yml`: `cargo test --bin server` and `docker build`, publish on `operator/v*` tags.
-  - [ ] Tag `operator/v1.0.0`, set the new image ref in Nix by hand, and switch pollux.
+  - [ ] Tag `operator/v1.0.0` and set the new image ref in Nix by hand. Pollux switches in Phase 4.
 - [ ] Archive `homelab-dashboard` and remove it from bellatrix's `devCheckouts`. Leave its images on Docker Hub.
-- [ ] Verify: the public status page and the Authentik login work on pollux from `homelab-operator:1.0.0`, and the bots bump the next operator release.
+- [ ] Verify: the bots bump the next operator release. Checking it on pollux is in Phase 4.
 
-### Phase 4 — Clean up
+### Phase 4 — Fleet Migration
 
-- [ ] Delete the old calendar-versioned tags for `homelab-watchman` from Docker Hub — `restructure/4/drop-version-guards`
+Rollouts that are ready, or will be once their phase lands, but are waiting for a good time. Nothing here blocks the other phases. Every host here needs explicit approval to switch, and one pollux switch can cover all of its items.
+
+- [ ] Switch the remaining NixOS hosts to herald: pollux, castor, capella, regulus and antares.
+  - [ ] Check that each one runs `homelab-herald:1.0.0` by digest, the old `homelab-metrics` unit is gone, and Prometheus shows `herald_build_info` for all six scrape targets with no gaps.
+- [ ] Deploy watchman to pollux — `restructure/4/deploy-watchman`
+  - [ ] Import the watchman profile on pollux again.
+  - [ ] After merge: switch pollux. Check that castor's `homelab-watchman` scrape job comes up and the `HomelabWatchman*` alerts stay quiet.
+- [ ] Switch pollux to `homelab-operator:1.0.0` once Phase 3 has set the image ref. Check that the public status page and the Authentik login work.
+- [ ] Stop regulus's openvpn secrets logging `removing secret: …` on every switch — `restructure/4/fix-openvpn-secret-paths`
+  - **Cause:** the five secrets in `infra/nixos/profiles/openvpn-gateway/` use custom paths under `/run/secrets/openvpn/`, named differently from the secrets. `/run/secrets` links into sops-nix's generation directory, so each switch finds extra files there and removes them. The tailscale auth key had the same problem; #752 fixed it.
+  - [ ] Drop the custom paths, and point `client.conf`'s `auth-user-pass`, `cert`, `key`, `tls-auth` and `ca` lines at the default secret paths.
+  - [ ] After merge: switch regulus, check that the VPN reconnects and its public IP is still the VPN's, and that a second switch logs no `removing secret` lines.
+- Castor and pollux print `removing secret: tailscale-authkey` once more on their first switch after #752, then never again.
+
+### Phase 5 — Clean up
+
+- [ ] Delete the old calendar-versioned tags for `homelab-watchman` from Docker Hub — `restructure/5/drop-version-guards`
 - [ ] Remove the version-scheme rules from Renovate.
-- [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/4/extract-hardware`
+- [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/5/extract-hardware`
 - [ ] Replace this README with a permanent one for the monorepo, and make sure `docs/releasing.md` and `docs/contracts.md` are current.
 
 ## After the Restructure

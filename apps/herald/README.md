@@ -97,7 +97,7 @@ The image is distroless and runs as a non-root user. Reading the generation syml
 - **Legacy Ansible hosts:** the `linux_services` role runs it with Docker Compose (`infra/linux/ansible/roles/linux_services/`).
 - **Prometheus:** castor scrapes every host on 9102, under the `homelab-metrics` job. The job name stays as it is, so dashboards and alerts are unaffected by the rename.
 
-Until the first `herald/v1.0.0` release, hosts keep running the old `allanelewis/homelab-metrics` image. Releasing is covered in [docs/releasing.md](../../docs/releasing.md).
+Releasing and deploying a new version are covered in [docs/releasing.md](../../docs/releasing.md).
 
 ## Code layout
 

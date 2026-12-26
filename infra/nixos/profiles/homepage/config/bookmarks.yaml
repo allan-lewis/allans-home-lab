@@ -9,9 +9,12 @@
     - Homelab Dashboard:
         - abbr: HD
           href: https://github.com/allan-lewis/homelab-dashboard
-    - Homelab Metrics:
-        - abbr: HM
-          href: https://github.com/allan-lewis/homelab-metrics
+    - Herald:
+        - abbr: HE
+          href: https://github.com/allan-lewis/allans-home-lab/tree/main/apps/herald
+    - Homelab Watchman:
+        - abbr: HW
+          href: https://github.com/allan-lewis/homelab-watchman
 - GitOps:
     - Docker Hub:
         - abbr: DH

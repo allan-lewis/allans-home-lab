@@ -31,7 +31,7 @@ The dashboard discovers the public set by querying `gatus_results_endpoint_succe
 
 ## herald exporter
 
-- **Producer:** herald (`apps/herald/`), formerly `homelab-metrics`. Hosts run the old `allanelewis/homelab-metrics` image until the first herald release; the metric names are the same in both.
+- **Producer:** herald (`apps/herald/`), formerly `homelab-metrics`. The metric names didn't change in the rename, so a host still on the old `allanelewis/homelab-metrics` image exports the same contract.
 - **Consumers:**
   - the `HomelabPublicIP*` and `NixOSCurrentGenerationNotBooted` alerts;
   - the dashboard's public IP and NixOS generation views.
