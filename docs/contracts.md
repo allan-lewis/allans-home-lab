@@ -31,14 +31,16 @@ The dashboard discovers the public set by querying `gatus_results_endpoint_succe
 
 ## herald exporter
 
-- **Producer:** `homelab-metrics`, which becomes herald in `apps/herald/` in Phase 1. The metric names below stay the same through the rename.
+- **Producer:** herald (`apps/herald/`), formerly `homelab-metrics`. Hosts run the old `allanelewis/homelab-metrics` image until the first herald release; the metric names are the same in both.
 - **Consumers:**
   - the `HomelabPublicIP*` and `NixOSCurrentGenerationNotBooted` alerts;
   - the dashboard's public IP and NixOS generation views.
 - **Contract:**
   - **Public IP:** `homelab_public_ip_numeric` and `homelab_public_ip_last_success_unix`.
   - **NixOS generations:** `nixos_system_generation_count`, `nixos_system_generation_current`, `nixos_system_generation_current_timestamp_seconds`, `nixos_system_last_switch_timestamp_seconds`, `nixos_system_booted_is_current` and `nixos_system_info`.
-  - Renaming or removing any of these is a major version bump.
+  - `nixos_system_info`'s labels: `current_system`, `booted_system`, `current_generation`, `booted_generation`, `current_version`, `booted_version`, `booted_is_current`.
+  - Renaming or removing any of these, or one of those labels, is a major version bump.
+  - herald's own health metrics (`herald_build_info`, `herald_nixos_collect_success`) aren't consumed by anything yet.
 
 ## watchman
 
