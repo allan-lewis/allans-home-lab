@@ -29,9 +29,9 @@ The dashboard discovers the public set by querying `gatus_results_endpoint_succe
 - **Consumers:** the dashboard's tasks page, and the `HomelabTask*` alerts in `infra/nixos/profiles/prometheus-stack/rules.yaml`.
 - **Contract:** `homelab_task_last_success_unix`, `homelab_task_last_run_unix` and `homelab_task_last_exit_code`, labelled by `task`. The `homelab_task_allowed_age_seconds` recording rule sets each task's maximum allowed age.
 
-## homelab-metrics exporter
+## herald exporter
 
-- **Producer:** `homelab-metrics` (moving to `apps/metrics/` in Phase 1).
+- **Producer:** `homelab-metrics`, which becomes herald in `apps/herald/` in Phase 1. The metric names below stay the same through the rename.
 - **Consumers:**
   - the `HomelabPublicIP*` and `NixOSCurrentGenerationNotBooted` alerts;
   - the dashboard's public IP and NixOS generation views.

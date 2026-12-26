@@ -11,7 +11,7 @@ allans-home-lab is a monorepo being restructured; the root [README](README.md) i
 | `infra/` | GitOps homelab infrastructure: TOML inventory, NixOS hosts, Terraform, Ansible, appliance pipelines | `infra/CLAUDE.md`, `just infra <recipe>` |
 | `hardware/` | 3D-printed rack parts as OpenSCAD source | `hardware/CLAUDE.md`, `just hardware <recipe>` |
 | `docs/` | Docs that span projects: [contracts.md](docs/contracts.md) and [releasing.md](docs/releasing.md) | |
-| `apps/` | Not yet created. `metrics` (Go), `watchman` (Java) and `operator` (Rust) arrive in Phases 1–3 | |
+| `apps/` | Not yet created. `herald` (Go, formerly homelab-metrics), `watchman` (Java) and `operator` (Rust, formerly homelab-dashboard) arrive in Phases 1–3 | |
 
 ## Working across projects
 

@@ -1,12 +1,12 @@
 # Releasing
 
-> **Stub.** Nothing is released from this repository yet. The first app to use this flow is `apps/metrics/` in Phase 1, which is when this page gets the real steps.
+> **Stub.** Nothing is released from this repository yet. The first app to use this flow is `apps/herald/` in Phase 1, which is when this page gets the real steps.
 
 ## Scheme
 
 - **Semantic versioning, per app.** Each app under `apps/` has its own version.
-- **Git tags:** `<app>/vX.Y.Z`, e.g. `metrics/v1.0.0` or `watchman/v1.2.0`. Every app starts at `1.0.0`.
-- **Image tags:** plain `X.Y.Z`, plus `X.Y`, `X` and `latest`. Images keep their existing Docker Hub names (`allanelewis/homelab-metrics`, `allanelewis/homelab-watchman`), and the UI gets a new one (`allanelewis/homelab-operator`).
+- **Git tags:** `<app>/vX.Y.Z`, e.g. `herald/v1.0.0` or `watchman/v1.2.0`. Every app starts at `1.0.0`.
+- **Image tags:** plain `X.Y.Z`, plus `X.Y`, `X` and `latest`. `allanelewis/homelab-watchman` keeps its Docker Hub name. Herald and operator get new ones (`allanelewis/homelab-herald`, `allanelewis/homelab-operator`), and the old `homelab-metrics` and `homelab-dashboard` images are retired.
 - **What counts as major:** a breaking change to what consumers rely on, as listed in [contracts.md](contracts.md):
   - watchman's API or config;
   - operator's deployment env or auth flow;

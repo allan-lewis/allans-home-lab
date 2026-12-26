@@ -11,7 +11,7 @@ Today the homelab spans four repositories. A single app change means a commit an
 | Today | Language | Becomes |
 |---|---|---|
 | `allans-home-lab` (this repo) | Nix, Terraform, Ansible, OpenSCAD | `infra/`, `hardware/`, `docs/` |
-| `homelab-metrics` | Go | `apps/metrics/` |
+| `homelab-metrics` | Go | `apps/herald/` (renamed) |
 | `homelab-watchman` | Java | `apps/watchman/` |
 | `homelab-dashboard` | Rust | `apps/operator/` (renamed) |
 
@@ -21,7 +21,7 @@ The three apps use three different languages on purpose, to get hands-on with ea
 
 ```
 allans-home-lab/
-├── README.md  CLAUDE.md  Justfile      root Justfile: `mod infra`, `mod hardware`, `mod metrics`, ...
+├── README.md  CLAUDE.md  Justfile      root Justfile: `mod infra`, `mod hardware`, `mod herald`, ...
 ├── renovate.json  .sops.yaml  .gitignore
 ├── .github/workflows/                  one path-filtered workflow per project
 ├── docs/
@@ -34,7 +34,7 @@ allans-home-lab/
 │   ├── README.md  Justfile  CLAUDE.md  docs/
 │   └── lib/  rack-10in/  fonts/  scripts/  reference/
 └── apps/
-    ├── metrics/                        Go: standalone exporter, rarely changes
+    ├── herald/                         Go: per-host exporter, rarely changes
     ├── watchman/                       Java: dependency bumps, later ops data and security
     └── operator/                       Rust: Leptos UI + thin Axum server
 ```
@@ -48,7 +48,8 @@ allans-home-lab/
   - Major means a breaking change to what consumers rely on: watchman's API or config, operator's deployment env or auth flow, a renamed or removed metric.
   - `infra/` and `hardware/` aren't versioned; a deploy is a commit.
 - **App history isn't carried over.** Each app comes in as a fresh copy, and its old repository is archived with a README pointing here.
-- **Image names:** `allanelewis/homelab-metrics` and `allanelewis/homelab-watchman` stay. `allanelewis/homelab-operator` is new, and `allanelewis/homelab-dashboard` is retired.
+- **App personas (final):** each app is named for a person in its role. **herald** runs on each host and announces that host's state, **watchman** watches and gathers, and **operator** is where you act.
+- **Image names:** `allanelewis/homelab-watchman` stays. `allanelewis/homelab-herald` and `allanelewis/homelab-operator` are new; `allanelewis/homelab-metrics` and `allanelewis/homelab-dashboard` are retired.
 - **Renovate and watchman both bumping image refs is intentional.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own.
 - **Watchman runs from bellatrix, not as a deployed service,** for the foreseeable future. Its NixOS profile isn't imported by any host.
 
@@ -74,7 +75,7 @@ allans-home-lab/
   - [x] Store dependency state by repository-relative path. It was keyed by the per-run temp folder, which added a duplicate row per dependency on every scan.
   - [x] Release it.
 - [x] Add Renovate rules that keep calendar and semver tags on `allanelewis/*` images apart — `restructure/0/add-version-guard`
-- [ ] Move everything into `infra/`, `hardware/` and `docs/` — `restructure/0/move-infra`
+- [x] Move everything into `infra/`, `hardware/` and `docs/` — `restructure/0/move-infra`
   - [x] Move `inventory/`, `nixos/`, `linux/`, `appliance/`, `shared/`, `dotfiles/`, `artifacts/`, the `Justfile`, and `docs/{nixos,linux,appliances,operations}.md` under `infra/`. Move `docs/hardware.md` to `hardware/docs/`.
   - [x] Fix the scripts that set `REPO_ROOT` from `git rev-parse --show-toplevel`: `nixos/scripts/vm-template.sh`, `linux/scripts/vm-template-ubuntu.sh` and `appliance/scripts/vm-template.sh`. Also fix `shared/scripts/clean.sh`, which resolved to `shared/` instead of the repository root.
   - [x] Fix `.gitignore`:
@@ -89,29 +90,31 @@ allans-home-lab/
     - Start `docs/contracts.md`: Gatus `slo_*` labels, `homelab_slo_*` recording rules, `homelab_task_*` metrics, and a placeholder for the operator↔watchman API.
     - Start `docs/releasing.md` as a stub.
   - [x] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in watchman's container module, for any future deployment.
-  - [ ] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in Doppler for watchman runs on bellatrix.
-- [ ] Verify Phase 0:
+  - [x] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in Doppler for watchman runs on bellatrix.
+- [x] Verify Phase 0:
   - [x] `just infra all-inventory-build` passes, every host evaluates, and each host's system derivation is identical to `main`'s.
   - [x] A Terraform dry run is clean for one VM (deneb: no changes). This needed the provider lock refreshed for `bpg/proxmox` 0.127.0, an existing problem on `main`.
   - [x] `just hardware hw-render` renders all 23 models.
   - [x] `nixos-test` and then `nixos-switch` work on deneb from the new layout.
   - [x] A watchman dry-run scan of this branch with scan root `infra` reports the same 28 dependencies as a scan of `main`.
-  - [ ] After merge: watchman's scan root is set to `infra` in Doppler, and Renovate's dependency dashboard still lists the same dependencies.
+  - [x] After merge: a full watchman dry-run scan of `main` finds the same 28 dependencies, and Renovate's dependency dashboard lists the same 26 dependencies in the same 18 files, now under `infra/`.
+  - [x] A watchman PR edit lands on an `infra/` path: `--apply` moved the open immich bump (#712) onto `infra/nixos/profiles/immich/default.nix`.
 
-### Phase 1 — `homelab-metrics` → `apps/metrics/`
+### Phase 1 — `homelab-metrics` → `apps/herald/`
 
-Metrics goes first because it's the smallest and changes least. It proves the app pattern before the bigger apps.
+Herald goes first because it's the smallest and changes least. It proves the app pattern before the bigger apps.
 
-- [ ] Import the source — `restructure/1/import-metrics`
-  - [ ] Copy into `apps/metrics/`. Change the module path to `github.com/allan-lewis/allans-home-lab/apps/metrics`, and add a `version` variable set with `-ldflags`.
-  - [ ] Add `apps/metrics/Justfile` and `CLAUDE.md`, and add `mod metrics` to the root `Justfile`.
-- [ ] Release from here — `restructure/1/release-metrics`
-  - [ ] Add `.github/workflows/metrics.yml`: test and build on changes to `apps/metrics/**`, publish on `metrics/v*` tags.
+- [ ] Import and rename — `restructure/1/import-herald`
+  - [ ] Copy into `apps/herald/`. Change the module path to `github.com/allan-lewis/allans-home-lab/apps/herald`, rename the binary and log lines to `homelab-herald`, and add a `version` variable set with `-ldflags`.
+  - [ ] Add `apps/herald/Justfile` and `CLAUDE.md`, and add `mod herald` to the root `Justfile`.
+  - [ ] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-herald`) and the Ansible compose template to match. Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
+- [ ] Release from here — `restructure/1/release-herald`
+  - [ ] Add `.github/workflows/herald.yml`: test and build on changes to `apps/herald/**`, publish `allanelewis/homelab-herald` on `herald/v*` tags.
   - [ ] Add the shared Docker Hub credentials as repository secrets.
   - [ ] Fill in `docs/releasing.md` with the real flow.
-  - [ ] Tag `metrics/v1.0.0`, set the first semver image ref by hand in the Nix module and the Ansible template (the bots won't move from calendar to semver tags), and switch or converge the hosts that run it.
-- [ ] Archive `homelab-metrics` and remove it from bellatrix's `devCheckouts`.
-- [ ] Verify: every host runs `homelab-metrics:1.0.0` by digest, Prometheus still scrapes `homelab_public_ip_*`, and a change that only touches `infra/` doesn't trigger the metrics workflow.
+  - [ ] Tag `herald/v1.0.0`, set the new image ref by hand in the Nix module and the Ansible template (the bots won't follow a new image name), and switch or converge the hosts that run it.
+- [ ] Archive `homelab-metrics` and remove it from bellatrix's `devCheckouts`. Leave its images on Docker Hub.
+- [ ] Verify: every host runs `homelab-herald:1.0.0` by digest, Prometheus still scrapes `homelab_public_ip_*` and `nixos_system_*`, and a change that only touches `infra/` doesn't trigger the herald workflow.
 
 ### Phase 2 — `homelab-watchman` → `apps/watchman/`
 
@@ -140,7 +143,7 @@ Metrics goes first because it's the smallest and changes least. It proves the ap
 
 ### Phase 4 — Clean up
 
-- [ ] Delete the old calendar-versioned tags for `homelab-metrics` and `homelab-watchman` from Docker Hub — `restructure/4/drop-version-guards`
+- [ ] Delete the old calendar-versioned tags for `homelab-watchman` from Docker Hub — `restructure/4/drop-version-guards`
 - [ ] Remove the version-scheme rules from Renovate.
 - [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/4/extract-hardware`
 - [ ] Replace this README with a permanent one for the monorepo, and make sure `docs/releasing.md` and `docs/contracts.md` are current.
