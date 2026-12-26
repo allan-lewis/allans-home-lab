@@ -44,7 +44,8 @@ NIXOS_BRIDGE="${NIXOS_BRIDGE:-vmbr0}"
 NIXOS_TAGS="${NIXOS_TAGS:-orchestrator,template,nixos}"
 NIXOS_DISK_IMPORT_FMT="${NIXOS_DISK_IMPORT_FMT:-qcow2}"
 
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+# infra/ root (this script lives in infra/nixos/scripts), not the git top level
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 # NixOS flake location (in-repo)
 NIXOS_FLAKE_DIR="${REPO_ROOT}/nixos/template"

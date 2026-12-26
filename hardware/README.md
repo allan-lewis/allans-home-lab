@@ -2,7 +2,7 @@
 
 3D-printable parts for the homelab, maintained as parametric OpenSCAD source.
 
-See [`docs/hardware.md`](../docs/hardware.md) for the full workflow.
+See [`docs/hardware.md`](docs/hardware.md) for the full workflow.
 
 ## Layout
 
@@ -20,6 +20,6 @@ hardware/
 
 ```bash
 brew install --cask openscad@snapshot
-just hw-render                       # render everything
-just hw-render rack-10in yes         # render one directory, with PNG previews
+just hardware hw-render                       # render everything
+just hardware hw-render rack-10in yes         # render one directory, with PNG previews
 ```

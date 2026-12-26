@@ -55,6 +55,9 @@ in
       environment = {
         SPRING_PROFILES_ACTIVE = "server";
         HOMELAB_WATCHMAN_SCHEDULE_CRON = "0 0 */6 * * *";
+        # The repository keeps its infrastructure under infra/; watchman's
+        # fixed paths (nixos/..., linux/...) are relative to this.
+        HOMELAB_WATCHMAN_SCAN_ROOT = "infra";
       };
 
       environmentFiles = [

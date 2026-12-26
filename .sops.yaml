@@ -1,10 +1,10 @@
 creation_rules:
-  - path_regex: .*\.ya?ml$
+  - path_regex: ^infra/.*\.ya?ml$
     key_groups:
       - age:
           - age1rsa3wqfhq3fxjmkqf3809wln39f64qvlqgwxy4usx9jng7t545xs8ts3dp
 
-  - path_regex: .*\.env$
+  - path_regex: ^infra/.*\.env$
     key_groups:
       - age:
           - age1rsa3wqfhq3fxjmkqf3809wln39f64qvlqgwxy4usx9jng7t545xs8ts3dp

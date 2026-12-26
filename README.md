@@ -75,25 +75,28 @@ allans-home-lab/
   - [x] Release it.
 - [x] Add Renovate rules that keep calendar and semver tags on `allanelewis/*` images apart — `restructure/0/add-version-guard`
 - [ ] Move everything into `infra/`, `hardware/` and `docs/` — `restructure/0/move-infra`
-  - [ ] Move `inventory/`, `nixos/`, `linux/`, `appliance/`, `shared/`, `dotfiles/`, `artifacts/`, the `Justfile`, and `docs/{nixos,linux,appliances,operations}.md` under `infra/`. Move `docs/hardware.md` to `hardware/docs/`.
-  - [ ] Fix the scripts that set `REPO_ROOT` from `git rev-parse --show-toplevel`: `nixos/scripts/vm-template.sh`, `linux/scripts/vm-template-ubuntu.sh` and `appliance/scripts/vm-template.sh`.
-  - [ ] Fix `.gitignore`:
+  - [x] Move `inventory/`, `nixos/`, `linux/`, `appliance/`, `shared/`, `dotfiles/`, `artifacts/`, the `Justfile`, and `docs/{nixos,linux,appliances,operations}.md` under `infra/`. Move `docs/hardware.md` to `hardware/docs/`.
+  - [x] Fix the scripts that set `REPO_ROOT` from `git rev-parse --show-toplevel`: `nixos/scripts/vm-template.sh`, `linux/scripts/vm-template-ubuntu.sh` and `appliance/scripts/vm-template.sh`. Also fix `shared/scripts/clean.sh`, which resolved to `shared/` instead of the repository root.
+  - [x] Fix `.gitignore`:
     - Re-anchor path rules under `/infra/` and drop the stale `/infra/os/...` rules.
     - Limit the global `*.json` and `*.lock` ignores to `infra/`, so they don't hide `Cargo.lock` or `openapi.json` later.
-  - [ ] Limit `.sops.yaml`'s `path_regex` to `^infra/`.
-  - [ ] Add a root `Justfile` that loads `infra/Justfile` and a new `hardware/Justfile` as modules (`just infra nixos-switch deneb`, `just hardware hw-render`).
-  - [ ] Docs:
+  - [x] Limit `.sops.yaml`'s `path_regex` to `^infra/`.
+  - [x] Add a root `Justfile` that loads `infra/Justfile` and a new `hardware/Justfile` as modules (`just infra nixos-switch deneb`, `just hardware hw-render`).
+  - [x] Docs:
     - Turn `docs/overview.md` into `infra/README.md` and fix its links.
     - Root `CLAUDE.md` gets the repository map.
     - `infra/CLAUDE.md` gets today's `CLAUDE.md` without its hardware section, which moves into `hardware/CLAUDE.md`.
     - Start `docs/contracts.md`: Gatus `slo_*` labels, `homelab_slo_*` recording rules, `homelab_task_*` metrics, and a placeholder for the operator↔watchman API.
     - Start `docs/releasing.md` as a stub.
+  - [x] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in watchman's container module, for any future deployment.
   - [ ] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in Doppler for watchman runs on bellatrix.
 - [ ] Verify Phase 0:
-  - `just infra all-inventory-build` passes, `just infra nixos-check <host>` passes for every host, and a Terraform dry run is clean for one VM.
-  - `just hardware hw-render` renders cleanly.
-  - `nixos-test` and then `nixos-switch` work on deneb from the new layout.
-  - A watchman dry-run scan reports the same dependencies as before, and Renovate's dependency dashboard matches.
+  - [x] `just infra all-inventory-build` passes, every host evaluates, and each host's system derivation is identical to `main`'s.
+  - [x] A Terraform dry run is clean for one VM (deneb: no changes). This needed the provider lock refreshed for `bpg/proxmox` 0.127.0, an existing problem on `main`.
+  - [x] `just hardware hw-render` renders all 23 models.
+  - [x] `nixos-test` and then `nixos-switch` work on deneb from the new layout.
+  - [x] A watchman dry-run scan of this branch with scan root `infra` reports the same 28 dependencies as a scan of `main`.
+  - [ ] After merge: watchman's scan root is set to `infra` in Doppler, and Renovate's dependency dashboard still lists the same dependencies.
 
 ### Phase 1 — `homelab-metrics` → `apps/metrics/`
 
@@ -115,7 +118,7 @@ Metrics goes first because it's the smallest and changes least. It proves the ap
 - [ ] Import the source — `restructure/2/import-watchman`
   - [ ] Copy the source and `docs/` into `apps/watchman/`. Add a `Justfile` wrapping `./gradlew`, update `CLAUDE.md`, and add `mod watchman` at the root.
   - [ ] Check that `.gitignore` keeps the Gradle wrapper and ignores `build/`, `.gradle/`, `data/` and `.logs/`.
-  - [ ] Make `infra/` the default scan root and remove `HOMELAB_WATCHMAN_SCAN_ROOT` from Doppler.
+  - [ ] Make `infra/` the default scan root, and remove `HOMELAB_WATCHMAN_SCAN_ROOT` from Doppler and from watchman's container module.
   - [ ] Point the release-notes lookup for `allanelewis/*` images at this repository's `<app>/v*` tags.
 - [ ] Release from here — `restructure/2/release-watchman`
   - [ ] Add `.github/workflows/watchman.yml`: `compileJava test bootBuildImage` on changes, publish on `watchman/v*` tags with `APP_VERSION` taken from the tag.

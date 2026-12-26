@@ -56,7 +56,8 @@ UBUNTU_CLOUD_IMAGE_URL="${UBUNTU_CLOUD_IMAGE_URL:-https://cloud-images.ubuntu.co
 UBUNTU_TEMPLATE_NAME="${UBUNTU_TEMPLATE_NAME:-ubuntu-$(date -u +"%Y%m%d")}"
 UPDATE_STABLE="${1:-}"
 
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+# infra/ root (this script lives in infra/linux/scripts), not the git top level
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BUILD_ROOT="${REPO_ROOT}/.build/template-build-ubuntu/ubuntu"
 mkdir -p "${BUILD_ROOT}"
 

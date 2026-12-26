@@ -1,6 +1,24 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with the OpenSCAD rack parts in `hardware/`. Paths below are relative to `hardware/`. Run recipes with `just hardware <recipe>` from the repository root, or `just <recipe>` here.
+
+## Tooling and conventions
+
+- **Tooling:** use the OpenSCAD development snapshot (`brew install --cask openscad@snapshot`) with `--backend=manifold`. `scripts/render.sh` puts `lib/` on `OPENSCADPATH`. Every `.scad` outside `lib/`, `reference/` and `build/` is a printable model, and the render output mirrors its path under the gitignored `build/`.
+- **Shared library:** `lib/rack10.scad` holds the rack geometry. `rack_panel(u) { 2D cutouts }` builds a panel from cutouts drawn as seen from the front. `rack_front() { ... }` mirrors 3D geometry so it can also be modelled as seen from the front. Panels are modelled front face down at Z=0, with the rear toward +Z and Y up the panel. Fit-critical constants live in `lib/`, so a fix there reaches every part; validate changes to `rack10.scad` by printing `rack-10in/panel-skeleton.scad`. `lib/vents.scad` has the hex and diamond vent patterns, `lib/keystone.scad` the keystone openings and housings, and `lib/rail-mount.scad` the slide-on base and carrier for rear-rail accessories.
+- **Device libraries:** a device library such as `lib/zimaboard2.scad` is shared by a fit-test mock-up and the final part, so fit changes made on the mock-up carry over. It reads `floor_thickness`, so the including file must set that variable *before* the `include` line, because OpenSCAD evaluates top-level variables in order.
+- **Part conventions:**
+  - Units are mm.
+  - Every part has a header comment recording print orientation, supports and material.
+  - Tunable values are top-level variables.
+  - Files are named `<kind>-<variant>.scad`.
+  - Cut text uses the stencil font in `fonts/`, with bridges at least ~1.2 mm wide.
+- **Printing:** the printer is a Bambu Lab P2S; the rack is a DeskPi RackMate T2 (10"). PETG is the default material for rack parts; PLA is for test prints only. 1U panels use only the top and bottom screw-hole pairs. Parts print without supports, usually face down, so keep overhangs at 45° or steeper; parts whose cross-section matters print standing on end (see Print lessons below). Avoid tall, thin columns that stand on their own in the print, because they wobble and fail.
+- **Reference models:** third-party models in `reference/` are gitignored, because their licences usually forbid redistribution. Record each one's source and licence in `reference/README.md`. They're for measurement only; parts are rebuilt from scratch.
+
 # Hardware reference
 
-Quick reference for the rack parts, on top of the Hardware section in the root `CLAUDE.md`. The `.scad` sources are authoritative; recheck them before relying on a number here.
+Quick reference for the rack parts. The `.scad` sources are authoritative; recheck them before relying on a number here.
 
 ## 10" rack and 1U panel
 
@@ -30,7 +48,7 @@ Verified on the DeskPi RackMate T2 by printing `rack-10in/panel-skeleton.scad` (
 - **Plain panel:** `panel-keystone`, `panel-keystone-labeled` (9 ports, engraved labels), `panel-cable-comb` (rear, 9 S-shaped cable slots), `panel-vanity`, `panel-vent`, `panel-blank` (2U, 1U vent field across the middle) or `panel-solid` (1U, no cutouts).
 - **Rail-mounted accessory with no panel:** build it on `lib/rail-mount.scad`, as `raceway-rail.scad` (a cable channel cover) and `hook-cable-loop.scad` (a square U for a cable coil) do. Each part file lays out its own base next to the accessory, and the accessory prints standing on its bottom end.
 
-`just hw-render rack-10in/<part>.scad [yes]` takes a path relative to `hardware/`.
+`just hardware hw-render rack-10in/<part>.scad [yes]` takes a path relative to this directory.
 
 ## Device dimensions
 
