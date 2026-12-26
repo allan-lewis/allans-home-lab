@@ -296,28 +296,6 @@ git push
 
 ---
 
-## Tag a Docker Hub Release
+## Release an App Image
 
-Login to Docker Hub.
-
-```
-docker login -u allanelewis
-```
-
-Pull the version of the container to be tagged.
-
-```
-docker pull allanelewis/homelab-metrics:latest
-```
-
-Add a new tag to the version.
-
-```
-docker tag allanelewis/homelab-metrics:latest allanelewis/homelab-metrics:v2026.05.1
-```
-
-Push changes to Docker Hub.
-
-```
-docker push allanelewis/homelab-metrics:v2026.05.1 
-```
+App images are built and pushed by CI from git tags, not retagged by hand. For apps in this repository, see [docs/releasing.md](../../docs/releasing.md). `homelab-watchman` and `homelab-dashboard` publish from `v*` tags in their own repositories until they move here.

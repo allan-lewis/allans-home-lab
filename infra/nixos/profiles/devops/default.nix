@@ -78,11 +78,6 @@ in
         version = "main";
       }
       {
-        repo = "git@github.com:allan-lewis/homelab-metrics.git";
-        dest = "homelab-metrics";
-        version = "main";
-      }
-      {
         repo = "git@github.com:allan-lewis/homelab-watchman.git";
         dest = "homelab-watchman";
         version = "main";
