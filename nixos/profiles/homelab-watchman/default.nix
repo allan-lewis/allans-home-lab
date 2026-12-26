@@ -32,7 +32,7 @@
   services.homelab.watchman = {
     enable = true;
     environmentFile = config.sops.templates."homelab-watchman.env".path;
-    image = "docker.io/allanelewis/homelab-watchman:v2026.12.7@sha256:ff586e8fd7d4b4a6a0cb8be5fb7c990a96365462765ff304215ea2cc00b59bab";
+    image = "docker.io/allanelewis/homelab-watchman:v2026.12.8@sha256:9237297f1fc4182a42c94ad76be94cb7e635a2362218e9a2d2d8dc951ff79f6e";
   };
 
   # Only data/ (the H2 database) is managed; metrics/ is a regenerated
