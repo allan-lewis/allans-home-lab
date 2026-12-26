@@ -137,6 +137,7 @@ Metrics goes first because it's the smallest and changes least. It proves the ap
 
 - [ ] Delete the old calendar-versioned tags for `homelab-metrics` and `homelab-watchman` from Docker Hub — `restructure/4/drop-version-guards`
 - [ ] Remove the version guards from Renovate and watchman.
+- [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/4/extract-hardware`
 - [ ] Replace this README with a permanent one for the monorepo, and make sure `docs/releasing.md` and `docs/contracts.md` are current.
 
 ## After the Restructure
