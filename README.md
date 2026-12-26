@@ -41,7 +41,7 @@ allans-home-lab/
 
 ## Decisions
 
-- **All repositories are public.**
+- **All repositories are public,** except archived ones, which may be made private.
 - **Semantic versioning, per app.**
   - Git tags are `<app>/vX.Y.Z` (e.g. `watchman/v1.2.0`). Images are tagged `X.Y.Z`, `X.Y`, `X` and `latest`.
   - Every app starts at `1.0.0`.
@@ -118,10 +118,10 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [x] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-herald`) and the Ansible compose template to match, pinning `homelab-herald:1.0.0` by digest by hand (the bots won't follow a new image name). Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
   - [x] Have the Ansible role stop and remove the old `homelab-metrics` Compose project, or the new container can't bind port 9102.
   - [x] After merge: switch bellatrix and deneb, and converge altair and vega. The other NixOS hosts move in Phase 4.
-- [ ] Retire `homelab-metrics` — `restructure/1/retire-homelab-metrics`
-  - [ ] Give the old repository a README pointing at `apps/herald/` (`restructure/1/point-to-herald` there).
-  - [ ] Remove it from bellatrix's `devCheckouts` and from the homepage bookmarks (the bookmark change reaches pollux with its Phase 4 switch). Fix docs that still describe the old image.
-  - [ ] After merge: archive the GitHub repository. Leave its images on Docker Hub.
+- [x] Retire `homelab-metrics` — `restructure/1/retire-homelab-metrics`
+  - [x] Give the old repository a README pointing at `apps/herald/` (`restructure/1/point-to-herald` there).
+  - [x] Remove it from bellatrix's `devCheckouts`. In the homepage bookmarks, replace it with herald and add watchman (the bookmark change reaches pollux with its Phase 4 switch). Fix docs that still describe the old image.
+  - [x] Archive the GitHub repository and make it private. Leave its images on Docker Hub.
 - [x] Verify on the hosts switched so far:
   - [x] bellatrix, deneb, altair and vega run `homelab-herald:1.0.0` by digest (`sha256:f81a9e42…`), with the old container and Compose project gone.
   - [x] Prometheus still scrapes `homelab_public_ip_*` and `nixos_system_*` from every target, and records `herald_build_info` for bellatrix. Deneb, altair and vega are sandboxes and aren't scraped, by design.
