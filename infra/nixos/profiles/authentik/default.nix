@@ -1,7 +1,7 @@
 { remoteBackupRoot, config, ... }:
 
 let
-  authentikVersion = "2026.11.0";
+  authentikVersion = "2026.11.1";
 in
 {
   imports = [
