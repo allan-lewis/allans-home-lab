@@ -1,0 +1,40 @@
+# herald: run `just <recipe>` here, or `just herald <recipe>` from the repo root.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# List recipes
+default:
+    @just --list
+
+# Run with live reload on the dev port (9203); needs `air`
+dev:
+    air
+
+# Run once on the dev port (9203); `just run true` adds NixOS metrics on a NixOS host
+run nixos="false":
+    PORT=9203 ENABLE_NIXOS_METRICS={{nixos}} go run .
+
+# Build a local binary at ./herald, stamped with the given version
+build version="dev":
+    CGO_ENABLED=0 go build -trimpath -ldflags "-X main.version={{version}}" -o herald .
+
+# Run the tests (with the race detector)
+test:
+    go test -race ./...
+
+# Check formatting and run go vet; fails if anything needs gofmt
+check:
+    @test -z "$(gofmt -l .)" || { echo "Needs gofmt:"; gofmt -l .; exit 1; }
+    go vet ./...
+
+# Build the container image locally as homelab-herald:<version>
+image version="dev":
+    docker build --build-arg VERSION={{version}} -t homelab-herald:{{version}} .
+
+# Normalize go.mod and go.sum
+tidy:
+    go mod tidy
+
+# Remove build output
+clean:
+    rm -rf tmp herald

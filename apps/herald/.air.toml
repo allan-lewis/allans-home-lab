@@ -1,0 +1,14 @@
+# Live reload for `just dev` (https://github.com/air-verse/air).
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/herald ."
+  bin = "./tmp/herald"
+  # 9203 is bellatrix's dev port (opened in the devops profile), so the dev
+  # server doesn't collide with the deployed herald on 9102.
+  full_bin = "PORT=9203 ./tmp/herald"
+  stop_on_error = true
+  include_ext = ["go"]
+  exclude_dir = ["tmp", "vendor", "testdata"]
+  delay = 200

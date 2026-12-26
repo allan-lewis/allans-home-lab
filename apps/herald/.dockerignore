@@ -1,0 +1,7 @@
+# Keep the build context to sources only.
+tmp/
+herald
+*.test
+*.md
+Justfile
+.air.toml
