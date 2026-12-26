@@ -3,6 +3,7 @@
 {
   imports = [
     ../../modules/bare-metal
+    ../../modules/rex
     ../../modules/tailscale
 
     ../../profiles/desktop
