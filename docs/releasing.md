@@ -2,7 +2,7 @@
 
 Each app under `apps/` is versioned and released on its own, from a git tag. CI builds the image and pushes it to Docker Hub. Deploying it is a separate change in `infra/`.
 
-Today this covers herald. Operator follows the same pattern from Phase 3, and the rebuilt watchman after the restructure.
+Today this covers herald and operator. The rebuilt watchman follows the same pattern after the restructure.
 
 ## Scheme
 
@@ -25,14 +25,18 @@ Today this covers herald. Operator follows the same pattern from Phase 3, and th
 
 Each app has a workflow, `.github/workflows/<app>.yml`.
 
-- **On every PR or push to `main` that touches the app:** it runs the app's checks and builds the image without pushing it. For herald: `gofmt`, `go vet`, `go test -race`, then `docker build`.
-- **On an `<app>/vX.Y.Z` tag:** it runs the same checks, then builds the image with the version stamped in. The image also carries OCI labels for source, revision and version. Then it pushes all four image tags.
+- **On every PR or push to `main` that touches the app:** it runs the app's checks and builds the image without pushing it.
+  - **herald:** `gofmt`, `go vet`, `go test -race`, then `docker build`.
+  - **operator:** `cargo fmt --check`, clippy on the server and on the WASM frontend, `cargo test --bin server`, then `docker build`.
+- **On an `<app>/vX.Y.Z` tag:** it runs the same checks, then builds and pushes all four image tags. The image carries OCI labels for source, revision and version.
+  - **herald** also stamps the version into the binary (`-ldflags`).
+  - **operator** refuses a tag that doesn't match the `version` in `apps/operator/Cargo.toml`.
 
 Pushing uses the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, shared by every app. They're copied from Doppler (`homelab` / `prd`, same names). The token is a Docker Hub personal access token with Repo Read, Write, Delete access; when it expires, publishing fails.
 
 ## Releasing a new version
 
-1. Merge the change to `main` and let its checks pass.
+1. Merge the change to `main` and let its checks pass. For operator, bump `version` in `apps/operator/Cargo.toml` (and `Cargo.lock`, via `cargo update -p homelab-operator`) in that change.
 2. Tag `main` and push the tag. For example, from an up-to-date `main`:
 
    ```bash
