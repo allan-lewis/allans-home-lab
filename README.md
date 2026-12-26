@@ -12,7 +12,7 @@ Today the homelab spans four repositories. A single app change means a commit an
 |---|---|---|
 | `allans-home-lab` (this repo) | Nix, Terraform, Ansible, OpenSCAD | `infra/`, `hardware/`, `docs/` |
 | `homelab-metrics` | Go | `apps/herald/` (renamed) |
-| `homelab-watchman` | Java | `apps/watchman/` |
+| `homelab-watchman` | Java | retired; rebuilt later as `apps/watchman/` |
 | `homelab-dashboard` | Rust | `apps/operator/` (renamed) |
 
 The three apps use three different languages on purpose, to get hands-on with each one.
@@ -35,7 +35,7 @@ allans-home-lab/
 │   └── lib/  rack-10in/  fonts/  scripts/  reference/
 └── apps/
     ├── herald/                         Go: per-host exporter, rarely changes
-    ├── watchman/                       Java: dependency bumps, later ops data and security
+    ├── watchman/                       Java: API and authorization behind operator (after the restructure)
     └── operator/                       Rust: Leptos UI + thin Axum server
 ```
 
@@ -50,9 +50,12 @@ allans-home-lab/
 - **App history isn't carried over.** Each app comes in as a fresh copy, and its old repository is archived with a README pointing here.
 - **App personas (final):** each app is named for a person in its role. **herald** runs on each host and announces that host's state, **watchman** watches and gathers, and **operator** is where you act.
 - **Image names:** `allanelewis/homelab-watchman` stays. `allanelewis/homelab-herald` and `allanelewis/homelab-operator` are new; `allanelewis/homelab-metrics` and `allanelewis/homelab-dashboard` are retired.
-- **Renovate and watchman both bumping image refs in `infra/` is intentional for now.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own. Under `apps/` and `.github/`, only Renovate updates dependencies. Whether watchman ever takes that over is part of the Phase 2 decision.
-- **Watchman's long-term remit is undecided.** Replacing Renovate entirely looked appealing at first, but seeing how much Renovate does for Go modules alone made rebuilding all of it much less so. This gets decided at the start of Phase 2.
-- **Watchman runs from bellatrix, not as a deployed service,** until it's deployed to pollux in Phase 4. Its NixOS profile isn't imported by any host until then.
+- **Renovate tracks every dependency,** in `infra/`, `apps/` and `.github/`. That includes immich, authentik and node_exporter, through regex managers. Renovate already handles Go, Gradle and Cargo, so rebuilding it isn't a good use of time.
+  - Until Phase 2 lands, the old watchman still opens bump PRs in `infra/` alongside Renovate's. Merge watchman's and let Renovate close its own.
+- **Watchman becomes the Java API and authorization backend for operator.**
+  - It gathers operations data (Prometheus, Alertmanager, Gatus, open Renovate PRs) and owns the operator↔watchman contract. Operator is left with the UI.
+  - It keeps its name and the `allanelewis/homelab-watchman` image, but is rebuilt from scratch after the restructure. The old code isn't imported, because almost all of it is the dependency pipeline Renovate replaces.
+  - Until Phase 2 retires it, the old watchman runs only from bellatrix. Its NixOS profile isn't imported by any host.
 
 ## Working Conventions
 
@@ -127,24 +130,32 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [x] Prometheus still scrapes `homelab_public_ip_*` and `nixos_system_*` from every target, and records `herald_build_info` for bellatrix. Deneb, altair and vega are sandboxes and aren't scraped, by design.
   - [x] A change that only touches `infra/` doesn't trigger the herald workflow: merging #751 ran no herald job.
 
-### Phase 2 — `homelab-watchman` → `apps/watchman/`
+### Phase 2 — Hand dependency tracking to Renovate, and retire the old watchman
 
-- [ ] Decide watchman's future before importing it. If Renovate keeps most dependency tracking, is there enough left to justify watchman as a standalone project?
-  - **The appealing part:** moving metrics collection and management into Java, as the backend for operator.
-  - **Can Renovate track immich and authentik?** Both are deployed from upstream Compose files fetched online for the pinned version. Immich's comes from its GitHub release (`immichVersion`); authentik's comes from `goauthentik.io`, by major.minor (`authentikVersion`). A `customManagers` regex with the `github-releases` datasource may be enough.
-  - **What else only watchman covers today:** the `node_exporter` pin in the Ansible role, and Terraform provider floors.
-  - **The outcome shapes the rest of this phase:** what gets imported, and whether watchman keeps a dependency role at all.
-- [ ] Import the source — `restructure/2/import-watchman`
-  - [ ] Copy the source and `docs/` into `apps/watchman/`. Add a `Justfile` wrapping `./gradlew`, update `CLAUDE.md`, and add `mod watchman` at the root.
-  - [ ] Check that `.gitignore` keeps the Gradle wrapper and ignores `build/`, `.gradle/`, `data/` and `.logs/`.
-  - [ ] Make `infra/` the default scan root, and remove `HOMELAB_WATCHMAN_SCAN_ROOT` from Doppler and from watchman's container module.
-  - [ ] Publish with the shared `DOCKERHUB_*` secrets, and delete `HOMELAB_WATCHMAN_DOCKERHUB_USERNAME` and `HOMELAB_WATCHMAN_DOCKERHUB_TOKEN` from Doppler.
-  - [ ] Point the release-notes lookup for `allanelewis/*` images at this repository's `<app>/v*` tags.
-- [ ] Release from here — `restructure/2/release-watchman`
-  - [ ] Add `.github/workflows/watchman.yml`: `compileJava test bootBuildImage` on changes, publish on `watchman/v*` tags with `APP_VERSION` taken from the tag.
-  - [ ] Tag `watchman/v1.0.0` and set the first semver image ref by hand.
-- [ ] Archive `homelab-watchman` and remove it from bellatrix's `devCheckouts`.
-- [ ] Verify: watchman runs from `apps/watchman/` on bellatrix with the same dependencies as before, and bump PRs for third-party images keep arriving.
+- [x] Decide watchman's future: Renovate takes over all dependency tracking, and watchman is rebuilt later as operator's API and authorization backend (see Decisions) — `restructure/2/decide-watchman-future`
+- [ ] Track what only watchman covers today with Renovate — `restructure/2/track-everything-with-renovate`
+  - All three pins are plain version strings: the immich and authentik Compose files are fetched with curl when the service starts, so there's no Nix hash to update.
+  - [ ] **immich:** a regex manager on `immichVersion` in `infra/nixos/profiles/immich/default.nix`, using the `github-releases` datasource for `immich-app/immich`.
+  - [ ] **authentik:** a regex manager on `authentikVersion` in `infra/nixos/profiles/authentik/default.nix`, using the `docker` datasource for `ghcr.io/goauthentik/server`.
+  - [ ] **node_exporter:** a regex manager on `node_exporter_version` in the `linux_services` role's defaults, using `github-releases` for `prometheus/node_exporter`, with the `v` prefix stripped.
+  - [ ] **Terraform providers:** check that the `bpg/proxmox` floors already appear on the dependency dashboard, through Renovate's built-in Terraform manager.
+  - [ ] After merge: the dependency dashboard lists every dependency watchman's last scan found (28). When Renovate opens its own immich bump, close watchman's #712.
+- [ ] Remove the old watchman from this repository — `restructure/2/remove-watchman`
+  - [ ] Delete its NixOS container module and profile, including the `homelab-watchman.yaml` sops file.
+  - [ ] Delete castor's `homelab-watchman` scrape job and the `HomelabWatchman*` alerts. Castor picks this up with its Phase 4 switch.
+  - [ ] Remove it from bellatrix's `devCheckouts` and from the homepage bookmarks.
+  - [ ] Docs:
+    - Drop watchman's scan targets and scan root from `docs/contracts.md`, and the reference to them in the root `CLAUDE.md`.
+    - Make `docs/releasing.md` say that only Renovate opens bump PRs.
+  - [ ] After merge:
+    - delete every `HOMELAB_WATCHMAN_*` secret from Doppler;
+    - revoke watchman's GitHub token and AI API key;
+    - switch bellatrix and remove its `homelab-watchman` checkout.
+- [ ] Archive `homelab-watchman`. Leave its images on Docker Hub.
+- [ ] Verify:
+  - `infra/` has no watchman references left;
+  - Renovate's dashboard covers every dependency under `infra/`, `apps/` and `.github/`;
+  - the immich, authentik and node_exporter bumps come from Renovate.
 
 ### Phase 3 — `homelab-dashboard` → `apps/operator/`
 
@@ -162,11 +173,8 @@ Herald goes first because it's the smallest and changes least. It proves the app
 
 Rollouts that are ready, or will be once their phase lands, but are waiting for a good time. Nothing here blocks the other phases. Every host here needs explicit approval to switch, and one pollux switch can cover all of its items.
 
-- [ ] Switch the remaining NixOS hosts to herald: pollux, castor, capella, regulus and antares.
+- [ ] Switch the remaining NixOS hosts to herald: pollux, castor, capella, regulus and antares. Castor's switch also drops watchman's scrape job and alerts (Phase 2), and pollux's picks up the bookmark changes.
   - [ ] Check that each one runs `homelab-herald:1.0.0` by digest, the old `homelab-metrics` unit is gone, and Prometheus shows `herald_build_info` for all six scrape targets with no gaps.
-- [ ] Deploy watchman to pollux — `restructure/4/deploy-watchman`
-  - [ ] Import the watchman profile on pollux again.
-  - [ ] After merge: switch pollux. Check that castor's `homelab-watchman` scrape job comes up and the `HomelabWatchman*` alerts stay quiet.
 - [ ] Switch pollux to `homelab-operator:1.0.0` once Phase 3 has set the image ref. Check that the public status page and the Authentik login work.
 - [ ] Stop regulus's openvpn secrets logging `removing secret: …` on every switch — `restructure/4/fix-openvpn-secret-paths`
   - **Cause:** the five secrets in `infra/nixos/profiles/openvpn-gateway/` use custom paths under `/run/secrets/openvpn/`, named differently from the secrets. `/run/secrets` links into sops-nix's generation directory, so each switch finds extra files there and removes them. The tailscale auth key had the same problem; #752 fixed it.
@@ -176,7 +184,7 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
 
 ### Phase 5 — Clean up
 
-- [ ] Delete the old calendar-versioned tags for `homelab-watchman` from Docker Hub — `restructure/5/drop-version-guards`
+- [ ] Delete the old calendar-versioned tags for `homelab-watchman` from Docker Hub, so the rebuilt watchman's `1.0.0` never competes with them — `restructure/5/drop-version-guards`
 - [ ] Remove the version-scheme rules from Renovate.
 - [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/5/extract-hardware`
 - [ ] Replace this README with a permanent one for the monorepo, and make sure `docs/releasing.md` and `docs/contracts.md` are current.
@@ -185,8 +193,12 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
 
 These are separate efforts, listed here only for direction:
 
-- Move data gathering (Prometheus, Alertmanager, Gatus) out of operator's Axum server into watchman, one endpoint at a time.
+- Build the new watchman in `apps/watchman/`:
+  - Start with a Spring Boot skeleton, a `Justfile` and `mod watchman`.
+  - Add a `watchman/v*` release workflow that publishes `allanelewis/homelab-watchman` with the shared `DOCKERHUB_*` secrets.
+  - Move its first endpoint over from operator's Axum server, and release it as `1.0.0`.
+- Move the rest of the data gathering (Prometheus, Alertmanager, Gatus) out of operator's Axum server into watchman, one endpoint at a time.
 - Make watchman's generated `apps/watchman/openapi.json` the operator↔watchman contract, checked in CI on both sides.
 - Move security into watchman. Operator keeps handling sessions at first, then forwards the Authentik token so watchman authorizes every call.
-- Add operations views (scan runs, bump PRs, per-host state), then actions, ending with NixOS `test`/`switch` triggered from operator.
+- Add operations views (open Renovate PRs, per-host state), then actions, ending with NixOS `test`/`switch` triggered from operator.
 - Revisit auto-deploy, and consider building the apps with Nix from this repository instead of going through Docker Hub.
