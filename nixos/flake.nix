@@ -17,9 +17,11 @@
 
     sops-nix-2611.url = "github:Mic92/sops-nix";
     sops-nix-2611.inputs.nixpkgs.follows = "nixpkgs-2611";
+
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
   };
 
-  outputs = { nixpkgs, nixpkgs-2611, home-manager, home-manager-2611, sops-nix, sops-nix-2611, ... }:
+  outputs = { nixpkgs, nixpkgs-2611, home-manager, home-manager-2611, sops-nix, sops-nix-2611, rex, ... }:
 
   let
     system = "x86_64-linux";
@@ -73,6 +75,7 @@
 
           nixosVersion = hostNixosVersion;
           hostName = actualHostName;
+          rexFlake = rex;
         };
 
         modules = commonModules ++ [
