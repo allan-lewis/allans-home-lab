@@ -6,9 +6,9 @@
     - Allan's Home Lab:
         - abbr: AH
           href: https://github.com/allan-lewis/allans-home-lab
-    - Homelab Dashboard:
-        - abbr: HD
-          href: https://github.com/allan-lewis/homelab-dashboard
+    - Operator:
+        - abbr: OP
+          href: https://github.com/allan-lewis/allans-home-lab/tree/main/apps/operator
     - Herald:
         - abbr: HE
           href: https://github.com/allan-lewis/allans-home-lab/tree/main/apps/herald

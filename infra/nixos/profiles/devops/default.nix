@@ -72,11 +72,6 @@ in
         dest = "allans-home-lab";
         version = "main";
       }
-      {
-        repo = "git@github.com:allan-lewis/homelab-dashboard.git";
-        dest = "homelab-dashboard";
-        version = "main";
-      }
     ];
   };
 
