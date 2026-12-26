@@ -67,7 +67,6 @@ allans-home-lab/
 - [x] Clean up branches: merge `feature/january-2027` and delete merged branches. The immich bump PR stays open on purpose.
 - [x] Give bellatrix the `gh` CLI, using a fine-grained token stored with sops.
 - [x] Turn this README into the plan, and preserve the old one in `docs/overview.md` — `restructure/0/codify-plan`
-- [ ] Restore watchman on pollux. It's in pollux's config but not deployed yet, and switching pollux needs approval.
 - [ ] Ship a last calendar-versioned watchman release from `homelab-watchman` — `restructure/0/configurable-scan-root`
   - [ ] Make the scan root configurable (default: the repository root). The fixed paths in `NodeExporterVersionExtractor`, `AuthentikVersionExtractor`, `ImmichVersionExtractor` and `LinuxComposeImageRefExtractor` become relative to it.
   - [ ] Add a version guard so old calendar tags on `allanelewis/*` images (`v2026.12.7`) don't sort above semver tags (`1.0.0`).
