@@ -74,7 +74,7 @@ allans-home-lab/
   - [x] Store dependency state by repository-relative path. It was keyed by the per-run temp folder, which added a duplicate row per dependency on every scan.
   - [x] Release it.
 - [x] Add Renovate rules that keep calendar and semver tags on `allanelewis/*` images apart — `restructure/0/add-version-guard`
-- [ ] Move everything into `infra/`, `hardware/` and `docs/` — `restructure/0/move-infra`
+- [x] Move everything into `infra/`, `hardware/` and `docs/` — `restructure/0/move-infra`
   - [x] Move `inventory/`, `nixos/`, `linux/`, `appliance/`, `shared/`, `dotfiles/`, `artifacts/`, the `Justfile`, and `docs/{nixos,linux,appliances,operations}.md` under `infra/`. Move `docs/hardware.md` to `hardware/docs/`.
   - [x] Fix the scripts that set `REPO_ROOT` from `git rev-parse --show-toplevel`: `nixos/scripts/vm-template.sh`, `linux/scripts/vm-template-ubuntu.sh` and `appliance/scripts/vm-template.sh`. Also fix `shared/scripts/clean.sh`, which resolved to `shared/` instead of the repository root.
   - [x] Fix `.gitignore`:
@@ -89,14 +89,15 @@ allans-home-lab/
     - Start `docs/contracts.md`: Gatus `slo_*` labels, `homelab_slo_*` recording rules, `homelab_task_*` metrics, and a placeholder for the operator↔watchman API.
     - Start `docs/releasing.md` as a stub.
   - [x] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in watchman's container module, for any future deployment.
-  - [ ] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in Doppler for watchman runs on bellatrix.
-- [ ] Verify Phase 0:
+  - [x] Set `HOMELAB_WATCHMAN_SCAN_ROOT=infra` in Doppler for watchman runs on bellatrix.
+- [x] Verify Phase 0:
   - [x] `just infra all-inventory-build` passes, every host evaluates, and each host's system derivation is identical to `main`'s.
   - [x] A Terraform dry run is clean for one VM (deneb: no changes). This needed the provider lock refreshed for `bpg/proxmox` 0.127.0, an existing problem on `main`.
   - [x] `just hardware hw-render` renders all 23 models.
   - [x] `nixos-test` and then `nixos-switch` work on deneb from the new layout.
   - [x] A watchman dry-run scan of this branch with scan root `infra` reports the same 28 dependencies as a scan of `main`.
-  - [ ] After merge: watchman's scan root is set to `infra` in Doppler, and Renovate's dependency dashboard still lists the same dependencies.
+  - [x] After merge: a full watchman dry-run scan of `main` finds the same 28 dependencies, and Renovate's dependency dashboard lists the same 26 dependencies in the same 18 files, now under `infra/`.
+  - [x] A watchman PR edit lands on an `infra/` path: `--apply` moved the open immich bump (#712) onto `infra/nixos/profiles/immich/default.nix`.
 
 ### Phase 1 — `homelab-metrics` → `apps/metrics/`
 
