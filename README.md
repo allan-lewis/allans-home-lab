@@ -104,11 +104,13 @@ allans-home-lab/
 
 Herald goes first because it's the smallest and changes least. It proves the app pattern before the bigger apps.
 
-- [ ] Import and rename — `restructure/1/import-herald`
-  - [ ] Copy into `apps/herald/`. Change the module path to `github.com/allan-lewis/allans-home-lab/apps/herald`, rename the binary and log lines to `homelab-herald`, and add a `version` variable set with `-ldflags`.
-  - [ ] Add `apps/herald/Justfile` and `CLAUDE.md`, and add `mod herald` to the root `Justfile`.
-  - [ ] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-herald`) and the Ansible compose template to match. Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
+- [x] Import and rename — `restructure/1/import-herald`
+  - [x] Copy into `apps/herald/`. Change the module path to `github.com/allan-lewis/allans-home-lab/apps/herald`, rename the binary and log lines to `homelab-herald`, and add a `version` variable set with `-ldflags`.
+  - [x] Add `apps/herald/Justfile`, `README.md` and `CLAUDE.md`, and add `mod herald` to the root `Justfile`.
+  - [x] Review the code, fix what's wrong, and add tests. Output on bellatrix is identical to homelab-metrics', plus `herald_build_info` and `herald_nixos_collect_success`.
 - [ ] Release from here — `restructure/1/release-herald`
+  - [ ] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-herald`) and the Ansible compose template to match, so the rename and the new image reach hosts in one switch. Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
+  - [ ] Have the Ansible role stop and remove the old `homelab-metrics` Compose project, or the new container can't bind port 9102.
   - [ ] Add `.github/workflows/herald.yml`: test and build on changes to `apps/herald/**`, publish `allanelewis/homelab-herald` on `herald/v*` tags.
   - [ ] Add the shared Docker Hub credentials as repository secrets.
   - [ ] Fill in `docs/releasing.md` with the real flow.

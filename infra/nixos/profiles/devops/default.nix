@@ -27,7 +27,7 @@ in
   #: open firewall ports for local development
   networking.firewall.allowedTCPPorts = [
     3000 # homelab-dashboard
-    9203 # homelab-metrics
+    9203 # herald (dev port; see apps/herald)
   ];
 
   homelab.sshKeyForLabUser = true;
