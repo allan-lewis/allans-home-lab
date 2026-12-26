@@ -43,11 +43,11 @@ Pushing uses the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, 
 3. Watch the workflow run in GitHub Actions. Once it's green, check Docker Hub for the new `X.Y.Z` tag and note its digest.
 4. **Deploy.**
    - After a first release, or a change of image name, update the image ref in `infra/` by hand.
-   - After that, watchman (run from bellatrix with `--apply`) and Renovate open the bump PRs. Merge watchman's and let Renovate close its own.
+   - After that, Renovate opens the bump PRs.
    - Then switch or converge the hosts that run the app. Hosts other than bellatrix and deneb need explicit approval.
 
 ## Moving off calendar versions
 
-The old repositories used calendar tags (`v2026.12.7`). Neither Renovate nor watchman moves an image ref from a calendar tag to a semver tag, or to a new image name, so each app's first semver ref is set by hand. After that, both bots bump within semver as usual.
+The old repositories used calendar tags (`v2026.12.7`). Renovate doesn't move an image ref from a calendar tag to a semver tag, or to a new image name, so each app's first semver ref is set by hand. After that, it bumps within semver as usual.
 
 Renovate has rules in `renovate.json` that keep the two schemes apart for `allanelewis/*` images. They're removed once watchman's old calendar tags are deleted from Docker Hub (Phase 5).

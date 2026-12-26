@@ -51,11 +51,9 @@ allans-home-lab/
 - **App personas (final):** each app is named for a person in its role. **herald** runs on each host and announces that host's state, **watchman** watches and gathers, and **operator** is where you act.
 - **Image names:** `allanelewis/homelab-watchman` stays. `allanelewis/homelab-herald` and `allanelewis/homelab-operator` are new; `allanelewis/homelab-metrics` and `allanelewis/homelab-dashboard` are retired.
 - **Renovate tracks every dependency,** in `infra/`, `apps/` and `.github/`. That includes immich, authentik and node_exporter, through regex managers. Renovate already handles Go, Gradle and Cargo, so rebuilding it isn't a good use of time.
-  - Until Phase 2 lands, the old watchman still opens bump PRs in `infra/` alongside Renovate's. Merge watchman's and let Renovate close its own.
 - **Watchman becomes the Java API and authorization backend for operator.**
   - It gathers operations data (Prometheus, Alertmanager, Gatus, open Renovate PRs) and owns the operator↔watchman contract. Operator is left with the UI.
   - It keeps its name and the `allanelewis/homelab-watchman` image, but is rebuilt from scratch after the restructure. The old code isn't imported, because almost all of it is the dependency pipeline Renovate replaces.
-  - Until Phase 2 retires it, the old watchman runs only from bellatrix. Its NixOS profile isn't imported by any host.
 
 ## Working Conventions
 
@@ -133,21 +131,21 @@ Herald goes first because it's the smallest and changes least. It proves the app
 ### Phase 2 — Hand dependency tracking to Renovate, and retire the old watchman
 
 - [x] Decide watchman's future: Renovate takes over all dependency tracking, and watchman is rebuilt later as operator's API and authorization backend (see Decisions) — `restructure/2/decide-watchman-future`
-- [ ] Track what only watchman covers today with Renovate — `restructure/2/track-everything-with-renovate`
+- [x] Track what only watchman covers today with Renovate — `restructure/2/track-everything-with-renovate`
   - All three pins are plain version strings: the immich and authentik Compose files are fetched with curl when the service starts, so there's no Nix hash to update.
   - [x] **immich:** a regex manager on `immichVersion` in `infra/nixos/profiles/immich/default.nix`, using the `github-releases` datasource for `immich-app/immich`.
   - [x] **authentik:** a regex manager on `authentikVersion` in `infra/nixos/profiles/authentik/default.nix`, using the `docker` datasource for `ghcr.io/goauthentik/server`.
   - [x] **node_exporter:** a regex manager on `node_exporter_version` in the `linux_services` role's defaults, using `github-releases` for `prometheus/node_exporter`, with the `v` prefix stripped.
   - [x] **Terraform providers:** Renovate's built-in Terraform manager already tracks the `bpg/proxmox`, `hashicorp/local` and Terraform floors in `host_provisioning`.
   - [x] Wind authentik back to `2026.11.0` and node_exporter to `1.13.0`, one patch each, so Renovate has a bump to find. A local Renovate dry run proposes immich `v4.0.1`, authentik `2026.11.1` and node_exporter `1.13.1`. Closed watchman's immich PR (#712).
-  - [ ] After merge: Renovate opens those three PRs, and the dependency dashboard lists every dependency watchman's last scan found (28). Merge the authentik and node_exporter bumps before switching or converging their hosts.
-- [ ] Remove the old watchman from this repository — `restructure/2/remove-watchman`
-  - [ ] Delete its NixOS container module and profile, including the `homelab-watchman.yaml` sops file.
-  - [ ] Delete castor's `homelab-watchman` scrape job and the `HomelabWatchman*` alerts. Castor picks this up with its Phase 4 switch.
-  - [ ] Remove it from bellatrix's `devCheckouts` and from the homepage bookmarks.
-  - [ ] Docs:
+  - [x] After merge: Renovate opened all three PRs; the authentik and node_exporter bumps are merged, and immich v4 (#758) moves to Phase 4. The dependency dashboard lists 29 dependencies under `infra/`: everything watchman scanned (28), plus Terraform's own version.
+- [x] Remove the old watchman from this repository — `restructure/2/remove-watchman`
+  - [x] Delete its NixOS container module and profile, including the `homelab-watchman.yaml` sops file.
+  - [x] Delete castor's `homelab-watchman` scrape job and the `HomelabWatchman*` alerts. Castor picks this up with its Phase 4 switch.
+  - [x] Remove it from bellatrix's `devCheckouts` and from the homepage bookmarks.
+  - [x] Docs:
     - Drop watchman's scan targets and scan root from `docs/contracts.md`, and the reference to them in the root `CLAUDE.md`.
-    - Make `docs/releasing.md` say that only Renovate opens bump PRs.
+    - Make `docs/releasing.md` and `infra/docs/operations.md` say that only Renovate opens bump PRs.
   - [ ] After merge:
     - delete every `HOMELAB_WATCHMAN_*` secret from Doppler;
     - revoke watchman's GitHub token and AI API key;
@@ -176,6 +174,9 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
 
 - [ ] Switch the remaining NixOS hosts to herald: pollux, castor, capella, regulus and antares. Castor's switch also drops watchman's scrape job and alerts (Phase 2), and pollux's picks up the bookmark changes.
   - [ ] Check that each one runs `homelab-herald:1.0.0` by digest, the old `homelab-metrics` unit is gone, and Prometheus shows `herald_build_info` for all six scrape targets with no gaps.
+- [ ] Upgrade immich to v4 (Renovate's #758, from Phase 2).
+  - [ ] Read the v4 release notes for breaking changes, and diff the upstream `docker-compose.yml` between v3.4.3 and v4.0.1, since the module fetches it for whatever version is pinned.
+  - [ ] Merge #758, switch antares, and check that the web UI, the machine-learning container and the database come up, and that existing photos load.
 - [ ] Switch pollux to `homelab-operator:1.0.0` once Phase 3 has set the image ref. Check that the public status page and the Authentik login work.
 - [ ] Stop regulus's openvpn secrets logging `removing secret: …` on every switch — `restructure/4/fix-openvpn-secret-paths`
   - **Cause:** the five secrets in `infra/nixos/profiles/openvpn-gateway/` use custom paths under `/run/secrets/openvpn/`, named differently from the secrets. `/run/secrets` links into sops-nix's generation directory, so each switch finds extra files there and removes them. The tailscale auth key had the same problem; #752 fixed it.

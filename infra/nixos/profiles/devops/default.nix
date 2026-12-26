@@ -77,11 +77,6 @@ in
         dest = "homelab-dashboard";
         version = "main";
       }
-      {
-        repo = "git@github.com:allan-lewis/homelab-watchman.git";
-        dest = "homelab-watchman";
-        version = "main";
-      }
     ];
   };
 
