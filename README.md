@@ -11,7 +11,7 @@ Today the homelab spans four repositories. A single app change means a commit an
 | Today | Language | Becomes |
 |---|---|---|
 | `allans-home-lab` (this repo) | Nix, Terraform, Ansible, OpenSCAD | `infra/`, `hardware/`, `docs/` |
-| `homelab-metrics` | Go | `apps/beacon/` (renamed) |
+| `homelab-metrics` | Go | `apps/herald/` (renamed) |
 | `homelab-watchman` | Java | `apps/watchman/` |
 | `homelab-dashboard` | Rust | `apps/operator/` (renamed) |
 
@@ -21,7 +21,7 @@ The three apps use three different languages on purpose, to get hands-on with ea
 
 ```
 allans-home-lab/
-├── README.md  CLAUDE.md  Justfile      root Justfile: `mod infra`, `mod hardware`, `mod beacon`, ...
+├── README.md  CLAUDE.md  Justfile      root Justfile: `mod infra`, `mod hardware`, `mod herald`, ...
 ├── renovate.json  .sops.yaml  .gitignore
 ├── .github/workflows/                  one path-filtered workflow per project
 ├── docs/
@@ -34,7 +34,7 @@ allans-home-lab/
 │   ├── README.md  Justfile  CLAUDE.md  docs/
 │   └── lib/  rack-10in/  fonts/  scripts/  reference/
 └── apps/
-    ├── beacon/                         Go: per-host exporter, rarely changes
+    ├── herald/                         Go: per-host exporter, rarely changes
     ├── watchman/                       Java: dependency bumps, later ops data and security
     └── operator/                       Rust: Leptos UI + thin Axum server
 ```
@@ -48,8 +48,8 @@ allans-home-lab/
   - Major means a breaking change to what consumers rely on: watchman's API or config, operator's deployment env or auth flow, a renamed or removed metric.
   - `infra/` and `hardware/` aren't versioned; a deploy is a commit.
 - **App history isn't carried over.** Each app comes in as a fresh copy, and its old repository is archived with a README pointing here.
-- **App personas:** each app is named for its role. **beacon** runs on each host and signals that host's state, **watchman** watches and gathers, and **operator** is where you act.
-- **Image names:** `allanelewis/homelab-watchman` stays. `allanelewis/homelab-beacon` and `allanelewis/homelab-operator` are new; `allanelewis/homelab-metrics` and `allanelewis/homelab-dashboard` are retired.
+- **App personas (final):** each app is named for a person in its role. **herald** runs on each host and announces that host's state, **watchman** watches and gathers, and **operator** is where you act.
+- **Image names:** `allanelewis/homelab-watchman` stays. `allanelewis/homelab-herald` and `allanelewis/homelab-operator` are new; `allanelewis/homelab-metrics` and `allanelewis/homelab-dashboard` are retired.
 - **Renovate and watchman both bumping image refs is intentional.** Renovate acts as a cross-check on watchman. Merge the watchman PR and let Renovate close its own.
 - **Watchman runs from bellatrix, not as a deployed service,** for the foreseeable future. Its NixOS profile isn't imported by any host.
 
@@ -100,21 +100,21 @@ allans-home-lab/
   - [x] After merge: a full watchman dry-run scan of `main` finds the same 28 dependencies, and Renovate's dependency dashboard lists the same 26 dependencies in the same 18 files, now under `infra/`.
   - [x] A watchman PR edit lands on an `infra/` path: `--apply` moved the open immich bump (#712) onto `infra/nixos/profiles/immich/default.nix`.
 
-### Phase 1 — `homelab-metrics` → `apps/beacon/`
+### Phase 1 — `homelab-metrics` → `apps/herald/`
 
-Beacon goes first because it's the smallest and changes least. It proves the app pattern before the bigger apps.
+Herald goes first because it's the smallest and changes least. It proves the app pattern before the bigger apps.
 
-- [ ] Import and rename — `restructure/1/import-beacon`
-  - [ ] Copy into `apps/beacon/`. Change the module path to `github.com/allan-lewis/allans-home-lab/apps/beacon`, rename the binary and log lines to `homelab-beacon`, and add a `version` variable set with `-ldflags`.
-  - [ ] Add `apps/beacon/Justfile` and `CLAUDE.md`, and add `mod beacon` to the root `Justfile`.
-  - [ ] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-beacon`) and the Ansible compose template to match. Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
-- [ ] Release from here — `restructure/1/release-beacon`
-  - [ ] Add `.github/workflows/beacon.yml`: test and build on changes to `apps/beacon/**`, publish `allanelewis/homelab-beacon` on `beacon/v*` tags.
+- [ ] Import and rename — `restructure/1/import-herald`
+  - [ ] Copy into `apps/herald/`. Change the module path to `github.com/allan-lewis/allans-home-lab/apps/herald`, rename the binary and log lines to `homelab-herald`, and add a `version` variable set with `-ldflags`.
+  - [ ] Add `apps/herald/Justfile` and `CLAUDE.md`, and add `mod herald` to the root `Justfile`.
+  - [ ] Rename the NixOS container module (`oci-containers/homelab-metrics` → `homelab-herald`) and the Ansible compose template to match. Keep the metric names (`homelab_public_ip_*`, `nixos_system_*`) and the Prometheus scrape job and labels unchanged.
+- [ ] Release from here — `restructure/1/release-herald`
+  - [ ] Add `.github/workflows/herald.yml`: test and build on changes to `apps/herald/**`, publish `allanelewis/homelab-herald` on `herald/v*` tags.
   - [ ] Add the shared Docker Hub credentials as repository secrets.
   - [ ] Fill in `docs/releasing.md` with the real flow.
-  - [ ] Tag `beacon/v1.0.0`, set the new image ref by hand in the Nix module and the Ansible template (the bots won't follow a new image name), and switch or converge the hosts that run it.
+  - [ ] Tag `herald/v1.0.0`, set the new image ref by hand in the Nix module and the Ansible template (the bots won't follow a new image name), and switch or converge the hosts that run it.
 - [ ] Archive `homelab-metrics` and remove it from bellatrix's `devCheckouts`. Leave its images on Docker Hub.
-- [ ] Verify: every host runs `homelab-beacon:1.0.0` by digest, Prometheus still scrapes `homelab_public_ip_*` and `nixos_system_*`, and a change that only touches `infra/` doesn't trigger the beacon workflow.
+- [ ] Verify: every host runs `homelab-herald:1.0.0` by digest, Prometheus still scrapes `homelab_public_ip_*` and `nixos_system_*`, and a change that only touches `infra/` doesn't trigger the herald workflow.
 
 ### Phase 2 — `homelab-watchman` → `apps/watchman/`
 
