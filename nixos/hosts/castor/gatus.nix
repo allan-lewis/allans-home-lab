@@ -448,11 +448,11 @@
       {
         name = "Trilium";
         group = "Sites (Allan's Home Lab)";
-        url = "https://notes.allanshomelab.com";
+        url = "https://notes.allanshomelab.com/api/health-check";
         conditions = [
           "[STATUS] == 200"
           "[CERTIFICATE_EXPIRATION] > 168h"
-          "[BODY] == pat(*Trilium*)"
+          "[BODY].status == ok"
         ];
         extra-labels = {
           slo_public = "true";
@@ -464,11 +464,11 @@
       {
         name = "Grafana";
         group = "Sites (Allan's Home Lab)";
-        url = "https://grafana.allanshomelab.com";
+        url = "https://grafana.allanshomelab.com/api/health";
         conditions = [
           "[STATUS] == 200"
           "[CERTIFICATE_EXPIRATION] > 168h"
-          "[BODY] == pat(*Grafana*)"
+          "[BODY].database == ok"
         ];
         extra-labels = {
           slo_public = "true";
@@ -480,11 +480,10 @@
       {
         name = "Vaultwarden (Allan's Home Lab)";
         group = "Sites (Allan's Home Lab)";
-        url = "https://vault.allanshomelab.com";
+        url = "https://vault.allanshomelab.com/alive";
         conditions = [
           "[STATUS] == 200"
           "[CERTIFICATE_EXPIRATION] > 168h"
-          "[BODY] == pat(*Vaultwarden*)"
         ];
         extra-labels = {
           slo_public = "true";
@@ -566,11 +565,10 @@
       {
         name = "Authentik";
         group = "Sites (Allan's Home Lab)";
-        url = "https://authn.allanshomelab.com";
+        url = "https://authn.allanshomelab.com/-/health/ready/";
         conditions = [
           "[STATUS] == 200"
           "[CERTIFICATE_EXPIRATION] > 168h"
-          "[BODY] == pat(*authentik*)"
         ];
         extra-labels = {
           slo_public = "true";

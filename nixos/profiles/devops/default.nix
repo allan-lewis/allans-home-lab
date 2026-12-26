@@ -1,5 +1,20 @@
 { dopplerConfig, dopplerProject, dopplerTokenKey, pkgs, ... }:
 
+let
+  #: fine-grained GitHub token for the gh CLI, decrypted by sops-nix (never in /nix/store)
+  ghTokenFile = "/var/lib/homelab-secrets/github/gh_token";
+
+  #: gh, wrapped to read GH_TOKEN from the sops-managed file unless it's already set
+  ghWithToken = pkgs.symlinkJoin {
+    name = "gh-with-token";
+    paths = [ pkgs.gh ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/gh \
+        --run 'if [ -z "''${GH_TOKEN:-}" ] && [ -r ${ghTokenFile} ]; then export GH_TOKEN="$(< ${ghTokenFile})"; fi'
+    '';
+  };
+in
 {
   imports = [
     ../../modules/aws
@@ -63,6 +78,11 @@
         dest = "homelab-metrics";
         version = "main";
       }
+      {
+        repo = "git@github.com:allan-lewis/homelab-watchman.git";
+        dest = "homelab-watchman";
+        version = "main";
+      }
     ];
   };
 
@@ -88,6 +108,24 @@
         };
       };
     };
+
+    #: GitHub CLI for PRs, CI runs, repo secrets and settings; git itself keeps using SSH
+    programs.gh = {
+      enable = true;
+      package = ghWithToken;
+      gitCredentialHelper.enable = false;
+      settings.git_protocol = "ssh";
+    };
+  };
+
+  #: GitHub token for the gh CLI
+  sops.secrets.gh_token = {
+    sopsFile = ./github.yaml;
+    key = "gh_token";
+    path = ghTokenFile;
+    owner = "lab";
+    group = "lab";
+    mode = "0400";
   };
 
   #: configure and enable doppler
