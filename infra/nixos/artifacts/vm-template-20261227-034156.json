@@ -1,22 +1,22 @@
 {
-  "created_at": "2026-11-29T01:56:53Z",
+  "created_at": "2026-12-27T03:41:56Z",
   "description": "NixOS base qcow2 for Proxmox (ssh + qemu-guest-agent + cloud-init)",
-  "name": "nixos-20261129",
+  "name": "nixos-20261227",
   "node": "sirius",
   "storage": "local-lvm",
   "vmid": 104,
 
   "artifact": {
     "type": "qcow2",
-    "filename": "nixos-proxmox-base-20261129-015617.qcow2",
-    "sha256": "4e6eb3c915f6f969667d228a05c6ff13788739ec90df34d04adea187f6842b9a",
-    "size_bytes": 2731671552
+    "filename": "nixos-proxmox-base-20261227-034120.qcow2",
+    "sha256": "1676cb142592c4f1d565ac514edf32907743824efc3eee7cd7caa6f05f4b5c2e",
+    "size_bytes": 2738552832
   },
 
   "source": {
     "flake_dir": "infra/os/nixos",
     "flake_output": ".#proxmox-base-qcow2",
-    "git_commit": "574ffd404e65de935f6769493697991339a58980",
+    "git_commit": "18c7504cd765e5a9ef539b06a952bb8e5f44b67f",
     "git_dirty": true,
     "nixpkgs_locked_rev": ""
   }
