@@ -104,7 +104,12 @@
         sopsNixFlake = sops-nix-2611;
         hostNixosVersion = "26.11";
       };
-      castor = mkHost "castor" { };
+      castor = mkHost "castor" {
+        nixpkgsFlake = nixpkgs-2611;
+        homeManagerFlake = home-manager-2611;
+        sopsNixFlake = sops-nix-2611;
+        hostNixosVersion = "26.11";
+      };
       regulus = mkHost "regulus" {
         nixpkgsFlake = nixpkgs-2611;
         homeManagerFlake = home-manager-2611;
