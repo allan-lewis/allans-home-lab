@@ -195,9 +195,9 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
   - [x] `allanshomelab.com` serves the new frontend, `/api/hosts` needs a login, `/auth/login` redirects to Authentik, and Gatus's check stayed up through the switch.
   - [x] Log in and out once on `allanshomelab.com`, to confirm the full Authentik round trip.
 - [x] Remove the unused OpenVPN gateway: `profiles/openvpn-gateway/` (with its `client.conf` and sops file `openvpn.yaml`), and the `openvpn-client` and `vpn-kill-switch` modules. Nothing had imported the profile since capella dropped it when the VPN moved to UniFi (`8d7bfa1a`), so no host's system changes. The VPN account is still used on UniFi.
-- [ ] Rebuild or converge the three sandbox hosts (deneb, altair, vega), so each one starts again from current images and configuration.
-  - [ ] **deneb (NixOS VM):** rebuild the NixOS VM template from its updated lock (released 26.11, `a70507a`) with `just infra nixos-vm-template`, then re-provision deneb from it.
-  - [ ] **altair (Ubuntu) and vega (Arch):** rebuild them from their templates if needed, then converge with `just infra linux-converge "" "altair,vega"`.
+- [x] Rebuild or converge the three sandbox hosts (deneb, altair, vega), so each one starts again from current images and configuration.
+  - [x] **deneb (NixOS VM):** rebuild the NixOS VM template from its updated lock (released 26.11, `a70507a`) with `just infra nixos-vm-template`, then re-provision deneb from it.
+  - [x] **altair (Ubuntu) and vega (Arch):** rebuild them from their templates if needed, then converge with `just infra linux-converge "" "altair,vega"`.
 
 ### Phase 5 — Clean up
 
