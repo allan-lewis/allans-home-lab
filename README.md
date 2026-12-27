@@ -180,23 +180,27 @@ Herald goes first because it's the smallest and changes least. It proves the app
   - [x] Give the old repository a README pointing at `apps/operator/` (pushed straight to its `main`).
   - [x] Remove it from bellatrix's `devCheckouts`. In the homepage bookmarks, replace it with operator (the bookmark change reaches pollux with its Phase 4 switch).
   - [x] Archive the GitHub repository. Its Docker Hub secrets were GitHub repository secrets, so they go with it. Leave its images on Docker Hub.
-- [ ] Verify: Renovate opens a bump PR for the next operator release. It already tracks `homelab-operator 1.0.0@sha256:30369d3f…` in `infra/nixos/profiles/homelab-operator/`. Checking it on pollux is in Phase 4.
 
 ### Phase 4 — Fleet Migration
 
 Rollouts that are ready, or will be once their phase lands, but are waiting for a good time. Nothing here blocks the other phases. Every host here needs explicit approval to switch, and one pollux switch can cover all of its items.
 
-- [ ] Switch the remaining NixOS hosts to herald: pollux, castor, capella, regulus and antares. Castor's switch also drops watchman's scrape job and alerts (Phase 2), and pollux's picks up the bookmark changes.
-  - [ ] Check that each one runs `homelab-herald:1.0.0` by digest, the old `homelab-metrics` unit is gone, and Prometheus shows `herald_build_info` for all six scrape targets with no gaps.
+- [x] Switch the remaining NixOS hosts to herald: pollux, castor, capella, regulus and antares. Castor's switch also drops watchman's scrape job and alerts (Phase 2), and pollux's picks up the bookmark changes.
+  - [x] Each one runs `homelab-herald:1.0.0` by digest (`sha256:f81a9e42…`), the old `homelab-metrics` unit is gone, and Prometheus shows `herald_build_info` 1.0.0 for all six scrape targets. Each host missed one or two scrapes (15–30 s) while its container was swapped, and none since.
+  - [x] Castor no longer has the `homelab-watchman` scrape job or the `HomelabWatchman*` rules. Its switch also applied Renovate's authentik `2026.11.1` bump; Gatus saw authentik down for about a minute during the restart.
+  - [x] Pollux's homepage bookmarks list Operator and Herald, and no longer Homelab Dashboard or Homelab Watchman.
+  - [x] Capella's switch left Frigate running: same image digest and unchanged unit.
 - [ ] Upgrade immich to v4 (Renovate's #758, from Phase 2).
   - [ ] Read the v4 release notes for breaking changes, and diff the upstream `docker-compose.yml` between v3.4.3 and v4.0.1, since the module fetches it for whatever version is pinned.
   - [ ] Merge #758, switch antares, and check that the web UI, the machine-learning container and the database come up, and that existing photos load.
-- [ ] Switch pollux to `homelab-operator:1.0.0` once Phase 3 has set the image ref. Check that the public status page and the Authentik login work.
+- [ ] Switch pollux to `homelab-operator:1.0.0` once Phase 3 has set the image ref.
+  - [x] Pollux runs `homelab-operator:1.0.0` by digest (`sha256:30369d3f…`) as non-root, in place of the old `dashboard` container, with its env from `homelab_operator_env`.
+  - [x] `allanshomelab.com` serves the new frontend, `/api/hosts` needs a login, `/auth/login` redirects to Authentik, and Gatus's check stayed up through the switch.
+  - [ ] Log in and out once on `allanshomelab.com`, to confirm the full Authentik round trip.
 - [ ] Stop regulus's openvpn secrets logging `removing secret: …` on every switch — `restructure/4/fix-openvpn-secret-paths`
   - **Cause:** the five secrets in `infra/nixos/profiles/openvpn-gateway/` use custom paths under `/run/secrets/openvpn/`, named differently from the secrets. `/run/secrets` links into sops-nix's generation directory, so each switch finds extra files there and removes them. The tailscale auth key had the same problem; #752 fixed it.
   - [ ] Drop the custom paths, and point `client.conf`'s `auth-user-pass`, `cert`, `key`, `tls-auth` and `ca` lines at the default secret paths.
   - [ ] After merge: switch regulus, check that the VPN reconnects and its public IP is still the VPN's, and that a second switch logs no `removing secret` lines.
-- Castor and pollux print `removing secret: tailscale-authkey` once more on their first switch after #752, then never again.
 
 ### Phase 5 — Clean up
 
@@ -208,6 +212,8 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
 ## After the Restructure
 
 These are separate efforts, listed here only for direction:
+
+- **Leftover check from Phase 3:** confirm Renovate opens a bump PR for operator's next release. It already tracks `homelab-operator 1.0.0@sha256:30369d3f…` in `infra/nixos/profiles/homelab-operator/`.
 
 - Build the new watchman in `apps/watchman/`:
   - Start with a Spring Boot skeleton, a `Justfile` and `mod watchman`.
