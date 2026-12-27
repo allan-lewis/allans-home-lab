@@ -211,5 +211,5 @@ These are separate efforts, tracked as issues:
 
 - **Upgrade immich to v4:** #785 (Renovate's #758).
 - **Rebuild watchman as the Java API behind operator:** #786, with sub-issues #787–#793.
-- **Revisit auto-deploy**, and consider building the apps with Nix from this repository instead of going through Docker Hub.
+- **Revisit auto-deploy, and consider building the apps with Nix:** #795.
 - [x] **Leftover check from Phase 3:** Renovate opens a bump PR for operator's next release. It opened #779 for `homelab-operator` 1.0.1 (`sha256:558183ca…`), which pollux now runs.
