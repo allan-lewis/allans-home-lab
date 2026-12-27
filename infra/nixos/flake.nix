@@ -2,31 +2,23 @@
   description = "Allan's Homelab - NixOS GitOps fleet";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    nixpkgs-2611.url = "github:NixOS/nixpkgs/nixos-26.11";
-
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
-
-    home-manager-2611.url = "github:nix-community/home-manager/release-26.11";
-    home-manager-2611.inputs.nixpkgs.follows = "nixpkgs-2611";
 
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
 
-    sops-nix-2611.url = "github:Mic92/sops-nix";
-    sops-nix-2611.inputs.nixpkgs.follows = "nixpkgs-2611";
-
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
   };
 
-  outputs = { nixpkgs, nixpkgs-2611, home-manager, home-manager-2611, sops-nix, sops-nix-2611, rex, ... }:
+  outputs = { nixpkgs, home-manager, sops-nix, rex, ... }:
 
   let
     system = "x86_64-linux";
 
-    nixosVersion = "26.05";
+    nixosVersion = "26.11";
 
     mkHost = hostName:
       { nixpkgsFlake ? nixpkgs
@@ -86,38 +78,13 @@
   in
   {
     nixosConfigurations = {
-      antares = mkHost "antares" {
-        nixpkgsFlake = nixpkgs-2611;
-        homeManagerFlake = home-manager-2611;
-        sopsNixFlake = sops-nix-2611;
-        hostNixosVersion = "26.11";
-      };
-      capella = mkHost "capella" {
-        nixpkgsFlake = nixpkgs-2611;
-        homeManagerFlake = home-manager-2611;
-        sopsNixFlake = sops-nix-2611;
-        hostNixosVersion = "26.11";
-      };
-      bellatrix = mkHost "bellatrix" {
-        nixpkgsFlake = nixpkgs-2611;
-        homeManagerFlake = home-manager-2611;
-        sopsNixFlake = sops-nix-2611;
-        hostNixosVersion = "26.11";
-      };
+      antares = mkHost "antares" { };
+      capella = mkHost "capella" { };
+      bellatrix = mkHost "bellatrix" { };
       castor = mkHost "castor" { };
-      regulus = mkHost "regulus" {
-        nixpkgsFlake = nixpkgs-2611;
-        homeManagerFlake = home-manager-2611;
-        sopsNixFlake = sops-nix-2611;
-        hostNixosVersion = "26.11";
-      };
+      regulus = mkHost "regulus" { };
       pollux = mkHost "pollux" { };
-      deneb = mkHost "deneb" {
-        nixpkgsFlake = nixpkgs-2611;
-        homeManagerFlake = home-manager-2611;
-        sopsNixFlake = sops-nix-2611;
-        hostNixosVersion = "26.11";
-      };
+      deneb = mkHost "deneb" { };
     };
   };
 }
