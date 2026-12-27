@@ -207,19 +207,9 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
 
 ## After the Restructure
 
-These are separate efforts, listed here only for direction:
+These are separate efforts, tracked as issues:
 
-- [ ] **Upgrade immich to v4** (Renovate's #758). Moved from Fleet Migration.
-  - [ ] Read the v4 release notes for breaking changes, and diff the upstream `docker-compose.yml` between v3.4.3 and v4.0.1, since the module fetches it for whatever version is pinned.
-  - [ ] Merge #758, switch antares, and check that the web UI, the machine-learning container and the database come up, and that existing photos load.
+- **Upgrade immich to v4:** #785 (Renovate's #758).
+- **Rebuild watchman as the Java API behind operator:** #786, with sub-issues #787–#793.
+- **Revisit auto-deploy**, and consider building the apps with Nix from this repository instead of going through Docker Hub.
 - [x] **Leftover check from Phase 3:** Renovate opens a bump PR for operator's next release. It opened #779 for `homelab-operator` 1.0.1 (`sha256:558183ca…`), which pollux now runs.
-
-- Build the new watchman in `apps/watchman/`:
-  - Start with a Spring Boot skeleton, a `Justfile` and `mod watchman`.
-  - Add a `watchman/v*` release workflow that publishes `allanelewis/homelab-watchman` with the shared `DOCKERHUB_*` secrets.
-  - Move its first endpoint over from operator's Axum server, and release it as `1.0.0`.
-- Move the rest of the data gathering (Prometheus, Alertmanager, Gatus) out of operator's Axum server into watchman, one endpoint at a time.
-- Make watchman's generated `apps/watchman/openapi.json` the operator↔watchman contract, checked in CI on both sides.
-- Move security into watchman. Operator keeps handling sessions at first, then forwards the Authentik token so watchman authorizes every call.
-- Add operations views (open Renovate PRs, per-host state), then actions, ending with NixOS `test`/`switch` triggered from operator.
-- Revisit auto-deploy, and consider building the apps with Nix from this repository instead of going through Docker Hub.
