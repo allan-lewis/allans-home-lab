@@ -72,6 +72,11 @@ in
         dest = "allans-home-lab";
         version = "main";
       }
+      {
+        repo = "git@github.com:allan-lewis/3d-printing.git";
+        dest = "3d-printing";
+        version = "main";
+      }
     ];
   };
 

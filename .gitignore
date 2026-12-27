@@ -79,9 +79,3 @@ output-*/
 /infra/nixos/assets/nvim/lazyvim.json
 /infra/nixos/assets/nvim/.neoconf.json
 
-# -----------------------------
-# hardware/: render output and third-party reference models
-# -----------------------------
-/hardware/build/
-/hardware/reference/*
-!/hardware/reference/README.md

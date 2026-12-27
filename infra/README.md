@@ -20,8 +20,8 @@ A GitOps-driven homelab centered on NixOS host management, with supporting workf
 - **[Linux VMs](docs/linux.md)**  
   Arch and Ubuntu virtual machines provisioned with Terraform and configured using Ansible.
 
-- **[Hardware](../hardware/docs/hardware.md)**  
-  3D-printed rack panels and mounts, maintained as parametric OpenSCAD source.
+- **[Hardware](https://github.com/allan-lewis/3d-printing/tree/main/rack-hardware)**  
+  3D-printed rack panels and mounts, maintained as parametric OpenSCAD source in the separate `3d-printing` repository.
 
 - **[Operations](docs/operations.md)**  
   Command reference and common workflows for running and maintaining the homelab.
@@ -169,7 +169,6 @@ The repository is organized around the core areas of responsibility:
 - [`shared/`](shared/) — Cross-cutting logic and templates
 - [`docs/`](docs/) — Detailed documentation
 - [`dotfiles/`](dotfiles/) — Configuration files used across all operating systems
-- [`hardware/`](../hardware/) — 3D-printable parts as OpenSCAD source (outside `infra/`, at the repository root)
 - [`Justfile`](Justfile) — Operational entry point
 
 ---
@@ -183,7 +182,7 @@ For more detailed information:
 - NixOS → [`docs/nixos.md`](docs/nixos.md)
 - Appliances → [`docs/appliances.md`](docs/appliances.md)
 - Legacy → [`docs/legacy.md`](docs/linux.md)
-- Hardware → [`docs/hardware.md`](../hardware/docs/hardware.md)
+- Hardware → [`3d-printing`](https://github.com/allan-lewis/3d-printing/blob/main/rack-hardware/docs/hardware.md)
 - Operations → [`docs/operations.md`](docs/operations.md)
 
 Start here for context, then move into the relevant section based on what you are trying to do.

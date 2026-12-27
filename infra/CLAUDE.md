@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-The homelab's infrastructure, under `infra/` of the allans-home-lab monorepo: NixOS hosts (primary), appliance VMs (Home Assistant, TrueNAS) and legacy Arch/Ubuntu VMs, all driven from a TOML inventory. The 3D-printed rack hardware lives in `../hardware/` and has its own `CLAUDE.md`. This directory's `Justfile` is the entry point for every workflow: run `just <recipe>` here, or `just infra <recipe>` from the repository root; `just --list` shows the recipes. Detailed docs live in `docs/` (`nixos.md`, `appliances.md`, `linux.md`, `operations.md`). Paths below are relative to `infra/`.
+The homelab's infrastructure, under `infra/` of the allans-home-lab monorepo: NixOS hosts (primary), appliance VMs (Home Assistant, TrueNAS) and legacy Arch/Ubuntu VMs, all driven from a TOML inventory. The 3D-printed rack hardware lives in the separate `allan-lewis/3d-printing` repository. This directory's `Justfile` is the entry point for every workflow: run `just <recipe>` here, or `just infra <recipe>` from the repository root; `just --list` shows the recipes. Detailed docs live in `docs/` (`nixos.md`, `appliances.md`, `linux.md`, `operations.md`). Paths below are relative to `infra/`.
 
 ## Commands
 
