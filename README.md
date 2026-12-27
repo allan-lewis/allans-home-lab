@@ -197,10 +197,7 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
   - [x] Pollux runs `homelab-operator:1.0.0` by digest (`sha256:30369d3f…`) as non-root, in place of the old `dashboard` container, with its env from `homelab_operator_env`.
   - [x] `allanshomelab.com` serves the new frontend, `/api/hosts` needs a login, `/auth/login` redirects to Authentik, and Gatus's check stayed up through the switch.
   - [x] Log in and out once on `allanshomelab.com`, to confirm the full Authentik round trip.
-- [ ] Stop regulus's openvpn secrets logging `removing secret: …` on every switch — `restructure/4/fix-openvpn-secret-paths`
-  - **Cause:** the five secrets in `infra/nixos/profiles/openvpn-gateway/` use custom paths under `/run/secrets/openvpn/`, named differently from the secrets. `/run/secrets` links into sops-nix's generation directory, so each switch finds extra files there and removes them. The tailscale auth key had the same problem; #752 fixed it.
-  - [ ] Drop the custom paths, and point `client.conf`'s `auth-user-pass`, `cert`, `key`, `tls-auth` and `ca` lines at the default secret paths.
-  - [ ] After merge: switch regulus, check that the VPN reconnects and its public IP is still the VPN's, and that a second switch logs no `removing secret` lines.
+- [x] Remove the unused OpenVPN gateway: `profiles/openvpn-gateway/` (with its `client.conf` and sops file `openvpn.yaml`), and the `openvpn-client` and `vpn-kill-switch` modules. Nothing had imported the profile since capella dropped it when the VPN moved to UniFi (`8d7bfa1a`), so no host's system changes. The VPN account is still used on UniFi.
 
 ### Phase 5 — Clean up
 
