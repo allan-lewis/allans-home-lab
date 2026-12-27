@@ -19,7 +19,7 @@ Today this covers herald and operator. The rebuilt watchman follows the same pat
   - a renamed or removed metric, or label.
   
   New features are minor, and fixes are patch.
-- **Not versioned:** `infra/` and `hardware/`. A deploy is a commit.
+- **Not versioned:** `infra/`. A deploy is a commit.
 
 ## How a release works
 

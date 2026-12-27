@@ -9,11 +9,12 @@ allans-home-lab is a monorepo being restructured; the root [README](README.md) i
 | Folder | What it is | Entry point |
 |---|---|---|
 | `infra/` | GitOps homelab infrastructure: TOML inventory, NixOS hosts, Terraform, Ansible, appliance pipelines | `infra/CLAUDE.md`, `just infra <recipe>` |
-| `hardware/` | 3D-printed rack parts as OpenSCAD source | `hardware/CLAUDE.md`, `just hardware <recipe>` |
 | `docs/` | Docs that span projects: [contracts.md](docs/contracts.md) and [releasing.md](docs/releasing.md) | |
 | `apps/herald/` | herald (Go, formerly homelab-metrics): per-host exporter for public IP and NixOS generation metrics | `apps/herald/CLAUDE.md`, `just herald <recipe>` |
 | `apps/operator/` | operator (Rust, formerly homelab-dashboard): the web UI, with a public status page and Authentik-protected operations pages | `apps/operator/CLAUDE.md`, `just operator <recipe>` |
 | `apps/` (more) | `watchman` (Java) is rebuilt after the restructure | |
+
+The 3D-printed rack parts that used to live in `hardware/` are now in their own repository, [`allan-lewis/3d-printing`](https://github.com/allan-lewis/3d-printing), under `rack-hardware/`.
 
 ## Working across projects
 

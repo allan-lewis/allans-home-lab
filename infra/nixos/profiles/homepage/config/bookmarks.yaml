@@ -12,6 +12,9 @@
     - Herald:
         - abbr: HE
           href: https://github.com/allan-lewis/allans-home-lab/tree/main/apps/herald
+    - 3D Printing:
+        - abbr: 3D
+          href: https://github.com/allan-lewis/3d-printing
 - GitOps:
     - Docker Hub:
         - abbr: DH

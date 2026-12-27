@@ -10,7 +10,7 @@ Today the homelab spans four repositories. A single app change means a commit an
 
 | Today | Language | Becomes |
 |---|---|---|
-| `allans-home-lab` (this repo) | Nix, Terraform, Ansible, OpenSCAD | `infra/`, `hardware/`, `docs/` |
+| `allans-home-lab` (this repo) | Nix, Terraform, Ansible, OpenSCAD | `infra/`, `docs/`; `hardware/` moves to its own `3d-printing` repository |
 | `homelab-metrics` | Go | `apps/herald/` (renamed) |
 | `homelab-watchman` | Java | retired; rebuilt later as `apps/watchman/` |
 | `homelab-dashboard` | Rust | `apps/operator/` (renamed) |
@@ -21,7 +21,7 @@ The three apps use three different languages on purpose, to get hands-on with ea
 
 ```
 allans-home-lab/
-├── README.md  CLAUDE.md  Justfile      root Justfile: `mod infra`, `mod hardware`, `mod herald`, ...
+├── README.md  CLAUDE.md  Justfile      root Justfile: `mod infra`, `mod herald`, `mod operator`
 ├── renovate.json  .sops.yaml  .gitignore
 ├── .github/workflows/                  one path-filtered workflow per project
 ├── docs/
@@ -30,9 +30,6 @@ allans-home-lab/
 ├── infra/                              everything that is in this repo today, minus hardware
 │   ├── README.md  Justfile  CLAUDE.md  docs/
 │   └── inventory/  nixos/  linux/  appliance/  shared/  dotfiles/  artifacts/
-├── hardware/                           OpenSCAD rack parts
-│   ├── README.md  Justfile  CLAUDE.md  docs/
-│   └── lib/  rack-10in/  fonts/  scripts/  reference/
 └── apps/
     ├── herald/                         Go: per-host exporter, rarely changes
     ├── watchman/                       Java: API and authorization behind operator (after the restructure)
@@ -46,7 +43,7 @@ allans-home-lab/
   - Git tags are `<app>/vX.Y.Z` (e.g. `watchman/v1.2.0`). Images are tagged `X.Y.Z`, `X.Y`, `X` and `latest`.
   - Every app starts at `1.0.0`.
   - Major means a breaking change to what consumers rely on: watchman's API or config, operator's deployment env or auth flow, a renamed or removed metric.
-  - `infra/` and `hardware/` aren't versioned; a deploy is a commit.
+  - `infra/` isn't versioned; a deploy is a commit. (`hardware/` wasn't either, before it moved to `3d-printing`.)
 - **App history isn't carried over.** Each app comes in as a fresh copy, and its old repository is archived with a README pointing here.
 - **App personas (final):** each app is named for a person in its role. **herald** runs on each host and announces that host's state, **watchman** watches and gathers, and **operator** is where you act.
 - **Image names:** `allanelewis/homelab-watchman` stays. `allanelewis/homelab-herald` and `allanelewis/homelab-operator` are new; `allanelewis/homelab-metrics` and `allanelewis/homelab-dashboard` are retired.
@@ -203,7 +200,9 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
 
 - [x] Delete the old calendar-versioned tags for `homelab-watchman` from Docker Hub, so the rebuilt watchman's `1.0.0` never competes with them — `restructure/5/drop-version-guards`
 - [x] Remove the version-scheme rules from Renovate.
-- [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/5/extract-hardware`
+- [x] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/5/extract-hardware`
+  - [x] [`allan-lewis/3d-printing`](https://github.com/allan-lewis/3d-printing) has the parts under `rack-hardware/` with their history, plus an empty `gridfinity/`. All 23 models still render.
+  - [x] Add it to `devCheckouts` and the homepage bookmarks.
 - [ ] Replace this README with a permanent one for the monorepo, and make sure `docs/releasing.md` and `docs/contracts.md` are current.
 
 ## After the Restructure
