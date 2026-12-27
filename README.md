@@ -190,9 +190,6 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
   - [x] Castor no longer has the `homelab-watchman` scrape job or the `HomelabWatchman*` rules. Its switch also applied Renovate's authentik `2026.11.1` bump; Gatus saw authentik down for about a minute during the restart.
   - [x] Pollux's homepage bookmarks list Operator and Herald, and no longer Homelab Dashboard or Homelab Watchman.
   - [x] Capella's switch left Frigate running: same image digest and unchanged unit.
-- [ ] Upgrade immich to v4 (Renovate's #758, from Phase 2).
-  - [ ] Read the v4 release notes for breaking changes, and diff the upstream `docker-compose.yml` between v3.4.3 and v4.0.1, since the module fetches it for whatever version is pinned.
-  - [ ] Merge #758, switch antares, and check that the web UI, the machine-learning container and the database come up, and that existing photos load.
 - [x] Switch pollux to `homelab-operator:1.0.0` once Phase 3 has set the image ref.
   - [x] Pollux runs `homelab-operator:1.0.0` by digest (`sha256:30369d3f…`) as non-root, in place of the old `dashboard` container, with its env from `homelab_operator_env`.
   - [x] `allanshomelab.com` serves the new frontend, `/api/hosts` needs a login, `/auth/login` redirects to Authentik, and Gatus's check stayed up through the switch.
@@ -210,6 +207,9 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
 
 These are separate efforts, listed here only for direction:
 
+- [ ] **Upgrade immich to v4** (Renovate's #758). Moved from Fleet Migration.
+  - [ ] Read the v4 release notes for breaking changes, and diff the upstream `docker-compose.yml` between v3.4.3 and v4.0.1, since the module fetches it for whatever version is pinned.
+  - [ ] Merge #758, switch antares, and check that the web UI, the machine-learning container and the database come up, and that existing photos load.
 - [x] **Leftover check from Phase 3:** Renovate opens a bump PR for operator's next release. It opened #779 for `homelab-operator` 1.0.1 (`sha256:558183ca…`), which pollux now runs.
 
 - Build the new watchman in `apps/watchman/`:
