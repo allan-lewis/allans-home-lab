@@ -111,7 +111,12 @@
         sopsNixFlake = sops-nix-2611;
         hostNixosVersion = "26.11";
       };
-      pollux = mkHost "pollux" { };
+      pollux = mkHost "pollux" {
+        nixpkgsFlake = nixpkgs-2611;
+        homeManagerFlake = home-manager-2611;
+        sopsNixFlake = sops-nix-2611;
+        hostNixosVersion = "26.11";
+      };
       deneb = mkHost "deneb" {
         nixpkgsFlake = nixpkgs-2611;
         homeManagerFlake = home-manager-2611;
