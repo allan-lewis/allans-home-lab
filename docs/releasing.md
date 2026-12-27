@@ -54,4 +54,4 @@ Pushing uses the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, 
 
 The old repositories used calendar tags (`v2026.12.7`). Renovate doesn't move an image ref from a calendar tag to a semver tag, or to a new image name, so each app's first semver ref is set by hand. After that, it bumps within semver as usual.
 
-Renovate has rules in `renovate.json` that keep the two schemes apart for `allanelewis/*` images. They're removed once watchman's old calendar tags are deleted from Docker Hub (Phase 5).
+The old calendar tags have been deleted from Docker Hub, so every `allanelewis/*` tag is semver and `renovate.json` needs no rules to keep the two schemes apart. Don't publish calendar tags again: Renovate would sort `v2026.12.7` above `1.0.0`.

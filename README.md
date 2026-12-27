@@ -202,7 +202,7 @@ Rollouts that are ready, or will be once their phase lands, but are waiting for 
 ### Phase 5 — Clean up
 
 - [ ] Delete the old calendar-versioned tags for `homelab-watchman` from Docker Hub, so the rebuilt watchman's `1.0.0` never competes with them — `restructure/5/drop-version-guards`
-- [ ] Remove the version-scheme rules from Renovate.
+- [x] Remove the version-scheme rules from Renovate.
 - [ ] Extract `hardware/` into its own 3D printing repository, and remove `mod hardware` from the root `Justfile` — `restructure/5/extract-hardware`
 - [ ] Replace this README with a permanent one for the monorepo, and make sure `docs/releasing.md` and `docs/contracts.md` are current.
 
