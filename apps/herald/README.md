@@ -5,8 +5,6 @@ herald runs on every homelab host and announces that host's state as Prometheus 
 - **watchman** watches and gathers.
 - **operator** is where you act.
 
-It was called `homelab-metrics` until the move into this repository. The metric names didn't change.
-
 ## What it reports
 
 | Metric | Labels | Meaning |
@@ -30,10 +28,10 @@ The `nixos_system_*` metrics only appear when `ENABLE_NIXOS_METRICS` is on.
 
 - **Public IP.** Every host reports its public address, and they normally agree. The exception is regulus, which routes through a VPN. The `HomelabPublicIPPatternInvalid` alert expects exactly two distinct addresses across the fleet, so it catches both a dropped VPN and an unexpected route change.
   - `HomelabPublicIPMetricStale` fires if a host's address hasn't refreshed for 20 minutes.
-  - The dashboard shows the addresses.
-- **NixOS generations.** `NixOSCurrentGenerationNotBooted` uses `nixos_system_booted_is_current` to flag hosts waiting for a reboot. The dashboard's generations view reads `nixos_system_info`.
+  - operator shows the addresses.
+- **NixOS generations.** `NixOSCurrentGenerationNotBooted` uses `nixos_system_booted_is_current` to flag hosts waiting for a reboot. operator's generations view reads `nixos_system_info`, through watchman.
 
-**These names and labels are a contract** ([docs/contracts.md](../../docs/contracts.md)). Renaming or removing one breaks alerts or the dashboard, and is a major version bump.
+**These names and labels are a contract** ([docs/contracts.md](../../docs/contracts.md)). Renaming or removing one breaks alerts or operator, and is a major version bump.
 
 ## Endpoints
 
@@ -54,8 +52,6 @@ herald is configured entirely by environment variables. Malformed values stop it
 | `PUBLIC_IP_URL` | `https://icanhazip.com` | Plain-text service that returns the caller's public IP. Override it for local testing. |
 
 The command itself takes no arguments except `--version`.
-
-homelab-metrics also had a proxy mode (`FORWARD_METRICS_URL`) that relayed another exporter's metrics on 9102. Nothing used it, so herald dropped it. herald refuses to start if that variable is still set, so a leftover setting can't go unnoticed.
 
 ## Build and run locally
 
@@ -94,8 +90,8 @@ The image is distroless and runs as a non-root user. Reading the generation syml
 ## Deployment
 
 - **NixOS hosts:** every host runs it, through the `oci-containers` module imported by the `base` module (`infra/nixos/modules/oci-containers/`). It runs on the host network with the NixOS metrics on.
-- **Legacy Ansible hosts:** the `linux_services` role runs it with Docker Compose (`infra/linux/ansible/roles/linux_services/`).
-- **Prometheus:** castor scrapes every host on 9102, under the `homelab-metrics` job. The job name stays as it is, so dashboards and alerts are unaffected by the rename.
+- **Ansible-managed sandbox VMs:** the `linux_services` role runs it with Docker Compose (`infra/linux/ansible/roles/linux_services/`).
+- **Prometheus:** castor scrapes every host on 9102, under the `homelab-metrics` job.
 
 Releasing and deploying a new version are covered in [docs/releasing.md](../../docs/releasing.md).
 

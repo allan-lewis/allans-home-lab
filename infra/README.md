@@ -1,199 +1,39 @@
-# Allan's Home Lab — Infrastructure
-
-> Carried over from the old root README during the restructure, and not yet revised for the new layout. Run recipes from this directory (`just <recipe>`) or from the repository root (`just infra <recipe>`).
-
-## Overview
-
-A GitOps-driven homelab centered on NixOS host management, with supporting workflows for appliance and Linux VMs — all driven from a unified TOML inventory.
-
----
-
-
-## Documentation
-
-- **[NixOS](docs/nixos.md)**  
-  End-to-end management of NixOS hosts, including VM and bare metal workflows, rebuild strategies, and secrets handling.
-
-- **[Appliances](docs/appliances.md)**  
-  Managing Home Assistant and TrueNAS VMs using disk capture, templates, and Terraform-driven lifecycle.
-
-- **[Linux VMs](docs/linux.md)**  
-  Arch and Ubuntu virtual machines provisioned with Terraform and configured using Ansible.
-
-- **[Hardware](https://github.com/allan-lewis/3d-printing/tree/main/rack-hardware)**  
-  3D-printed rack panels and mounts, maintained as parametric OpenSCAD source in the separate `3d-printing` repository.
-
-- **[Operations](docs/operations.md)**  
-  Command reference and common workflows for running and maintaining the homelab.
-
----
-
-## What This Project Does
-
-This project provides a structured system for managing homelab infrastructure with a strong emphasis on reproducibility and rebuildability.
-
-Core capabilities:
-
-- NixOS remote build and deployment (bare metal and virtual machines)
-- Appliance VM lifecycle management using Proxmox and Terraform
-- Linux VM management using Ansible (mostly non-production/experimental use)
-- Inventory-driven configuration generation (TOML → tool-specific configs)
-
----
-
-## Core Model
-
-This project is built around two core ideas: separation of concerns and inventory-driven design.
-
-### Separation of Concerns
-
-Infrastructure is intentionally split into distinct areas:
-
-- Infrastructure: virtual machines, disks, networking
-- System: operating system configuration (primarily NixOS)
-- Workloads: applications and services running on hosts
-
-Each area has a clear responsibility and avoids overlap. This keeps systems easier to reason about and rebuild.
-
-### Inventory-Driven Design
-
-All host definitions live in the [`inventory/`](inventory/) directory as TOML files.
-
-- The inventory is the single source of truth
-- Tool-specific configurations (Terraform, Ansible, NixOS inputs) are generated from it
-- No tool owns configuration — they consume derived state
-
-This ensures consistency across systems and prevents configuration drift between tools.
-
----
-
-## Primary Focus: NixOS Host Management
-
-The primary focus of this project is managing hosts using NixOS.
-
-Hosts are defined in the inventory and rendered into NixOS configurations, which are then built and deployed remotely.
-
-This applies to:
-
-- Bare metal systems
-- Proxmox virtual machines
-
-Key characteristics of this approach:
-
-- Declarative system configuration
-- Remote builds and deployments
-- Rebuild-first workflows instead of manual mutation
-- Minimal per-host drift over time
-
-The goal is to make rebuilding a host straightforward, predictable, and preferred over debugging configuration drift.
-
-For more details, see:
-
-- [`nixos/`](nixos/)
-- [`docs/nixos.md`](docs/nixos.md)
-
----
-
-## Appliance VM Management (Proxmox + Terraform)
-
-Appliance VMs are managed separately from NixOS hosts and live under the [`appliance/`](appliance/) directory.
-
-These include systems such as:
-
-- Home Assistant
-- TrueNAS
-- Other specialized, non-NixOS workloads
-
-Typical workflow:
-
-- Export or capture boot disks from existing systems
-- Convert disks into reusable templates
-- Use Terraform with Proxmox to instantiate and manage VMs
-
-This approach treats appliances as reproducible infrastructure while respecting their need to run outside the NixOS model.
-
-For more details, see:
-
-- [`docs/appliances.md`](docs/appliances.md)
-
----
-
-## Linux VM Management (Ansible)
-
-Linux hosts (primarily Arch and Ubuntu) are managed under the [`linux/`](linux/) directory using Ansible.
-
-These systems are retained for:
-
-- Experimentation
-- Compatibility testing
-- Non-critical workloads
-
-This is no longer the primary approach for managing infrastructure. NixOS has replaced it for most production use cases.
-
-For more details, see:
-
-- [`docs/legacy.md`](docs/linux.md)
-
----
-
-## Operations & Tooling
-
-The project is operated through a combination of:
-
-- The [`Justfile`](Justfile) as the primary interface
-- Supporting scripts located alongside the features they support
-- Tool-specific workflows (NixOS rebuilds, Terraform applies, Ansible runs)
-
-A typical flow looks like:
-
-1. Update inventory
-2. Generate or render configuration
-3. Apply changes using the appropriate tool
-
-Commands are intentionally routed through the Justfile to keep workflows consistent.
-
-For more details, see:
-
-- [`docs/operations.md`](docs/operations.md)
-
----
-
-## Repository Structure
-
-The repository is organized around the core areas of responsibility:
-
-- [`inventory/`](inventory/) — Source of truth (TOML host definitions)
-- [`nixos/`](nixos/) — NixOS configurations and modules
-- [`appliance/`](appliance/) — Appliance VM workflows and definitions
-- [`linux/`](linux/) — Legacy Ansible-based systems
-- [`shared/`](shared/) — Cross-cutting logic and templates
-- [`docs/`](docs/) — Detailed documentation
-- [`dotfiles/`](dotfiles/) — Configuration files used across all operating systems
-- [`Justfile`](Justfile) — Operational entry point
-
----
-
-## Documentation
-
-The README provides a high-level overview.
-
-For more detailed information:
-
-- NixOS → [`docs/nixos.md`](docs/nixos.md)
-- Appliances → [`docs/appliances.md`](docs/appliances.md)
-- Legacy → [`docs/legacy.md`](docs/linux.md)
-- Hardware → [`3d-printing`](https://github.com/allan-lewis/3d-printing/blob/main/rack-hardware/docs/hardware.md)
-- Operations → [`docs/operations.md`](docs/operations.md)
-
-Start here for context, then move into the relevant section based on what you are trying to do.
-
----
-
-## Design Principles
-
-- Git is the source of truth
-- Inventory drives all configuration
-- Rebuild over mutation
-- Clear separation of concerns
-
-The system is designed to make infrastructure predictable, repeatable, and easy to rebuild.
+# infra
+
+The homelab's infrastructure: NixOS hosts, appliance VMs and sandbox VMs, all generated from one TOML inventory and deployed from git. Run recipes here (`just <recipe>`) or from the repository root (`just infra <recipe>`).
+
+## Principles
+
+- **The inventory is the source of truth.** Every host is a TOML file in [`inventory/hosts/`](inventory/hosts/), validated against [`inventory/schemas/host.schema.json`](inventory/schemas/host.schema.json). Terraform, Ansible and the NixOS flake all consume state derived from it, and none of them owns a host's definition.
+- **Rebuild over repair.** Hosts are rebuilt from the inventory and the flake rather than patched by hand. A drifted host is a reason to rebuild it.
+- **Separate layers.** Each layer has one tool and its own folder:
+  - Terraform manages the VM: disks and networking;
+  - NixOS (or Ansible) manages the system;
+  - the workloads run as NixOS services or containers.
+
+## What's here
+
+| Folder | What it manages | Docs |
+|---|---|---|
+| [`inventory/`](inventory/) | Host definitions and their schema | |
+| [`nixos/`](nixos/) | The flake, plus per-host configs, profiles (what a host runs) and modules (how). This is where almost all hosts live. | [NixOS](docs/nixos.md) |
+| [`appliance/`](appliance/) | Home Assistant OS and TrueNAS VMs, from captured boot disks, through templates, to Terraform | [Appliances](docs/appliances.md) |
+| [`linux/`](linux/) | Ubuntu and Arch sandbox VMs: Terraform for the VM, Ansible for the system | [Linux VMs](docs/linux.md) |
+| [`shared/`](shared/) | Terraform modules and scripts used by more than one layer, including the inventory renderer | |
+| [`dotfiles/`](dotfiles/) | Shell and editor config shared across every OS | |
+| [`artifacts/`](artifacts/) | Appliance boot-disk capture and template tooling | [Appliances](docs/appliances.md) |
+
+## Common tasks
+
+```bash
+just nixos-check <host>       # build a host's system without touching it
+just nixos-test <host>        # activate it, without making it the boot default
+just nixos-switch <host>      # activate it and make it the boot default
+just linux-converge "" vega   # run Ansible against a sandbox VM
+just --list                   # everything else
+```
+
+[Operations](docs/operations.md) is the command reference, with the common workflows: creating, updating and rebuilding hosts, Proxmox and TrueNAS upkeep, and restoring database dumps.
+
+- **Switching:** bellatrix and deneb can be switched at any time. Every other host is switched on purpose, then checked.
+- **Secrets:** host secrets are sops-encrypted beside the profile that uses them. Most recipes run under Doppler.
