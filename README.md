@@ -50,5 +50,3 @@ Each project's `Justfile` is loaded as a module of the root one, so recipes run 
 | [Contracts](docs/contracts.md) | Every interface between projects, and who consumes it |
 | [infra](infra/README.md) | NixOS, appliances, sandbox VMs and day-to-day operations |
 | [herald](apps/herald/README.md) · [watchman](apps/watchman/README.md) · [operator](apps/operator/README.md) | Each app's design, configuration and local development |
-
-The 3D-printed rack hardware lives in its own repository, [3d-printing](https://github.com/allan-lewis/3d-printing).
