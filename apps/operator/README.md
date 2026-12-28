@@ -1,6 +1,6 @@
 # operator
 
-Operator is the homelab's web front end, where you act. It was called `homelab-dashboard` until it moved into this repository.
+Operator is the homelab's web front end, where you act.
 
 - **Anyone** gets a public status page at [allanshomelab.com](https://allanshomelab.com): a 28-day SLO and live health for each Gatus check tagged `slo_public="true"`.
 - **After an Authentik login**, the private pages show:
@@ -11,7 +11,7 @@ Operator is the homelab's web front end, where you act. It was called `homelab-d
   - scheduled tasks;
   - NixOS generations.
 
-The other two apps have their own roles: herald runs on each host and reports its state, and watchman (rebuilt later) gathers data and owns authorization.
+The other two apps have their own roles: herald runs on each host and reports its state, and watchman gathers data and owns authorization.
 
 ## How it works
 

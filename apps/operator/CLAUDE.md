@@ -1,6 +1,6 @@
 # operator — notes for working on it
 
-See [README.md](README.md) for what operator is, how it's built and how to run it (`just operator dev`). The rest of this file is design history and decisions, kept from `homelab-dashboard`. Read it before changing a page, because a lot of the UI was tuned iteratively with the user.
+See [README.md](README.md) for what operator is, how it's built and how to run it (`just operator dev`). The rest of this file is design history and decisions. Read it before changing a page, because a lot of the UI was tuned iteratively with the user.
 
 - **Two binaries, one crate:** `homelab-operator` (Leptos frontend, WASM, built by `trunk` into `dist/`) and `server` (Axum, serves `dist/` and the API). The frontend only compiles for `wasm32`, so build and test with the `just` recipes, which pass `--bin server`.
 - **After a change:** restart the server for backend changes. For frontend changes, `just web` is enough: the server serves `dist/` live.

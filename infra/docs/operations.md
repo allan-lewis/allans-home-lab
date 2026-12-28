@@ -298,4 +298,4 @@ git push
 
 ## Release an App Image
 
-App images are built and pushed by CI from git tags, not retagged by hand. For apps in this repository, see [docs/releasing.md](../../docs/releasing.md). `homelab-dashboard` publishes from `v*` tags in its own repository until it moves here.
+App images are built and pushed by CI from git tags, not retagged by hand. For apps in this repository, see [docs/releasing.md](../../docs/releasing.md).

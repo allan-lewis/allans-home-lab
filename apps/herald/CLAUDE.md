@@ -17,11 +17,11 @@ Go comes from the `devops` NixOS profile on bellatrix. There's no per-project de
 
 ## Things to know before changing code
 
-- **Metric names and labels are a contract.** `homelab_public_ip_*` and `nixos_system_*` (including every `nixos_system_info` label) are read by alert rules in `infra/nixos/profiles/prometheus-stack/rules.yaml` and by the dashboard. See `docs/contracts.md`.
+- **Metric names and labels are a contract.** `homelab_public_ip_*` and `nixos_system_*` (including every `nixos_system_info` label) are read by alert rules in `infra/nixos/profiles/prometheus-stack/rules.yaml` and by watchman, for operator's views. See `docs/contracts.md`.
   - Adding a metric is fine.
   - Renaming, removing or relabelling one is a major version bump and needs those consumers updated in the same change.
   - herald-internal health metrics use the `herald_` prefix.
-- **Keep output identical when refactoring.** Before changing collection code, compare `/metrics` from the old and new builds on bellatrix. That's how the rewrite from homelab-metrics was checked.
+- **Keep output identical when refactoring.** Before changing collection code, compare `/metrics` from the old and new builds on bellatrix.
   - Bellatrix already runs the deployed herald on 9102, so use another port.
   - The public IP is real data; don't paste it into PRs or commits.
 - **Environment variable names predate the rename** (`PORT`, `ENABLE_NIXOS_METRICS`) and are set by the NixOS module and the Ansible template. Don't rename them without updating both.

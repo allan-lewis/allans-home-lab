@@ -2,56 +2,67 @@
 
 Each app under `apps/` is versioned and released on its own, from a git tag. CI builds the image and pushes it to Docker Hub. Deploying it is a separate change in `infra/`.
 
-Today this covers herald and operator. The rebuilt watchman follows the same pattern after the restructure.
-
 ## Scheme
 
-- **Semantic versioning, per app.** Each app has its own version.
-- **Git tags:** `<app>/vX.Y.Z`, e.g. `herald/v1.0.0` or `watchman/v1.2.0`. Every app starts at `1.0.0`. Only plain `X.Y.Z` is accepted; pre-release tags such as `-rc.1` aren't.
-- **Image tags:** each release pushes `X.Y.Z`, `X.Y`, `X` and `latest`. Deployments pin `X.Y.Z@sha256:…`, never the moving tags.
-- **Image names:**
-  - `allanelewis/homelab-watchman` keeps its Docker Hub name.
-  - Herald and operator get new ones: `allanelewis/homelab-herald`, `allanelewis/homelab-operator`.
-  - The old `homelab-metrics` and `homelab-dashboard` images are retired.
-- **What counts as major:** a breaking change to what consumers rely on, as listed in [contracts.md](contracts.md):
-  - watchman's API or config;
-  - operator's deployment env or auth flow;
-  - a renamed or removed metric, or label.
-  
+- **Semantic versioning, per app.** herald, watchman and operator each have their own version, starting at `1.0.0`.
+- **Git tags:** `<app>/vX.Y.Z`, e.g. `herald/v1.0.1` or `watchman/v1.2.0`. Only plain `X.Y.Z` is accepted; pre-release tags such as `-rc.1` aren't.
+- **Image tags:** each release pushes `X.Y.Z`, `X.Y`, `X` and `latest`. Deployments pin `X.Y.Z@sha256:…`, never the moving tags. Never publish any other tag scheme, because Renovate would compare it against the semver tags.
+- **Images:** `allanelewis/homelab-herald`, `allanelewis/homelab-watchman` and `allanelewis/homelab-operator`.
+- **What counts as major:** a breaking change to something consumers rely on, as listed in [contracts](contracts.md):
+  - a renamed or removed metric, or label;
+  - a breaking change to watchman's API (`openapi.json`) or to its config;
+  - a change to operator's deployment env or its auth flow.
+
   New features are minor, and fixes are patch.
 - **Not versioned:** `infra/`. A deploy is a commit.
 
-## How a release works
+## What CI does
 
 Each app has a workflow, `.github/workflows/<app>.yml`.
 
-- **On every PR or push to `main` that touches the app:** it runs the app's checks and builds the image without pushing it.
-  - **herald:** `gofmt`, `go vet`, `go test -race`, then `docker build`.
-  - **operator:** `cargo fmt --check`, clippy on the server and on the WASM frontend, `cargo test --bin server`, then `docker build`.
-- **On an `<app>/vX.Y.Z` tag:** it runs the same checks, then builds and pushes all four image tags. The image carries OCI labels for source, revision and version.
-  - **herald** also stamps the version into the binary (`-ldflags`).
-  - **operator** refuses a tag that doesn't match the `version` in `apps/operator/Cargo.toml`.
+- **On every PR or push to `main` that touches the app:** it runs the app's checks (listed in [development](development.md#checks)), and builds the image without pushing it.
+- **On an `<app>/vX.Y.Z` tag:** it runs the same checks, then builds and pushes all four image tags.
+  - The image carries OCI labels for source, revision and version.
+  - herald declares no version of its own. The tag's version is stamped into the binary at build time (`-ldflags`).
+  - watchman and operator declare theirs: watchman in its Gradle build, operator in `apps/operator/Cargo.toml`. The workflow refuses a tag that doesn't match.
 
-Pushing uses the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, shared by every app. They're copied from Doppler (`homelab` / `prd`, same names). The token is a Docker Hub personal access token with Repo Read, Write, Delete access; when it expires, publishing fails.
+Pushing uses the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, shared by every app. They're copied from Doppler (`homelab` / `prd`, same names). The token is a Docker Hub personal access token with Read, Write, Delete access; when it expires, publishing fails.
 
 ## Releasing a new version
 
-1. Merge the change to `main` and let its checks pass. For operator, bump `version` in `apps/operator/Cargo.toml` (and `Cargo.lock`, via `cargo update -p homelab-operator`) in that change.
-2. Tag `main` and push the tag. For example, from an up-to-date `main`:
+1. **Bump the version** in the change itself, if the app declares one:
+   - watchman: its Gradle build.
+   - operator: `apps/operator/Cargo.toml`, and `Cargo.lock` via `cargo update -p homelab-operator`.
+
+   Merge the change to `main`, and let its checks pass.
+2. **Tag `main` and push the tag:**
 
    ```bash
-   git tag -a herald/v1.0.1 -m "herald 1.0.1: <what changed>"
-   git push origin herald/v1.0.1
+   git switch main && git pull
+   git tag -a operator/v1.3.0 -m "operator 1.3.0: <what changed>"
+   git push origin operator/v1.3.0
    ```
 
-3. Watch the workflow run in GitHub Actions. Once it's green, check Docker Hub for the new `X.Y.Z` tag and note its digest.
-4. **Deploy.**
-   - After a first release, or a change of image name, update the image ref in `infra/` by hand.
-   - After that, Renovate opens the bump PRs.
-   - Then switch or converge the hosts that run the app. Hosts other than bellatrix and deneb need explicit approval.
+3. **Watch the workflow** in GitHub Actions. Once it's green, check Docker Hub for the new `X.Y.Z` tag.
+4. **Deploy:**
+   - Renovate opens a PR in `infra/` that bumps the pinned `X.Y.Z@sha256:…`.
+   - Merge it, then switch the hosts that run the app:
 
-## Moving off calendar versions
+     | App | Runs on |
+     |---|---|
+     | herald | every host |
+     | watchman, operator | pollux |
 
-The old repositories used calendar tags (`v2026.12.7`). Renovate doesn't move an image ref from a calendar tag to a semver tag, or to a new image name, so each app's first semver ref is set by hand. After that, it bumps within semver as usual.
+   - A brand-new app, or an image that changes name, needs its first ref set in `infra/` by hand. Renovate takes over from there.
 
-The old calendar tags have been deleted from Docker Hub, so every `allanelewis/*` tag is semver and `renovate.json` needs no rules to keep the two schemes apart. Don't publish calendar tags again: Renovate would sort `v2026.12.7` above `1.0.0`.
+## Releasing across a contract
+
+When watchman's API changes in a way operator must follow:
+
+1. **Additive change:** release watchman first, with the new field or endpoint as a minor version. Then release operator using it.
+2. **Breaking change:**
+   - Add the new shape alongside the old one, and release that as a minor version.
+   - Move operator over to the new shape, and release it.
+   - Remove the old shape in watchman's next major release.
+
+Deploy watchman before operator whenever both change. Never ship an operator that needs an API watchman doesn't yet serve.
