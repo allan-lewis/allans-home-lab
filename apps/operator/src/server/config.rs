@@ -3,6 +3,7 @@ pub struct AppConfig {
     pub auth: AuthConfig,
     pub prometheus: PrometheusConfig,
     pub alertmanager: AlertmanagerConfig,
+    pub watchman: WatchmanConfig,
 }
 
 #[derive(Clone, Debug)]
@@ -17,6 +18,13 @@ pub struct AuthConfig {
 
 #[derive(Clone, Debug)]
 pub struct AlertmanagerConfig {
+    pub url: String,
+}
+
+/// Where watchman, the homelab's API, is. operator forwards the public
+/// status page's requests to it.
+#[derive(Clone, Debug)]
+pub struct WatchmanConfig {
     pub url: String,
 }
 
@@ -51,6 +59,10 @@ impl AppConfig {
             alertmanager: AlertmanagerConfig {
                 url: std::env::var("HOMELAB_DASHBOARD_ALERTMANAGER_URL")
                     .expect("missing HOMELAB_DASHBOARD_ALERTMANAGER_URL"),
+            },
+            watchman: WatchmanConfig {
+                url: std::env::var("HOMELAB_DASHBOARD_WATCHMAN_URL")
+                    .expect("missing HOMELAB_DASHBOARD_WATCHMAN_URL"),
             },
         }
     }

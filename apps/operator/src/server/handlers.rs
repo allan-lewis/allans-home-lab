@@ -1,23 +1,48 @@
-use axum::{Json, extract::State};
+use axum::{
+    Json,
+    extract::State,
+    http::{StatusCode, header},
+    response::{IntoResponse, Response},
+};
 use tower_sessions::Session;
 
 use super::{
     AppState,
     models::{
         CertificateExpiry, FiringAlert, HomelabTask, HostState, HostStatus, HostUpStatus,
-        LiveCheckStatus, NixosGeneration, SloCheckStatus, User,
+        NixosGeneration, User,
     },
     util::{ip_address_for_host, persona_from_name, public_ip_for_host},
 };
 
-pub async fn public_slo_status(State(state): State<AppState>) -> Json<Vec<SloCheckStatus>> {
-    let statuses = state.slo_status_cache.read().await.clone();
-    Json(statuses)
+pub async fn public_slo_status(State(state): State<AppState>) -> Response {
+    forward_to_watchman(&state, "/api/public/slo-status").await
 }
 
-pub async fn public_live_status(State(state): State<AppState>) -> Json<Vec<LiveCheckStatus>> {
-    let statuses = state.live_status_cache.read().await.clone();
-    Json(statuses)
+pub async fn public_live_status(State(state): State<AppState>) -> Response {
+    forward_to_watchman(&state, "/api/public/live-status").await
+}
+
+/// Passes a public GET through to watchman and returns its JSON as-is. If
+/// watchman can't be reached or doesn't answer 2xx, the browser gets a 502;
+/// the status page treats a failed fetch as no data.
+async fn forward_to_watchman(state: &AppState, path: &str) -> Response {
+    let url = format!("{}{path}", state.config.watchman.url.trim_end_matches('/'));
+
+    let result = async {
+        let response = state.http_client.get(&url).send().await?;
+        let response = response.error_for_status()?;
+        response.bytes().await
+    }
+    .await;
+
+    match result {
+        Ok(body) => ([(header::CONTENT_TYPE, "application/json")], body).into_response(),
+        Err(error) => {
+            tracing::warn!(%url, %error, "watchman request failed");
+            StatusCode::BAD_GATEWAY.into_response()
+        }
+    }
 }
 
 pub async fn me(session: Session) -> Json<Option<User>> {

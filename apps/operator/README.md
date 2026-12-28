@@ -23,11 +23,12 @@ One Rust crate builds two binaries:
   - handles the Authentik OIDC login (`/auth/*`);
   - serves the JSON API under `/api`.
 
-The server polls Prometheus and Alertmanager in the background and answers API calls from in-memory caches. It never queries Prometheus on each request.
+The public status page's data comes from watchman: the server passes `/api/public/slo-status` and `/api/public/live-status` straight through to it, and answers `502` if watchman can't be reached. For everything behind the login, the server still polls Prometheus and Alertmanager in the background itself, and answers from in-memory caches. Those endpoints move to watchman one at a time.
 
 | Routes | Access |
 |---|---|
-| `/api/public/slo-status`, `/api/public/live-status`, `/api/me` | Public |
+| `/api/public/slo-status`, `/api/public/live-status` | Public, forwarded to watchman |
+| `/api/me` | Public |
 | `/api/up`, `/api/hosts`, `/api/alerts`, `/api/certificates`, `/api/tasks`, `/api/generations` | Logged in (`require_login`) |
 
 Sessions are stored in memory, so restarting the server logs everyone out.
@@ -44,6 +45,7 @@ Every setting is required; the server exits at startup if any is missing.
 | `HOMELAB_DASHBOARD_AUTHENTIK_LOGOUT_URI`, `HOMELAB_DASHBOARD_POST_LOGOUT_REDIRECT_URI` | Read and logged, but not used yet: logout only clears the local session |
 | `HOMELAB_DASHBOARD_PROMETHEUS_URL` | Prometheus base URL |
 | `HOMELAB_DASHBOARD_ALERTMANAGER_URL` | Alertmanager base URL |
+| `HOMELAB_DASHBOARD_WATCHMAN_URL` | watchman base URL, e.g. `http://localhost:9204`. `just operator server` and `just operator dev` default it to a local watchman. |
 
 The `HOMELAB_DASHBOARD_*` names are kept from before the rename. Locally they come from Doppler (`homelab` / `prd`). In production they come from a sops-encrypted env file (see Deployment).
 
@@ -52,7 +54,8 @@ The `HOMELAB_DASHBOARD_*` names are kept from before the rename. Locally they co
 You need Rust with the `wasm32-unknown-unknown` target, `trunk` and Doppler. On bellatrix the `rust` NixOS module provides all of them.
 
 ```bash
-just operator dev      # from the repo root: build the frontend, then run the server
+just watchman dev      # in one shell: the API on port 9204
+just operator dev      # in another, from the repo root: build the frontend, then run the server
 just operator web      # rebuild the frontend only; a running server serves it straight away
 just operator server   # run the server only (restart it after backend changes)
 ```
