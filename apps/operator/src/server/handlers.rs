@@ -6,10 +6,7 @@ use axum::{
 };
 use tower_sessions::Session;
 
-use super::{
-    AppState, auth,
-    models::{FiringAlert, User},
-};
+use super::{AppState, auth, models::User};
 
 pub async fn public_slo_status(State(state): State<AppState>) -> Response {
     forward_to_watchman(&state, "/api/public/slo-status", None).await
@@ -82,9 +79,8 @@ pub async fn me(session: Session) -> Json<Option<User>> {
     Json(user)
 }
 
-pub async fn alerts(State(state): State<AppState>) -> Json<Vec<FiringAlert>> {
-    let alerts = state.firing_alerts_cache.read().await.clone();
-    Json(alerts)
+pub async fn alerts(State(state): State<AppState>, session: Session) -> Response {
+    forward_with_token(&state, &session, "/api/alerts").await
 }
 
 pub async fn hosts(State(state): State<AppState>, session: Session) -> Response {

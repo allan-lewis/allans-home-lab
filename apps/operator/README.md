@@ -21,16 +21,15 @@ One Rust crate builds two binaries:
 - **`server`:** an Axum server on port 3000. It:
   - serves `dist/`, with `index.html` as the fallback for client-side routes;
   - handles the Authentik OIDC login (`/auth/*`);
-  - serves the JSON API under `/api`.
+  - passes the JSON API under `/api` through to watchman.
 
-The public status page's data comes from watchman: the server passes `/api/public/slo-status` and `/api/public/live-status` straight through to it, and answers `502` if watchman can't be reached. Hosts, scrape targets, certificates, tasks and generations come from watchman too, forwarded with the user's token. Only alerts are still gathered by operator's server: it polls Prometheus and Alertmanager in the background and answers from an in-memory cache. That moves to watchman next.
+operator's server gathers no data of its own: every `/api` route except `/api/me` is answered by watchman. The two public routes are forwarded with no token, and the rest with the user's Authentik token. If watchman can't be reached, the browser gets `502`, which the pages treat as no data.
 
 | Routes | Access |
 |---|---|
 | `/api/public/slo-status`, `/api/public/live-status` | Public, forwarded to watchman |
-| `/api/me` | Public |
-| `/api/alerts` | Logged in (`require_login`), answered from operator's own cache |
-| `/api/up`, `/api/hosts`, `/api/certificates`, `/api/tasks`, `/api/generations`, `/api/whoami` | Logged in, then forwarded to watchman with the user's Authentik token |
+| `/api/me` | Public, answered by operator from its session |
+| `/api/up`, `/api/hosts`, `/api/alerts`, `/api/certificates`, `/api/tasks`, `/api/generations`, `/api/whoami` | Logged in (`require_login`), then forwarded to watchman with the user's Authentik token |
 
 Sessions are stored in memory, so restarting the server logs everyone out.
 
@@ -54,8 +53,6 @@ Every setting is required; the server exits at startup if any is missing.
 | `HOMELAB_DASHBOARD_AUTHENTIK_CLIENT_ID` / `_CLIENT_SECRET` | OIDC client credentials |
 | `HOMELAB_DASHBOARD_AUTHENTIK_REDIRECT_URI` | `…/auth/callback/authentik` on the host serving operator |
 | `HOMELAB_DASHBOARD_AUTHENTIK_LOGOUT_URI`, `HOMELAB_DASHBOARD_POST_LOGOUT_REDIRECT_URI` | Read and logged, but not used yet: logout only clears the local session |
-| `HOMELAB_DASHBOARD_PROMETHEUS_URL` | Prometheus base URL |
-| `HOMELAB_DASHBOARD_ALERTMANAGER_URL` | Alertmanager base URL |
 | `HOMELAB_DASHBOARD_WATCHMAN_URL` | watchman base URL, e.g. `http://localhost:9204`. `just operator server` and `just operator dev` default it to a local watchman. |
 
 The `HOMELAB_DASHBOARD_*` names are kept from before the rename. Locally they come from Doppler (`homelab` / `prd`). In production they come from a sops-encrypted env file (see Deployment).
@@ -90,5 +87,5 @@ The frontend only compiles for `wasm32`, so plain `cargo test` or `cargo build` 
 | Path | What's there |
 |---|---|
 | `src/main.rs`, `src/frontend/` | Leptos app: `app.rs` (auth state, routing), `pages/`, `components/`, and one data module per API (`alerts.rs`, `hosts.rs`, `slo.rs`, …) |
-| `src/bin/server.rs`, `src/server/` | `mod.rs` (router, polling setup), `auth.rs` (OIDC), `metrics.rs` (Prometheus and Alertmanager queries), `cache.rs` (polling loops), `handlers.rs`, `models.rs`, `util.rs` |
+| `src/bin/server.rs`, `src/server/` | `mod.rs` (router), `auth.rs` (OIDC login, and the session's tokens and their refresh), `handlers.rs` (forwarding to watchman), `config.rs`, `models.rs` |
 | `index.html` | trunk entry point, and all of the CSS |

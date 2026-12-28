@@ -24,6 +24,8 @@ management:
 watchman:
   prometheus:
     url: ${PROMETHEUS_URL:https://prometheus.nixos.allanshomelab.com}
+  alertmanager:
+    url: ${ALERTMANAGER_URL:https://alertmanager.nixos.allanshomelab.com}
   auth:
     # Authentik's issuer for operator's app, e.g.
     # https://authn.allanshomelab.com/application/o/<app>/. Required.
