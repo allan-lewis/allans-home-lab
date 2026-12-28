@@ -23,5 +23,4 @@ management:
 
 watchman:
   prometheus:
-    # Required: watchman won't start without it.
-    url: ${PROMETHEUS_URL}
+    url: ${PROMETHEUS_URL:https://prometheus.nixos.allanshomelab.com}

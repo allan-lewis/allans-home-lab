@@ -44,7 +44,7 @@ If a refresh fails, watchman keeps serving the previous states and logs a warnin
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | `9204` | Port to listen on, on all interfaces. |
-| `PROMETHEUS_URL` | required | Prometheus base URL, e.g. `http://castor.ip.allanshomelab.com:3072`. watchman refuses to start without it. |
+| `PROMETHEUS_URL` | `https://prometheus.nixos.allanshomelab.com` | Prometheus base URL. |
 | `WATCHMAN_PROMETHEUS_TIMEOUT` | `10s` | Connect and read timeout for each Prometheus query. |
 | `WATCHMAN_LIVE_STATUS_REFRESH_INTERVAL` | `30s` | How often live status is refreshed. |
 
@@ -53,7 +53,7 @@ If a refresh fails, watchman keeps serving the previous states and logs a warnin
 You need JDK 25 and Docker. On bellatrix the `java` NixOS module provides JDK 25. Gradle comes from the wrapper (`./gradlew`), which downloads a pinned, checksum-verified Gradle on first use. Run recipes from this folder (`just <recipe>`), or from the repository root (`just watchman <recipe>`).
 
 ```bash
-just dev          # run on port 9204, against castor's Prometheus
+just dev          # run on port 9204
 just test         # the tests
 just check        # formatting (Spotless), compile with -Werror, and the tests
 just fmt          # reformat Java and Gradle files
@@ -99,6 +99,6 @@ The first release (`1.0.0`) comes with the first real endpoint. The rest of the 
 | `src/main/java/com/allanshomelab/watchman/` | `WatchmanApplication`, the entry point, and `PollingConfig`, which turns on the background refreshes |
 | `…/prometheus/` | `PrometheusClient` (instant queries over `RestClient`), its properties and config |
 | `…/slo/` | Live status: the service that refreshes and caches it, the controller, and the response types |
-| `src/main/resources/application.yaml` | Port, graceful shutdown, which actuator endpoints are exposed and their `/api/public` base path, the Prometheus URL |
-| `src/test/java/com/allanshomelab/watchman/` | MockMvc tests for the exposed and hidden endpoints, a startup test, `PrometheusClient` tests against a mock server, and live-status rules against a mocked client |
+| `src/main/resources/application.yaml` | Port, graceful shutdown, which actuator endpoints are exposed and their `/api/public` base path, the Prometheus URL and its default |
+| `src/test/java/com/allanshomelab/watchman/` | MockMvc tests for the exposed and hidden endpoints, the Prometheus URL default, `PrometheusClient` tests against a mock server, and live-status rules against a mocked client |
 | `gradle/wrapper/` | The Gradle wrapper, pinned by version and checksum |

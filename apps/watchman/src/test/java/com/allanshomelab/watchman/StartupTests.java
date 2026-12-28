@@ -1,18 +1,21 @@
 package com.allanshomelab.watchman;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import com.allanshomelab.watchman.prometheus.PrometheusProperties;
+import java.net.URI;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
+@SpringBootTest(properties = "watchman.polling.enabled=false")
 class StartupTests {
 
-  @Test
-  void refusesToStartWithoutPrometheusUrl() {
-    var app =
-        new SpringApplicationBuilder(WatchmanApplication.class)
-            .properties("server.port=0", "watchman.polling.enabled=false");
+  @Autowired private PrometheusProperties prometheus;
 
-    assertThatThrownBy(app::run).hasStackTraceContaining("PROMETHEUS_URL");
+  @Test
+  void defaultsToTheHomelabPrometheus() {
+    assertThat(prometheus.url())
+        .isEqualTo(URI.create("https://prometheus.nixos.allanshomelab.com"));
   }
 }
