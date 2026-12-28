@@ -26,11 +26,19 @@ watchman serves all the public status page's data, read from Prometheus: each pu
 | `GET /api/certificates` | **Needs a token.** TLS certificate expiry for every endpoint Gatus checks, soonest first: `[{"key", "name", "group", "instance", "target", "cert_expiry_seconds"}]`, from `gatus_results_certificate_expiration_seconds`. |
 | `GET /api/tasks` | **Needs a token.** Every scheduled task's age against its allowance, by host then name: `[{"instance", "name", "age_ratio"}]`. `name` is the `task` label in title case (`dev_checkouts_sync` → `Dev Checkouts Sync`), and an `age_ratio` below 1 is on time. |
 | `GET /api/generations` | **Needs a token.** Every NixOS host's booted and current system, by host, from herald's `nixos_system_info`: `[{"instance", "booted_is_current", "booted_generation", "current_generation", "booted_version", "current_version", "booted_system", "current_system"}]`. |
+| `GET /api/public/openapi.json` | The OpenAPI 3.1 contract for every endpoint operator uses. The same document is checked in as `openapi.json`; see [Contract](#contract). |
 | `GET /api/whoami` | **Needs a token.** Who the token says you are: `{"subject", "username", "name", "email", "groups"}`. |
 | `GET /.well-known/oauth-protected-resource` | Standard OAuth metadata (RFC 9728), naming Authentik as the token issuer. Spring Security always serves it. |
 | anything else | `404` under `/api/public`, otherwise `401` without a token |
 
 Everything watchman serves lives under `/api`, and anything that needs no token lives under `/api/public`. Health and info are Spring Boot Actuator endpoints moved to `/api/public`, so `/actuator` serves nothing. Actuator's other endpoints (`env`, `beans`, …) stay unexposed.
+
+### Contract
+
+`openapi.json`, in this folder, is the operator↔watchman contract ([docs/contracts.md](../../docs/contracts.md#operator--watchman-api)). springdoc generates it from the controllers and response records; `openapi/OpenApiConfig` adds the token requirements and marks which fields may be `null`.
+- **Required fields:** every field in a response record is always sent.
+- **Nullable fields:** annotate the component with JSpecify's `@Nullable` (`org.jspecify.annotations.Nullable`) only if it may be `null`.
+- **Keeping it current:** `OpenApiContractTests` fails the build when the checked-in file differs from what the code serves. After changing an endpoint or a response record, run `just openapi` and commit the regenerated file with the change.
 
 ### Authorization
 
@@ -138,6 +146,7 @@ just dev          # run on port 9204, accepting tokens from operator's dev Authe
 just test         # the tests
 just check        # formatting (Spotless), compile with -Werror, and the tests
 just fmt          # reformat Java and Gradle files
+just openapi      # regenerate openapi.json after changing the API
 just build        # executable jar under build/libs/
 just image        # container image homelab-watchman:dev
 ```
@@ -184,6 +193,7 @@ The first release (`1.0.0`) comes with the first real endpoint. The rest of the 
 | `src/main/java/com/allanshomelab/watchman/` | `WatchmanApplication`, the entry point, and `PollingConfig`, which turns on the background refreshes |
 | `…/prometheus/` | `PrometheusClient` (instant and range queries over `RestClient`), its properties and config |
 | `…/auth/` | `SecurityConfig` (the access rules, the token decoder and its validators), `AuthProperties`, and `WhoAmIController` |
+| `…/openapi/` | `OpenApiConfig`: the document's title, bearer scheme, per-path security, and required and nullable fields |
 | `…/cache/` | `CachedView`, the background-refreshed, in-memory view every service uses, and `DataSourceException`, the failure it tolerates |
 | `…/alertmanager/` | `AlertmanagerClient` (alerts and silences over `RestClient`), its properties and config |
 | `…/alerts/`, `…/hosts/`, `…/certificates/`, `…/tasks/`, `…/nixos/` | One service, controller and response type each |

@@ -1,6 +1,7 @@
 package com.allanshomelab.watchman.alerts;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A Prometheus alert that's firing now, and whether Alertmanager has it silenced.
@@ -27,4 +28,5 @@ public record FiringAlert(
     double timestamp,
     boolean silenced,
     @JsonProperty("silence_count") int silenceCount,
-    @JsonProperty("longest_silence_remaining_seconds") Double longestSilenceRemainingSeconds) {}
+    @JsonProperty("longest_silence_remaining_seconds")
+        @Nullable Double longestSilenceRemainingSeconds) {}

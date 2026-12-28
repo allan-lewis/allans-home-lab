@@ -1,0 +1,506 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "The homelab's API. Everything under /api/public needs no token; every other call needs an Authentik access token for operator's application, from a member of homelab-operators.",
+    "title" : "watchman",
+    "version" : "1.0.0"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ],
+  "paths" : {
+    "/api/alerts" : {
+      "get" : {
+        "operationId" : "alerts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FiringAlert"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "No valid token"
+          },
+          "403" : {
+            "description" : "Valid token, but not in the required group"
+          }
+        },
+        "security" : [ {
+          "authentik" : [ ]
+        } ]
+      }
+    },
+    "/api/certificates" : {
+      "get" : {
+        "operationId" : "certificates",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CertificateExpiry"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "No valid token"
+          },
+          "403" : {
+            "description" : "Valid token, but not in the required group"
+          }
+        },
+        "security" : [ {
+          "authentik" : [ ]
+        } ]
+      }
+    },
+    "/api/generations" : {
+      "get" : {
+        "operationId" : "generations",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/NixosGeneration"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "No valid token"
+          },
+          "403" : {
+            "description" : "Valid token, but not in the required group"
+          }
+        },
+        "security" : [ {
+          "authentik" : [ ]
+        } ]
+      }
+    },
+    "/api/hosts" : {
+      "get" : {
+        "operationId" : "hosts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/HostStatus"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "No valid token"
+          },
+          "403" : {
+            "description" : "Valid token, but not in the required group"
+          }
+        },
+        "security" : [ {
+          "authentik" : [ ]
+        } ]
+      }
+    },
+    "/api/public/live-status" : {
+      "get" : {
+        "operationId" : "liveStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LiveCheckStatus"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/public/slo-status" : {
+      "get" : {
+        "operationId" : "sloStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SloCheckStatus"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/tasks" : {
+      "get" : {
+        "operationId" : "tasks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/HomelabTask"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "No valid token"
+          },
+          "403" : {
+            "description" : "Valid token, but not in the required group"
+          }
+        },
+        "security" : [ {
+          "authentik" : [ ]
+        } ]
+      }
+    },
+    "/api/up" : {
+      "get" : {
+        "operationId" : "up",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ScrapeTarget"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "No valid token"
+          },
+          "403" : {
+            "description" : "Valid token, but not in the required group"
+          }
+        },
+        "security" : [ {
+          "authentik" : [ ]
+        } ]
+      }
+    },
+    "/api/whoami" : {
+      "get" : {
+        "operationId" : "whoAmI",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WhoAmI"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "No valid token"
+          },
+          "403" : {
+            "description" : "Valid token, but not in the required group"
+          }
+        },
+        "security" : [ {
+          "authentik" : [ ]
+        } ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "CertificateExpiry" : {
+        "type" : "object",
+        "properties" : {
+          "cert_expiry_seconds" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "group" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "cert_expiry_seconds", "group", "instance", "key", "name", "target" ]
+      },
+      "DailySloStatus" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string"
+          },
+          "pct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        },
+        "required" : [ "date", "pct" ]
+      },
+      "FiringAlert" : {
+        "type" : "object",
+        "properties" : {
+          "alertname" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "longest_silence_remaining_seconds" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "rulegroup" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "string"
+          },
+          "silence_count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "silenced" : {
+            "type" : "boolean"
+          },
+          "timestamp" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "alertname", "instance", "key", "longest_silence_remaining_seconds", "name", "rulegroup", "severity", "silence_count", "silenced", "timestamp" ]
+      },
+      "HomelabTask" : {
+        "type" : "object",
+        "properties" : {
+          "age_ratio" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "instance" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "age_ratio", "instance", "name" ]
+      },
+      "HostStatus" : {
+        "type" : "object",
+        "properties" : {
+          "hostname" : {
+            "type" : "string"
+          },
+          "ip_address" : {
+            "type" : "string"
+          },
+          "persona" : {
+            "type" : "string"
+          },
+          "public_ip" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "up", "down" ]
+          },
+          "timestamp" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "hostname", "ip_address", "persona", "public_ip", "status", "timestamp" ]
+      },
+      "LiveCheckStatus" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "healthy", "unstable", "down" ]
+          }
+        },
+        "required" : [ "key", "state" ]
+      },
+      "NixosGeneration" : {
+        "type" : "object",
+        "properties" : {
+          "booted_generation" : {
+            "type" : "string"
+          },
+          "booted_is_current" : {
+            "type" : "boolean"
+          },
+          "booted_system" : {
+            "type" : "string"
+          },
+          "booted_version" : {
+            "type" : "string"
+          },
+          "current_generation" : {
+            "type" : "string"
+          },
+          "current_system" : {
+            "type" : "string"
+          },
+          "current_version" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "booted_generation", "booted_is_current", "booted_system", "booted_version", "current_generation", "current_system", "current_version", "instance" ]
+      },
+      "ScrapeTarget" : {
+        "type" : "object",
+        "properties" : {
+          "instance" : {
+            "type" : "string"
+          },
+          "job" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "string"
+          },
+          "timestamp" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "up" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "instance", "job", "target", "timestamp", "up" ]
+      },
+      "SloCheckStatus" : {
+        "type" : "object",
+        "properties" : {
+          "daily" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DailySloStatus"
+            }
+          },
+          "group" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pct_28d" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "slo_desc" : {
+            "type" : [ "string", "null" ]
+          },
+          "slo_url" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "daily", "group", "key", "name", "pct_28d", "slo_desc", "slo_url" ]
+      },
+      "WhoAmI" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "groups" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "username" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "email", "groups", "name", "subject", "username" ]
+      }
+    },
+    "securitySchemes" : {
+      "authentik" : {
+        "bearerFormat" : "JWT",
+        "description" : "An Authentik access token (RS256) for operator's app.",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  }
+}

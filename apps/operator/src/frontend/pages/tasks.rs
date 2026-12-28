@@ -3,7 +3,7 @@ use leptos::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
 use crate::frontend::models::TaskStatus;
-use crate::frontend::tasks::{fetch_tasks, task_is_late};
+use crate::frontend::tasks::{fetch_tasks, task_pill};
 
 #[component]
 pub fn TasksPage() -> impl IntoView {
@@ -50,22 +50,14 @@ pub fn TasksPage() -> impl IntoView {
                                     .get()
                                     .into_iter()
                                     .map(|task| {
-                                        let late = task_is_late(&task);
+                                        let (pill_class, pill_label) = task_pill(&task);
 
                                         view! {
                                             <tr>
                                                 <td>{task.instance}</td>
                                                 <td>{task.name}</td>
                                                 <td>
-                                                    <span class={
-                                                        if late {
-                                                            "status-pill down"
-                                                        } else {
-                                                            "status-pill up"
-                                                        }
-                                                    }>
-                                                        {if late { "Late" } else { "Ok" }}
-                                                    </span>
+                                                    <span class=pill_class>{pill_label}</span>
                                                 </td>
                                             </tr>
                                         }

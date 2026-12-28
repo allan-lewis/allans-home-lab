@@ -1,6 +1,7 @@
 package com.allanshomelab.watchman.tasks;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.jspecify.annotations.Nullable;
 
 /**
  * How overdue one scheduled task is.
@@ -11,4 +12,4 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param ageRatio time since its last success divided by its allowed age: below 1 is on time
  */
 public record HomelabTask(
-    String instance, String name, @JsonProperty("age_ratio") Double ageRatio) {}
+    String instance, String name, @JsonProperty("age_ratio") @Nullable Double ageRatio) {}

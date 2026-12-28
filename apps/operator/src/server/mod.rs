@@ -1,5 +1,7 @@
 mod auth;
 mod config;
+#[cfg(test)]
+mod contract;
 mod handlers;
 mod models;
 

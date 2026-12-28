@@ -2,6 +2,7 @@ package com.allanshomelab.watchman.slo;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The 28-day SLO of one public Gatus check, for the status page.
@@ -18,7 +19,7 @@ public record SloCheckStatus(
     String key,
     String name,
     String group,
-    @JsonProperty("pct_28d") Double pct28d,
+    @JsonProperty("pct_28d") @Nullable Double pct28d,
     List<DailySloStatus> daily,
-    @JsonProperty("slo_desc") String sloDesc,
-    @JsonProperty("slo_url") String sloUrl) {}
+    @JsonProperty("slo_desc") @Nullable String sloDesc,
+    @JsonProperty("slo_url") @Nullable String sloUrl) {}

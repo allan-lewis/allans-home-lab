@@ -1,6 +1,7 @@
 package com.allanshomelab.watchman.certificates;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.jspecify.annotations.Nullable;
 
 /**
  * How long until one Gatus-checked endpoint's TLS certificate expires.
@@ -18,4 +19,4 @@ public record CertificateExpiry(
     String group,
     String instance,
     String target,
-    @JsonProperty("cert_expiry_seconds") Double certExpirySeconds) {}
+    @JsonProperty("cert_expiry_seconds") @Nullable Double certExpirySeconds) {}

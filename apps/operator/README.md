@@ -69,7 +69,7 @@ just operator server   # run the server only (restart it after backend changes)
 ```
 
 - **URL:** on bellatrix the server listens on port 3000. Open it through Traefik at [homelab-dev.nixos.allanshomelab.com](https://homelab-dev.nixos.allanshomelab.com), so the Authentik redirect matches.
-- **Checks:** `just operator test` runs the server's tests. `just operator check` runs `cargo fmt --check` and clippy on both binaries.
+- **Checks:** `just operator test` runs the server's tests. That includes the contract test, `src/server/contract.rs`, which parses samples built from `../watchman/openapi.json` with the frontend's models (see [docs/contracts.md](../../docs/contracts.md#operator--watchman-api)). `just operator check` runs `cargo fmt --check` and clippy on both binaries.
 - **Image:** `just operator image` builds the container locally.
 
 The frontend only compiles for `wasm32`, so plain `cargo test` or `cargo build` without `--bin server` fails. Use the recipes.

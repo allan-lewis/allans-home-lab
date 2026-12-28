@@ -8,6 +8,8 @@ pub enum CertificateState {
     Critical,
     Warning,
     Healthy,
+    /// Gatus has no expiry reading.
+    Unknown,
 }
 
 #[derive(Clone, Debug)]
@@ -15,6 +17,7 @@ pub struct CertificateSummary {
     pub critical_count: usize,
     pub warning_count: usize,
     pub healthy_count: usize,
+    pub unknown_count: usize,
     pub total_count: usize,
     pub next_expiry_days: Option<i64>,
 }
@@ -65,7 +68,10 @@ pub fn days_until_expiry(seconds: f64) -> i64 {
 }
 
 pub fn certificate_state(certificate: &CertificateExpiry) -> CertificateState {
-    let days = days_until_expiry(certificate.cert_expiry_seconds);
+    let Some(seconds) = certificate.cert_expiry_seconds else {
+        return CertificateState::Unknown;
+    };
+    let days = days_until_expiry(seconds);
 
     if days <= 7 {
         CertificateState::Critical
@@ -76,7 +82,10 @@ pub fn certificate_state(certificate: &CertificateExpiry) -> CertificateState {
     }
 }
 
-pub fn expiry_label(seconds: f64) -> String {
+pub fn expiry_label(seconds: Option<f64>) -> String {
+    let Some(seconds) = seconds else {
+        return "Unknown".to_string();
+    };
     let days = days_until_expiry(seconds);
 
     if days == 1 {
@@ -91,15 +100,20 @@ pub fn expiry_class(certificate: &CertificateExpiry) -> &'static str {
         CertificateState::Critical => "status-pill down",
         CertificateState::Warning => "status-pill warning",
         CertificateState::Healthy => "status-pill up",
+        CertificateState::Unknown => "status-pill unknown",
     }
 }
 
 pub fn sort_certificates_by_expiry(certificates: &mut [CertificateExpiry]) {
+    // Soonest first; certificates with no reading go last.
     certificates.sort_by(|a, b| {
-        a.cert_expiry_seconds
-            .partial_cmp(&b.cert_expiry_seconds)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then_with(|| a.name.cmp(&b.name))
+        match (a.cert_expiry_seconds, b.cert_expiry_seconds) {
+            (Some(a), Some(b)) => a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal),
+            (Some(_), None) => std::cmp::Ordering::Less,
+            (None, Some(_)) => std::cmp::Ordering::Greater,
+            (None, None) => std::cmp::Ordering::Equal,
+        }
+        .then_with(|| a.name.cmp(&b.name))
     });
 }
 
@@ -119,15 +133,22 @@ pub fn summarize_certificates(certificates: &[CertificateExpiry]) -> Certificate
         .filter(|certificate| certificate_state(certificate) == CertificateState::Healthy)
         .count();
 
+    let unknown_count = certificates
+        .iter()
+        .filter(|certificate| certificate_state(certificate) == CertificateState::Unknown)
+        .count();
+
     let next_expiry_days = certificates
         .iter()
-        .map(|certificate| days_until_expiry(certificate.cert_expiry_seconds))
+        .filter_map(|certificate| certificate.cert_expiry_seconds)
+        .map(days_until_expiry)
         .min();
 
     CertificateSummary {
         critical_count,
         warning_count,
         healthy_count,
+        unknown_count,
         total_count: certificates.len(),
         next_expiry_days,
     }
@@ -159,6 +180,14 @@ pub fn certificate_summary_panel(certificates: &[CertificateExpiry]) -> SummaryP
             label: "Certificates healthy",
             count: summary.healthy_count,
             pill_class: "status-pill up",
+        });
+    }
+
+    if summary.unknown_count > 0 {
+        items.push(SummaryPanelItem {
+            label: "Certificates unknown",
+            count: summary.unknown_count,
+            pill_class: "status-pill unknown",
         });
     }
 
