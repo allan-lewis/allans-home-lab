@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: watchman
+  main:
+    banner-mode: off
+
+server:
+  port: ${PORT:9204}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      # Everything watchman serves lives under /api. Health and info need no
+      # token, so they go under /api/public with the other open endpoints.
+      base-path: /api/public
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      probes:
+        enabled: true

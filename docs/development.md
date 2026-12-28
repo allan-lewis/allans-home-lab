@@ -43,7 +43,7 @@ Every app has a workflow, `.github/workflows/<app>.yml`. It runs on pull request
 | App | Checks |
 |---|---|
 | herald | `gofmt`, `go vet`, `go test -race`, `docker build` |
-| watchman | Gradle build and tests, a check that `openapi.json` is current, `docker build` |
+| watchman | `./gradlew check`: Spotless formatting, compile with `-Werror`, the tests. Then `docker build` |
 | operator | `cargo fmt --check`, clippy on the server and the WASM frontend, `cargo test --bin server`, a check of its client against watchman's `openapi.json`, `docker build` |
 
 `infra/` has no CI. Check a NixOS change locally before merging it: `just infra nixos-check <host>` builds the host's full system without touching the host.
