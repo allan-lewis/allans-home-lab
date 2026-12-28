@@ -24,14 +24,14 @@ Each app has a workflow, `.github/workflows/<app>.yml`.
 - **On an `<app>/vX.Y.Z` tag:** it runs the same checks, then builds and pushes all four image tags.
   - The image carries OCI labels for source, revision and version.
   - herald declares no version of its own. The tag's version is stamped into the binary at build time (`-ldflags`).
-  - watchman and operator declare theirs: watchman in its Gradle build, operator in `apps/operator/Cargo.toml`. The workflow refuses a tag that doesn't match.
+  - watchman and operator declare theirs: watchman as `version` in `apps/watchman/build.gradle.kts`, operator as `version` in `apps/operator/Cargo.toml`. The workflow refuses a tag that doesn't match.
 
 Pushing uses the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, shared by every app. They're copied from Doppler (`homelab` / `prd`, same names). The token is a Docker Hub personal access token with Read, Write, Delete access; when it expires, publishing fails.
 
 ## Releasing a new version
 
 1. **Bump the version** in the change itself, if the app declares one:
-   - watchman: its Gradle build.
+   - watchman: `version` in `apps/watchman/build.gradle.kts`.
    - operator: `apps/operator/Cargo.toml`, and `Cargo.lock` via `cargo update -p homelab-operator`.
 
    Merge the change to `main`, and let its checks pass.
