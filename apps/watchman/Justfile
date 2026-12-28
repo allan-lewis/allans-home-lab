@@ -6,9 +6,10 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 default:
     @just --list
 
-# Run the server on port 9204 (open on bellatrix, so it is reachable from the LAN)
+# Run the server on port 9204 (open on bellatrix, so it is reachable from the LAN),
+# against castor's Prometheus unless PROMETHEUS_URL is set
 dev:
-    ./gradlew bootRun
+    PROMETHEUS_URL="${PROMETHEUS_URL:-http://castor.ip.allanshomelab.com:3072}" ./gradlew bootRun
 
 # Run the tests
 test:

@@ -9,7 +9,7 @@ The [architecture](../../docs/architecture.md#watchman-watch-and-gather) page de
 
 ## Status
 
-watchman is a Spring Boot skeleton: it starts, serves health and build info, and has its build, tests, image and CI in place. It isn't released or deployed yet.
+watchman serves its first data endpoint, the public status page's live check states, read from Prometheus. operator still serves everything else. It isn't released or deployed yet.
 
 ## Endpoints
 
@@ -18,22 +18,42 @@ watchman is a Spring Boot skeleton: it starts, serves health and build info, and
 | `GET /api/public/health` | `{"status":"UP", ...}` while the app is healthy. |
 | `GET /api/public/health/liveness`, `/api/public/health/readiness` | The liveness and readiness probes, for container health checks. |
 | `GET /api/public/info` | Build info: `build.name`, `build.version`, `build.time`. |
+| `GET /api/public/live-status` | The live state of every public Gatus check: `[{"key": "<gatus key>", "state": "healthy" \| "unstable" \| "down"}]`, sorted by key. Empty until the first refresh succeeds. |
 | anything else | `404` |
 
 Everything watchman serves lives under `/api`, and anything that needs no token lives under `/api/public`. Health and info are Spring Boot Actuator endpoints moved to `/api/public`, so `/actuator` serves nothing. Actuator's other endpoints (`env`, `beans`, …) stay unexposed.
+
+### Live status
+
+A public check is a Gatus endpoint labelled `slo_public="true"` (see [contracts](../../docs/contracts.md#gatus-slo-labels)). Every 30 seconds watchman runs two queries:
+- `gatus_results_endpoint_success{slo_public="true"}` for each check's current result;
+- `homelab_slo_1h` for its success ratio over the last hour.
+
+It then answers from memory:
+
+| State | When |
+|---|---|
+| `down` | The current result failed. |
+| `unstable` | The current result passed, but the hourly ratio is below 1. |
+| `healthy` | The current result passed, and the hour was clean (or has no data yet). |
+
+If a refresh fails, watchman keeps serving the previous states and logs a warning.
 
 ## Configuration
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | `9204` | Port to listen on, on all interfaces. |
+| `PROMETHEUS_URL` | required | Prometheus base URL, e.g. `http://castor.ip.allanshomelab.com:3072`. watchman refuses to start without it. |
+| `WATCHMAN_PROMETHEUS_TIMEOUT` | `10s` | Connect and read timeout for each Prometheus query. |
+| `WATCHMAN_LIVE_STATUS_REFRESH_INTERVAL` | `30s` | How often live status is refreshed. |
 
 ## Build and run locally
 
 You need JDK 25 and Docker. On bellatrix the `java` NixOS module provides JDK 25. Gradle comes from the wrapper (`./gradlew`), which downloads a pinned, checksum-verified Gradle on first use. Run recipes from this folder (`just <recipe>`), or from the repository root (`just watchman <recipe>`).
 
 ```bash
-just dev          # run on port 9204
+just dev          # run on port 9204, against castor's Prometheus
 just test         # the tests
 just check        # formatting (Spotless), compile with -Werror, and the tests
 just fmt          # reformat Java and Gradle files
@@ -46,6 +66,7 @@ Then:
 ```bash
 curl -s localhost:9204/api/public/health
 curl -s localhost:9204/api/public/info
+curl -s localhost:9204/api/public/live-status
 ```
 
 Bellatrix's firewall allows 9204, so a dev server there is also reachable from other machines on the LAN, e.g. `curl -s http://bellatrix.ip.allanshomelab.com:9204/api/public/health`.
@@ -75,7 +96,9 @@ The first release (`1.0.0`) comes with the first real endpoint. The rest of the 
 | Path | What's there |
 |---|---|
 | `build.gradle.kts` | Plugins (Spring Boot, Spotless), the version, dependencies (managed by the Spring Boot BOM), compiler flags |
-| `src/main/java/com/allanshomelab/watchman/` | `WatchmanApplication`, the entry point |
-| `src/main/resources/application.yaml` | Port, graceful shutdown, which actuator endpoints are exposed and their `/api/public` base path |
-| `src/test/java/com/allanshomelab/watchman/` | MockMvc tests for the exposed and hidden endpoints |
+| `src/main/java/com/allanshomelab/watchman/` | `WatchmanApplication`, the entry point, and `PollingConfig`, which turns on the background refreshes |
+| `…/prometheus/` | `PrometheusClient` (instant queries over `RestClient`), its properties and config |
+| `…/slo/` | Live status: the service that refreshes and caches it, the controller, and the response types |
+| `src/main/resources/application.yaml` | Port, graceful shutdown, which actuator endpoints are exposed and their `/api/public` base path, the Prometheus URL |
+| `src/test/java/com/allanshomelab/watchman/` | MockMvc tests for the exposed and hidden endpoints, a startup test, `PrometheusClient` tests against a mock server, and live-status rules against a mocked client |
 | `gradle/wrapper/` | The Gradle wrapper, pinned by version and checksum |

@@ -1,6 +1,7 @@
 package com.allanshomelab.watchman;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -10,7 +11,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
+@SpringBootTest(
+    properties = {"PROMETHEUS_URL=http://prometheus.invalid", "watchman.polling.enabled=false"})
 @AutoConfigureMockMvc
 class WatchmanApplicationTests {
 
@@ -49,6 +51,13 @@ class WatchmanApplicationTests {
     mvc.perform(get("/actuator/info")).andExpect(status().isNotFound());
     mvc.perform(get("/api/health")).andExpect(status().isNotFound());
     mvc.perform(get("/api/info")).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void liveStatusIsPublicAndEmptyBeforeTheFirstRefresh() throws Exception {
+    mvc.perform(get("/api/public/live-status"))
+        .andExpect(status().isOk())
+        .andExpect(content().json("[]"));
   }
 
   @Test

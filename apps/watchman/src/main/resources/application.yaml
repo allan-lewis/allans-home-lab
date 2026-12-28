@@ -20,3 +20,8 @@ management:
     health:
       probes:
         enabled: true
+
+watchman:
+  prometheus:
+    # Required: watchman won't start without it.
+    url: ${PROMETHEUS_URL}
