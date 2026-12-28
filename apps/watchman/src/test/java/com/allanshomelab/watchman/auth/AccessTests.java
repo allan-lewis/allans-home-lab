@@ -86,6 +86,17 @@ class AccessTests {
   }
 
   @Test
+  void privateDataNeedsATokenWithTheGroup() throws Exception {
+    for (var path : List.of("/api/certificates", "/api/tasks", "/api/generations")) {
+      mvc.perform(get(path)).andExpect(status().isUnauthorized());
+      mvc.perform(get(path).with(tokenWithGroups("family"))).andExpect(status().isForbidden());
+      mvc.perform(get(path).with(tokenWithGroups("homelab-operators")))
+          .andExpect(status().isOk())
+          .andExpect(content().json("[]"));
+    }
+  }
+
+  @Test
   void publicEndpointsNeedNoToken() throws Exception {
     mvc.perform(get("/api/public/health")).andExpect(status().isOk());
     mvc.perform(get("/api/public/live-status")).andExpect(status().isOk());

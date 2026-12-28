@@ -1,14 +1,11 @@
 package com.allanshomelab.watchman.slo;
 
+import com.allanshomelab.watchman.cache.CachedView;
 import com.allanshomelab.watchman.prometheus.PrometheusClient;
 import com.allanshomelab.watchman.prometheus.PrometheusClient.Sample;
-import com.allanshomelab.watchman.prometheus.PrometheusException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -17,15 +14,13 @@ import org.springframework.stereotype.Service;
  * refreshed in the background so requests are answered from memory.
  */
 @Service
-public class LiveStatusService {
+public final class LiveStatusService {
 
   static final String CURRENT_QUERY = PublicChecks.QUERY;
   static final String HOURLY_QUERY = "homelab_slo_1h";
 
-  private static final Logger log = LoggerFactory.getLogger(LiveStatusService.class);
-
   private final PrometheusClient prometheus;
-  private final AtomicReference<List<LiveCheckStatus>> cache = new AtomicReference<>(List.of());
+  private final CachedView<LiveCheckStatus> view = new CachedView<>("live status", this::fetch);
 
   public LiveStatusService(PrometheusClient prometheus) {
     this.prometheus = prometheus;
@@ -33,19 +28,13 @@ public class LiveStatusService {
 
   /** The most recent statuses, sorted by key. Empty until the first refresh succeeds. */
   public List<LiveCheckStatus> current() {
-    return cache.get();
+    return view.current();
   }
 
   /** Re-reads Prometheus. On failure, keeps the previous statuses and logs why. */
   @Scheduled(fixedDelayString = "${watchman.live-status.refresh-interval:30s}")
   public void refresh() {
-    try {
-      var statuses = fetch();
-      var previous = cache.getAndSet(statuses);
-      log.info("live status refreshed: {} checks (was {})", statuses.size(), previous.size());
-    } catch (PrometheusException e) {
-      log.warn("live status refresh failed, keeping the previous {} checks", current().size(), e);
-    }
+    view.refresh();
   }
 
   List<LiveCheckStatus> fetch() {

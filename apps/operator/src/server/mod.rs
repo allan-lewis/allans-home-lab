@@ -15,14 +15,8 @@ use axum::{
 };
 use cache::{start_firing_alerts_polling, start_polling};
 use config::AppConfig;
-use metrics::{
-    fetch_certificate_expiries, fetch_gatus_hosts, fetch_homelab_tasks, fetch_nixos_generations,
-    fetch_prometheus_up, fetch_public_ips,
-};
-use models::{
-    CertificateExpiry, FiringAlert, GatusHostStatus, HomelabTask, HostUpStatus, NixosGeneration,
-    PublicIpStatus,
-};
+use metrics::{fetch_gatus_hosts, fetch_prometheus_up, fetch_public_ips};
+use models::{FiringAlert, GatusHostStatus, HostUpStatus, PublicIpStatus};
 use std::sync::Arc;
 use std::time::Duration as StdDuration;
 use tokio::sync::RwLock;
@@ -38,12 +32,9 @@ struct AppState {
     config: AppConfig,
     /// For requests to watchman.
     http_client: reqwest::Client,
-    certificate_expiry_cache: Arc<RwLock<Vec<CertificateExpiry>>>,
     firing_alerts_cache: Arc<RwLock<Vec<FiringAlert>>>,
     host_up_cache: Arc<RwLock<Vec<HostUpStatus>>>,
     gatus_host_cache: Arc<RwLock<Vec<GatusHostStatus>>>,
-    homelab_tasks_cache: Arc<RwLock<Vec<HomelabTask>>>,
-    nixos_generations_cache: Arc<RwLock<Vec<NixosGeneration>>>,
     public_ip_cache: Arc<RwLock<Vec<PublicIpStatus>>>,
 }
 
@@ -142,12 +133,9 @@ pub async fn run() {
         "loaded server config"
     );
 
-    let certificate_expiry_cache = Arc::new(RwLock::new(Vec::<CertificateExpiry>::new()));
     let firing_alerts_cache = Arc::new(RwLock::new(Vec::<FiringAlert>::new()));
     let host_up_cache = Arc::new(RwLock::new(Vec::<HostUpStatus>::new()));
     let gatus_host_cache = Arc::new(RwLock::new(Vec::<GatusHostStatus>::new()));
-    let homelab_tasks_cache = Arc::new(RwLock::new(Vec::<HomelabTask>::new()));
-    let nixos_generations_cache = Arc::new(RwLock::new(Vec::<NixosGeneration>::new()));
     let public_ip_cache = Arc::new(RwLock::new(Vec::<PublicIpStatus>::new()));
 
     start_polling(
@@ -155,13 +143,6 @@ pub async fn run() {
         config.prometheus.url.clone(),
         public_ip_cache.clone(),
         fetch_public_ips,
-    );
-
-    start_polling(
-        "certificate_expiry",
-        config.prometheus.url.clone(),
-        certificate_expiry_cache.clone(),
-        fetch_certificate_expiries,
     );
 
     start_polling(
@@ -184,20 +165,6 @@ pub async fn run() {
         firing_alerts_cache.clone(),
     );
 
-    start_polling(
-        "homelab_tasks",
-        config.prometheus.url.clone(),
-        homelab_tasks_cache.clone(),
-        fetch_homelab_tasks,
-    );
-
-    start_polling(
-        "nixos_generations",
-        config.prometheus.url.clone(),
-        nixos_generations_cache.clone(),
-        fetch_nixos_generations,
-    );
-
     let http_client = reqwest::Client::builder()
         .timeout(StdDuration::from_secs(5))
         .build()
@@ -206,12 +173,9 @@ pub async fn run() {
     let state = AppState {
         config,
         http_client,
-        certificate_expiry_cache,
         firing_alerts_cache,
         host_up_cache,
         gatus_host_cache,
-        homelab_tasks_cache,
-        nixos_generations_cache,
         public_ip_cache,
     };
 
@@ -259,12 +223,9 @@ mod tests {
                 },
             },
             http_client: reqwest::Client::new(),
-            certificate_expiry_cache: Default::default(),
             firing_alerts_cache: Default::default(),
             host_up_cache: Default::default(),
             gatus_host_cache: Default::default(),
-            homelab_tasks_cache: Default::default(),
-            nixos_generations_cache: Default::default(),
             public_ip_cache: Default::default(),
         }
     }

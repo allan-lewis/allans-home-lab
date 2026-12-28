@@ -4,76 +4,11 @@ use chrono::{DateTime, Utc};
 
 use super::{
     models::{
-        AlertmanagerAlert, AlertmanagerSilence, CertificateExpiry, FiringAlert, GatusHostStatus,
-        HomelabTask, HostUpStatus, NixosGeneration, PrometheusQueryResponse, PublicIpStatus,
+        AlertmanagerAlert, AlertmanagerSilence, FiringAlert, GatusHostStatus, HostUpStatus,
+        PrometheusQueryResponse, PublicIpStatus,
     },
-    util::{friendly_name, hostname_from_name},
+    util::hostname_from_name,
 };
-
-pub async fn fetch_nixos_generations(
-    prometheus_url: String,
-    client: reqwest::Client,
-) -> Result<Vec<NixosGeneration>, String> {
-    let response = client
-        .get(format!("{}/api/v1/query", prometheus_url))
-        .query(&[("query", "nixos_system_info")])
-        .send()
-        .await
-        .map_err(|err| format!("failed to query Prometheus: {err}"))?;
-
-    let prometheus_response = response
-        .json::<PrometheusQueryResponse>()
-        .await
-        .map_err(|err| format!("failed to parse Prometheus response: {err}"))?;
-
-    let mut generations = prometheus_response
-        .data
-        .result
-        .into_iter()
-        .map(|result| NixosGeneration {
-            instance: result.metric.get("instance").cloned().unwrap_or_default(),
-            booted_is_current: result
-                .metric
-                .get("booted_is_current")
-                .map(|value| value == "true")
-                .unwrap_or(false),
-            booted_generation: result
-                .metric
-                .get("booted_generation")
-                .cloned()
-                .unwrap_or_default(),
-            current_generation: result
-                .metric
-                .get("current_generation")
-                .cloned()
-                .unwrap_or_default(),
-            booted_version: result
-                .metric
-                .get("booted_version")
-                .cloned()
-                .unwrap_or_default(),
-            current_version: result
-                .metric
-                .get("current_version")
-                .cloned()
-                .unwrap_or_default(),
-            booted_system: result
-                .metric
-                .get("booted_system")
-                .cloned()
-                .unwrap_or_default(),
-            current_system: result
-                .metric
-                .get("current_system")
-                .cloned()
-                .unwrap_or_default(),
-        })
-        .collect::<Vec<_>>();
-
-    generations.sort_by(|a, b| a.instance.cmp(&b.instance));
-
-    Ok(generations)
-}
 
 pub async fn fetch_firing_alerts(
     prometheus_url: String,
@@ -335,88 +270,6 @@ pub async fn fetch_prometheus_up(
     });
 
     Ok(statuses)
-}
-
-pub async fn fetch_certificate_expiries(
-    prometheus_url: String,
-    client: reqwest::Client,
-) -> Result<Vec<CertificateExpiry>, String> {
-    let response = client
-        .get(format!("{}/api/v1/query", prometheus_url))
-        .query(&[("query", "gatus_results_certificate_expiration_seconds")])
-        .send()
-        .await
-        .map_err(|err| format!("failed to query Prometheus: {err}"))?;
-
-    let prometheus_response = response
-        .json::<PrometheusQueryResponse>()
-        .await
-        .map_err(|err| format!("failed to parse Prometheus response: {err}"))?;
-
-    let mut expiries = prometheus_response
-        .data
-        .result
-        .into_iter()
-        .map(|result| CertificateExpiry {
-            key: result.metric.get("key").cloned().unwrap_or_default(),
-            name: result.metric.get("name").cloned().unwrap_or_default(),
-            group: result.metric.get("group").cloned().unwrap_or_default(),
-            instance: result.metric.get("instance").cloned().unwrap_or_default(),
-            target: result.metric.get("target").cloned().unwrap_or_default(),
-            cert_expiry_seconds: result.value.1.parse::<f64>().unwrap_or_default(),
-        })
-        .collect::<Vec<_>>();
-
-    expiries.sort_by(|a, b| {
-        a.cert_expiry_seconds
-            .partial_cmp(&b.cert_expiry_seconds)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
-
-    Ok(expiries)
-}
-
-pub async fn fetch_homelab_tasks(
-    prometheus_url: String,
-    client: reqwest::Client,
-) -> Result<Vec<HomelabTask>, String> {
-    let response = client
-        .get(format!("{}/api/v1/query", prometheus_url))
-        .query(&[(
-            "query",
-            r#"(time() - homelab_task_last_success_unix) / on(task) group_left homelab_task_allowed_age_seconds"#,
-        )])
-        .send()
-        .await
-        .map_err(|err| format!("failed to query Prometheus: {err}"))?;
-
-    let prometheus_response = response
-        .json::<PrometheusQueryResponse>()
-        .await
-        .map_err(|err| format!("failed to parse Prometheus response: {err}"))?;
-
-    let mut tasks = prometheus_response
-        .data
-        .result
-        .into_iter()
-        .map(|result| {
-            let task = result.metric.get("task").cloned().unwrap_or_default();
-
-            HomelabTask {
-                instance: result.metric.get("instance").cloned().unwrap_or_default(),
-                name: friendly_name(&task),
-                age_ratio: result.value.1.parse::<f64>().unwrap_or_default(),
-            }
-        })
-        .collect::<Vec<_>>();
-
-    tasks.sort_by(|a, b| {
-        a.instance
-            .cmp(&b.instance)
-            .then_with(|| a.name.cmp(&b.name))
-    });
-
-    Ok(tasks)
 }
 
 pub async fn fetch_public_ips(
