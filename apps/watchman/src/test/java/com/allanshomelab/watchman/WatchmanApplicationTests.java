@@ -61,6 +61,13 @@ class WatchmanApplicationTests {
   }
 
   @Test
+  void sloStatusIsPublicAndEmptyBeforeTheFirstRefresh() throws Exception {
+    mvc.perform(get("/api/public/slo-status"))
+        .andExpect(status().isOk())
+        .andExpect(content().json("[]"));
+  }
+
+  @Test
   void unknownPathsAre404() throws Exception {
     mvc.perform(get("/nope")).andExpect(status().isNotFound());
   }

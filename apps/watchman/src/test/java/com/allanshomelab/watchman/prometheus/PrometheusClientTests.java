@@ -8,6 +8,9 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,6 +54,43 @@ class PrometheusClientTests {
         .containsExactly(
             new PrometheusClient.Sample(Map.of("key", "a", "job", "gatus"), "1"),
             new PrometheusClient.Sample(Map.of("key", "b"), "0.9993"));
+    server.verify();
+  }
+
+  @Test
+  void rangeQuerySendsTheWindowAndParsesPoints() {
+    server
+        .expect(method(HttpMethod.GET))
+        .andExpect(
+            requestTo(
+                org.hamcrest.Matchers.startsWith("http://prometheus.test/api/v1/query_range?")))
+        .andExpect(queryParam("query", "up"))
+        .andExpect(queryParam("start", "1766448000"))
+        .andExpect(queryParam("end", "1766534400"))
+        .andExpect(queryParam("step", "86400"))
+        .andRespond(
+            withSuccess(
+                """
+                {"status":"success","data":{"resultType":"matrix","result":[
+                  {"metric":{"key":"a"},"values":[[1766448000.5,"1"],[1766534400,"NaN"]]}
+                ]}}
+                """,
+                MediaType.APPLICATION_JSON));
+
+    var series =
+        client.queryRange(
+            "up",
+            Instant.ofEpochSecond(1766448000),
+            Instant.ofEpochSecond(1766534400),
+            Duration.ofDays(1));
+
+    assertThat(series)
+        .containsExactly(
+            new PrometheusClient.RangeSeries(
+                Map.of("key", "a"),
+                List.of(
+                    new PrometheusClient.Point(Instant.ofEpochSecond(1766448000), "1"),
+                    new PrometheusClient.Point(Instant.ofEpochSecond(1766534400), "NaN"))));
     server.verify();
   }
 

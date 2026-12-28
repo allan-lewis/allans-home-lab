@@ -4,7 +4,6 @@ import com.allanshomelab.watchman.prometheus.PrometheusClient;
 import com.allanshomelab.watchman.prometheus.PrometheusClient.Sample;
 import com.allanshomelab.watchman.prometheus.PrometheusException;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
@@ -20,7 +19,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class LiveStatusService {
 
-  static final String CURRENT_QUERY = "gatus_results_endpoint_success{slo_public=\"true\"}";
+  static final String CURRENT_QUERY = PublicChecks.QUERY;
   static final String HOURLY_QUERY = "homelab_slo_1h";
 
   private static final Logger log = LoggerFactory.getLogger(LiveStatusService.class);
@@ -53,7 +52,7 @@ public class LiveStatusService {
     var current = prometheus.query(CURRENT_QUERY);
     // homelab_slo_1h has no slo_* labels, so it can't be filtered to the public checks in PromQL.
     // It's one series per check, so reading it all and matching by key is cheap.
-    var hourlyRatioByKey = ratiosByKey(prometheus.query(HOURLY_QUERY));
+    var hourlyRatioByKey = PublicChecks.ratiosByKey(prometheus.query(HOURLY_QUERY));
 
     return current.stream()
         .filter(sample -> sample.labels().containsKey("key"))
@@ -73,21 +72,5 @@ public class LiveStatusService {
       state = LiveState.HEALTHY;
     }
     return new LiveCheckStatus(key, state);
-  }
-
-  private static Map<String, Double> ratiosByKey(List<Sample> samples) {
-    var ratios = new HashMap<String, Double>();
-    for (var sample : samples) {
-      var key = sample.labels().get("key");
-      if (key == null) {
-        continue;
-      }
-      try {
-        ratios.put(key, Double.parseDouble(sample.value()));
-      } catch (NumberFormatException e) {
-        // Unparseable: the check counts as having no hourly data.
-      }
-    }
-    return ratios;
   }
 }

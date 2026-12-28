@@ -1,5 +1,7 @@
 package com.allanshomelab.watchman.prometheus;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.client.RestClient;
@@ -45,6 +47,48 @@ public class PrometheusClient {
   }
 
   /**
+   * Runs a range query and returns one series per label set, each with its points in time order.
+   *
+   * @throws PrometheusException if Prometheus can't be reached, or answers with an error
+   */
+  public List<RangeSeries> queryRange(String promql, Instant start, Instant end, Duration step) {
+    RangeResponse response;
+    try {
+      response =
+          restClient
+              .get()
+              .uri(builder ->
+                  builder
+                      .path("/api/v1/query_range")
+                      .queryParam("query", "{q}")
+                      .queryParam("start", start.getEpochSecond())
+                      .queryParam("end", end.getEpochSecond())
+                      .queryParam("step", step.toSeconds())
+                      .build(promql))
+              .retrieve()
+              .body(RangeResponse.class);
+    } catch (RestClientException e) {
+      throw new PrometheusException("range query failed: " + promql, e);
+    }
+
+    if (response == null || !"success".equals(response.status()) || response.data() == null) {
+      throw new PrometheusException("unsuccessful range response for: " + promql, null);
+    }
+
+    return response.data().result().stream()
+        .map(result ->
+            new RangeSeries(
+                result.metric(),
+                result.values().stream()
+                    .map(point ->
+                        new Point(
+                            Instant.ofEpochSecond(((Number) point.get(0)).longValue()),
+                            point.get(1).toString()))
+                    .toList()))
+        .toList();
+  }
+
+  /**
    * One series from an instant query.
    *
    * @param labels the series' labels
@@ -52,7 +96,30 @@ public class PrometheusClient {
    */
   public record Sample(Map<String, String> labels, String value) {}
 
+  /**
+   * One series from a range query.
+   *
+   * @param labels the series' labels
+   * @param points its samples, oldest first
+   */
+  public record RangeSeries(Map<String, String> labels, List<Point> points) {}
+
+  /**
+   * One sample of a range series.
+   *
+   * @param time when, truncated to the second
+   * @param value the sample value as Prometheus sent it
+   */
+  public record Point(Instant time, String value) {}
+
   record QueryResponse(String status, Data data) {}
+
+  record RangeResponse(String status, RangeData data) {}
+
+  record RangeData(List<RangeResult> result) {}
+
+  /** Each of {@code values} is {@code [<unix time>, "<value>"]}. */
+  record RangeResult(Map<String, String> metric, List<List<Object>> values) {}
 
   record Data(List<Result> result) {}
 
