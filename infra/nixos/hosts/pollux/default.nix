@@ -9,6 +9,7 @@
 
     ../../profiles/checkmk
     ../../profiles/homelab-operator
+    ../../profiles/homelab-watchman
     ../../profiles/homepage
     ../../profiles/trilium
     ../../profiles/twingate

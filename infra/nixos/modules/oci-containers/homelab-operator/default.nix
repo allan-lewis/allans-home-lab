@@ -21,7 +21,12 @@ in
 
     environmentFile = lib.mkOption {
       type = lib.types.path;
-      description = "Environment file with operator's HOMELAB_DASHBOARD_* settings.";
+      description = "Environment file with operator's Authentik HOMELAB_DASHBOARD_* settings.";
+    };
+
+    watchmanUrl = lib.mkOption {
+      type = lib.types.str;
+      description = "Base URL operator forwards every /api call to (HOMELAB_DASHBOARD_WATCHMAN_URL).";
     };
   };
 
@@ -38,6 +43,10 @@ in
       environmentFiles = [
         cfg.environmentFile
       ];
+
+      environment = {
+        HOMELAB_DASHBOARD_WATCHMAN_URL = cfg.watchmanUrl;
+      };
 
       autoStart = true;
     };
