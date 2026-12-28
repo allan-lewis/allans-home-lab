@@ -54,7 +54,21 @@ The image runs the jar on `gcr.io/distroless/java25-debian13:nonroot`, so it has
 
 ## CI and releases
 
-`.github/workflows/watchman.yml` runs `./gradlew check` and builds the image on every PR or push to `main` that touches `apps/watchman/`. Publishing on `watchman/vX.Y.Z` tags comes with [#788](https://github.com/allan-lewis/allans-home-lab/issues/788). The version is `version` in `build.gradle.kts`, and a release tag must match it. See [releasing](../../docs/releasing.md).
+`.github/workflows/watchman.yml` runs `./gradlew check` and builds the image on every PR or push to `main` that touches `apps/watchman/`.
+
+A `watchman/vX.Y.Z` tag on `main` publishes `allanelewis/homelab-watchman` with the tags `X.Y.Z`, `X.Y`, `X` and `latest`:
+1. The workflow runs the same checks.
+2. It refuses the tag unless it matches `version` in `build.gradle.kts`.
+3. It builds the image with OCI source, revision and version labels, and pushes it.
+
+To release, bump `version` in the change, merge it, then tag `main`:
+
+```bash
+git tag -a watchman/v1.0.0 -m "watchman 1.0.0: <what changed>"
+git push origin watchman/v1.0.0
+```
+
+The first release (`1.0.0`) comes with the first real endpoint. The rest of the process is in [releasing](../../docs/releasing.md).
 
 ## Code layout
 
