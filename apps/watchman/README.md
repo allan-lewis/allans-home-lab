@@ -9,7 +9,7 @@ The [architecture](../../docs/architecture.md#watchman-watch-and-gather) page de
 
 ## Status
 
-watchman serves all the public status page's data, read from Prometheus: each public check's live state and its 28-day SLO. Everything else requires an Authentik token: certificates, scheduled tasks, NixOS generations and `/api/whoami`. operator still serves hosts, scrape targets and alerts itself. It isn't released or deployed yet.
+watchman serves all the public status page's data, read from Prometheus: each public check's live state and its 28-day SLO. Everything else requires an Authentik token: hosts, scrape targets, certificates, scheduled tasks, NixOS generations and `/api/whoami`. operator still serves alerts itself. It isn't released or deployed yet.
 
 ## Endpoints
 
@@ -20,6 +20,8 @@ watchman serves all the public status page's data, read from Prometheus: each pu
 | `GET /api/public/info` | Build info: `build.name`, `build.version`, `build.time`. |
 | `GET /api/public/live-status` | The live state of every public Gatus check: `[{"key": "<gatus key>", "state": "healthy" \| "unstable" \| "down"}]`, sorted by key. Empty until the first refresh succeeds. |
 | `GET /api/public/slo-status` | The 28-day SLO of every public Gatus check, sorted by name (see [SLO status](#slo-status)). Empty until the first refresh succeeds. |
+| `GET /api/hosts` | **Needs a token.** Every host Gatus pings (groups `Hosts (Local)` and `Hosts (Tailscale)`), by hostname: `[{"hostname", "persona", "ip_address", "public_ip", "status": "up" \| "down", "timestamp"}]`. See [Hosts](#hosts). |
+| `GET /api/up` | **Needs a token.** Every Prometheus scrape target, by instance, job and target: `[{"instance", "job", "target", "timestamp", "up"}]`, from `up`. A missing `instance` or `job` label is `unknown`. |
 | `GET /api/certificates` | **Needs a token.** TLS certificate expiry for every endpoint Gatus checks, soonest first: `[{"key", "name", "group", "instance", "target", "cert_expiry_seconds"}]`, from `gatus_results_certificate_expiration_seconds`. |
 | `GET /api/tasks` | **Needs a token.** Every scheduled task's age against its allowance, by host then name: `[{"instance", "name", "age_ratio"}]`. `name` is the `task` label in title case (`dev_checkouts_sync` → `Dev Checkouts Sync`), and an `age_ratio` below 1 is on time. |
 | `GET /api/generations` | **Needs a token.** Every NixOS host's booted and current system, by host, from herald's `nixos_system_info`: `[{"instance", "booted_is_current", "booted_generation", "current_generation", "booted_version", "current_version", "booted_system", "current_system"}]`. |
@@ -84,9 +86,19 @@ Each entry looks like this:
 
 A failed refresh keeps the previous data, as with live status.
 
+### Hosts
+
+Each host is a Gatus check in `Hosts (Local)` or `Hosts (Tailscale)`, and the check's name supplies the rest. For `Castor (Applications)`:
+- **`hostname`** is the first word, lower-cased: `castor`.
+- **`persona`** is the text in parentheses: `Applications`.
+- **`ip_address`** is the host part of the host's first scrape target in `/api/up` order, e.g. `192.168.10.105`.
+- **`public_ip`** is the `public_ip` label of herald's `homelab_public_ip_numeric` for that host.
+
+A host checked in both groups keeps whichever result Prometheus returns last. Missing addresses are `""`.
+
 ### Refreshing
 
-Every view is a `CachedView`. It's fetched in the background, served from memory, and keeps its previous data if a refresh fails. Certificates, tasks and generations refresh every 30 seconds, like live status. Values that aren't numbers (`NaN`, infinities) are served as `null`.
+Every view is a `CachedView`. It's fetched in the background, served from memory, and keeps its previous data if a refresh fails. Hosts, scrape targets, certificates, tasks and generations refresh every 30 seconds, like live status. Values that aren't numbers (`NaN`, infinities) are served as `null`.
 
 ## Configuration
 
@@ -100,7 +112,7 @@ Every view is a `CachedView`. It's fetched in the background, served from memory
 | `WATCHMAN_PROMETHEUS_TIMEOUT` | `10s` | Connect and read timeout for each Prometheus query. |
 | `WATCHMAN_LIVE_STATUS_REFRESH_INTERVAL` | `30s` | How often live status is refreshed. |
 | `WATCHMAN_SLO_STATUS_REFRESH_INTERVAL` | `5m` | How often SLO status is refreshed. |
-| `WATCHMAN_CERTIFICATES_REFRESH_INTERVAL`, `WATCHMAN_TASKS_REFRESH_INTERVAL`, `WATCHMAN_GENERATIONS_REFRESH_INTERVAL` | `30s` | How often each of those views is refreshed. |
+| `WATCHMAN_HOSTS_REFRESH_INTERVAL`, `WATCHMAN_SCRAPE_TARGETS_REFRESH_INTERVAL`, `WATCHMAN_CERTIFICATES_REFRESH_INTERVAL`, `WATCHMAN_TASKS_REFRESH_INTERVAL`, `WATCHMAN_GENERATIONS_REFRESH_INTERVAL` | `30s` | How often each of those views is refreshed. |
 
 watchman refuses to start if the issuer or audiences are missing, or if the group is blank.
 
@@ -160,7 +172,7 @@ The first release (`1.0.0`) comes with the first real endpoint. The rest of the 
 | `…/prometheus/` | `PrometheusClient` (instant and range queries over `RestClient`), its properties and config |
 | `…/auth/` | `SecurityConfig` (the access rules, the token decoder and its validators), `AuthProperties`, and `WhoAmIController` |
 | `…/cache/` | `CachedView`, the background-refreshed, in-memory view every service uses |
-| `…/certificates/`, `…/tasks/`, `…/nixos/` | One service, controller and response type each |
+| `…/hosts/`, `…/certificates/`, `…/tasks/`, `…/nixos/` | One service, controller and response type each |
 | `…/slo/` | The status page's data: `LiveStatusService` and `SloStatusService` (each refreshes and caches its view), `StatusPageController`, the response types, and `PublicChecks` helpers |
 | `src/main/resources/application.yaml` | Port, graceful shutdown, which actuator endpoints are exposed and their `/api/public` base path, the Prometheus URL and its default |
 | `src/test/java/com/allanshomelab/watchman/` | MockMvc tests for the exposed and hidden endpoints, the Prometheus URL default, `PrometheusClient` tests against a mock server, the live-status and SLO rules against a mocked client and a fixed clock, access rules (`AccessTests`), and real RS256 tokens through watchman's validator (`TokenValidationTests`) |

@@ -23,14 +23,14 @@ One Rust crate builds two binaries:
   - handles the Authentik OIDC login (`/auth/*`);
   - serves the JSON API under `/api`.
 
-The public status page's data comes from watchman: the server passes `/api/public/slo-status` and `/api/public/live-status` straight through to it, and answers `502` if watchman can't be reached. Certificates, tasks and generations come from watchman too, forwarded with the user's token. For hosts, scrape targets and alerts, the server still polls Prometheus and Alertmanager in the background itself, and answers from in-memory caches. Those move to watchman next.
+The public status page's data comes from watchman: the server passes `/api/public/slo-status` and `/api/public/live-status` straight through to it, and answers `502` if watchman can't be reached. Hosts, scrape targets, certificates, tasks and generations come from watchman too, forwarded with the user's token. Only alerts are still gathered by operator's server: it polls Prometheus and Alertmanager in the background and answers from an in-memory cache. That moves to watchman next.
 
 | Routes | Access |
 |---|---|
 | `/api/public/slo-status`, `/api/public/live-status` | Public, forwarded to watchman |
 | `/api/me` | Public |
-| `/api/up`, `/api/hosts`, `/api/alerts` | Logged in (`require_login`), answered from operator's own caches |
-| `/api/certificates`, `/api/tasks`, `/api/generations`, `/api/whoami` | Logged in, then forwarded to watchman with the user's Authentik token |
+| `/api/alerts` | Logged in (`require_login`), answered from operator's own cache |
+| `/api/up`, `/api/hosts`, `/api/certificates`, `/api/tasks`, `/api/generations`, `/api/whoami` | Logged in, then forwarded to watchman with the user's Authentik token |
 
 Sessions are stored in memory, so restarting the server logs everyone out.
 

@@ -52,8 +52,8 @@ class PrometheusClientTests {
 
     assertThat(samples)
         .containsExactly(
-            new PrometheusClient.Sample(Map.of("key", "a", "job", "gatus"), "1"),
-            new PrometheusClient.Sample(Map.of("key", "b"), "0.9993"));
+            new PrometheusClient.Sample(Map.of("key", "a", "job", "gatus"), "1", 1766880000.123),
+            new PrometheusClient.Sample(Map.of("key", "b"), "0.9993", 1766880000.123));
     server.verify();
   }
 

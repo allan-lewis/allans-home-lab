@@ -42,7 +42,11 @@ public class PrometheusClient {
     }
 
     return response.data().result().stream()
-        .map(result -> new Sample(result.metric(), result.value().get(1).toString()))
+        .map(result ->
+            new Sample(
+                result.metric(),
+                result.value().get(1).toString(),
+                ((Number) result.value().get(0)).doubleValue()))
         .toList();
   }
 
@@ -93,8 +97,14 @@ public class PrometheusClient {
    *
    * @param labels the series' labels
    * @param value the sample value as Prometheus sent it, e.g. {@code "1"} or {@code "0.9993"}
+   * @param timestamp when it was evaluated, in Unix seconds with a fractional part
    */
-  public record Sample(Map<String, String> labels, String value) {
+  public record Sample(Map<String, String> labels, String value, double timestamp) {
+
+    /** A sample whose evaluation time doesn't matter (mostly tests). */
+    public Sample(Map<String, String> labels, String value) {
+      this(labels, value, 0);
+    }
 
     /** A label's value, or {@code ""} if the series doesn't have it. */
     public String label(String name) {
