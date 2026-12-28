@@ -13,7 +13,7 @@ watchman is being rebuilt in steps, tracked in #786 and its sub-issues #787–#7
 - authorization;
 - operations views and actions.
 
-**Versioning during the move:** watchman and operator both stay on `1.0.x` until operator's whole server API has moved into watchman. Every release in that time is a patch bump, even one that changes the API or operator's env. The major/minor rules in `docs/releasing.md` apply once the move is done.
+**Versioning during the move:** watchman and operator both stay on `1.0.x` until both apps are deployed to pollux and working. Every release in that time is a patch bump, even one that changes the API or operator's env. The first deploy is watchman 1.0.0 with operator 1.0.2; the major/minor rules in `docs/releasing.md` apply to every release after it.
 
 `docs/architecture.md` and `docs/contracts.md` describe the end state. When what gets built differs from them, update those docs in the same PR, along with `README.md` (which describes only what exists) and `apps/operator/README.md` when an endpoint moves over.
 

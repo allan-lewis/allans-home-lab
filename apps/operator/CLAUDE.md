@@ -2,7 +2,7 @@
 
 See [README.md](README.md) for what operator is, how it's built and how to run it (`just operator dev`). The rest of this file is design history and decisions. Read it before changing a page, because a lot of the UI was tuned iteratively with the user.
 
-**Versioning during the watchman move:** operator and watchman both stay on `1.0.x` until operator's whole server API has moved into watchman (#786). Every release in that time is a patch bump, even one that adds a required env var. The major/minor rules in `docs/releasing.md` apply once the move is done.
+**Versioning during the watchman move:** operator and watchman both stay on `1.0.x` until both apps are deployed to pollux and working (#786). Every release in that time is a patch bump, even one that adds a required env var. The first deploy is watchman 1.0.0 with operator 1.0.2; the major/minor rules in `docs/releasing.md` apply to every release after it.
 
 - **Two binaries, one crate:** `homelab-operator` (Leptos frontend, WASM, built by `trunk` into `dist/`) and `server` (Axum, serves `dist/` and the API). The frontend only compiles for `wasm32`, so build and test with the `just` recipes, which pass `--bin server`.
 - **After a change:** restart the server for backend changes. For frontend changes, `just web` is enough: the server serves `dist/` live.

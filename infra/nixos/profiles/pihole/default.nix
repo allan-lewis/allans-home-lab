@@ -42,6 +42,7 @@
     "prometheus.nixos.allanshomelab.com,nixos.allanshomelab.com"
     "tools.nixos.allanshomelab.com,nixos.allanshomelab.com"
     "traefik.nixos.allanshomelab.com,nixos.allanshomelab.com"
+    "watchman.nixos.allanshomelab.com,nixos.allanshomelab.com"
     "whoami.nixos.allanshomelab.com,nixos.allanshomelab.com"
   ];
 }

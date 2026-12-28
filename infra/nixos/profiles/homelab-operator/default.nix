@@ -14,6 +14,8 @@
   services.homelab.operator = {
     enable = true;
     environmentFile = config.sops.secrets.homelab_operator_env.path;
-    image = "docker.io/allanelewis/homelab-operator:1.0.1@sha256:558183cab9ed830be4a57987e7aba66687b893e1cd00accdf023bd014d98daf4";
+    # watchman (profiles/homelab-watchman), through castor's Traefik.
+    watchmanUrl = "https://watchman.nixos.allanshomelab.com";
+    image = "docker.io/allanelewis/homelab-operator:1.0.2@sha256:cb53addfa12404fc2b5078a925735c2b166dbc3cd4514ce655e5895642e53bf8";
   };
 }

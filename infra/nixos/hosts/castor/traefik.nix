@@ -217,6 +217,13 @@
         excludeAdmin = true;
       }
       {
+        name = "watchman";
+        host = "watchman.nixos.allanshomelab.com";
+        url = "http://pollux.ip.allanshomelab.com:9204";
+        # watchman checks Authentik tokens itself; operator calls it with them.
+        authentik = false;
+      }
+      {
         name = "whoami";
         host = "whoami.nixos.allanshomelab.com";
         url = "http://localhost:8180";
