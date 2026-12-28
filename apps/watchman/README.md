@@ -15,12 +15,12 @@ watchman is a Spring Boot skeleton: it starts, serves health and build info, and
 
 | Path | Response |
 |---|---|
-| `GET /actuator/health` | `{"status":"UP", ...}` while the app is healthy. |
-| `GET /actuator/health/liveness`, `/actuator/health/readiness` | The liveness and readiness probes, for container health checks. |
-| `GET /actuator/info` | Build info: `build.name`, `build.version`, `build.time`. |
+| `GET /api/health` | `{"status":"UP", ...}` while the app is healthy. |
+| `GET /api/health/liveness`, `/api/health/readiness` | The liveness and readiness probes, for container health checks. |
+| `GET /api/info` | Build info: `build.name`, `build.version`, `build.time`. |
 | anything else | `404` |
 
-All other actuator endpoints (`env`, `beans`, …) stay unexposed.
+Everything watchman serves lives under `/api`. Health and info are Spring Boot Actuator endpoints moved there from `/actuator`, which serves nothing. Actuator's other endpoints (`env`, `beans`, …) stay unexposed.
 
 ## Configuration
 
@@ -44,11 +44,11 @@ just image        # container image homelab-watchman:dev
 Then:
 
 ```bash
-curl -s localhost:9204/actuator/health
-curl -s localhost:9204/actuator/info
+curl -s localhost:9204/api/health
+curl -s localhost:9204/api/info
 ```
 
-Bellatrix's firewall allows 9204, so a dev server there is also reachable from other machines on the LAN, e.g. `curl -s http://bellatrix.ip.allanshomelab.com:9204/actuator/health`.
+Bellatrix's firewall allows 9204, so a dev server there is also reachable from other machines on the LAN, e.g. `curl -s http://bellatrix.ip.allanshomelab.com:9204/api/health`.
 
 The image runs the jar on `gcr.io/distroless/java25-debian13:nonroot`, so it has no shell and runs as non-root.
 
@@ -62,6 +62,6 @@ The image runs the jar on `gcr.io/distroless/java25-debian13:nonroot`, so it has
 |---|---|
 | `build.gradle.kts` | Plugins (Spring Boot, Spotless), the version, dependencies (managed by the Spring Boot BOM), compiler flags |
 | `src/main/java/com/allanshomelab/watchman/` | `WatchmanApplication`, the entry point |
-| `src/main/resources/application.yaml` | Port, graceful shutdown, actuator exposure |
+| `src/main/resources/application.yaml` | Port, graceful shutdown, which actuator endpoints are exposed and their `/api` base path |
 | `src/test/java/com/allanshomelab/watchman/` | MockMvc tests for the exposed and hidden endpoints |
 | `gradle/wrapper/` | The Gradle wrapper, pinned by version and checksum |

@@ -18,20 +18,20 @@ class WatchmanApplicationTests {
 
   @Test
   void healthIsUp() throws Exception {
-    mvc.perform(get("/actuator/health"))
+    mvc.perform(get("/api/health"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.status").value("UP"));
   }
 
   @Test
   void readinessAndLivenessProbesAreExposed() throws Exception {
-    mvc.perform(get("/actuator/health/liveness")).andExpect(status().isOk());
-    mvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk());
+    mvc.perform(get("/api/health/liveness")).andExpect(status().isOk());
+    mvc.perform(get("/api/health/readiness")).andExpect(status().isOk());
   }
 
   @Test
   void infoReportsTheBuildVersion() throws Exception {
-    mvc.perform(get("/actuator/info"))
+    mvc.perform(get("/api/info"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.build.name").value("watchman"))
         .andExpect(jsonPath("$.build.version").exists());
@@ -39,8 +39,14 @@ class WatchmanApplicationTests {
 
   @Test
   void otherActuatorEndpointsStayHidden() throws Exception {
-    mvc.perform(get("/actuator/env")).andExpect(status().isNotFound());
-    mvc.perform(get("/actuator/beans")).andExpect(status().isNotFound());
+    mvc.perform(get("/api/env")).andExpect(status().isNotFound());
+    mvc.perform(get("/api/beans")).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void nothingIsServedUnderActuator() throws Exception {
+    mvc.perform(get("/actuator/health")).andExpect(status().isNotFound());
+    mvc.perform(get("/actuator/info")).andExpect(status().isNotFound());
   }
 
   @Test

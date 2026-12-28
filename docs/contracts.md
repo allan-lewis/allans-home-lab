@@ -17,6 +17,8 @@ flowchart LR
 - **Producer:** watchman (`apps/watchman/`).
 - **Consumer:** operator's server and frontend.
 - **Contract:** `apps/watchman/openapi.json`, generated from watchman's code.
+  - Every endpoint lives under `/api`, including health and info (`/api/health`, `/api/info`).
+  - Endpoints under `/api/public/` take no token. Every other endpoint requires one.
   - watchman's CI fails if the checked-in file differs from what the code generates.
   - operator's CI checks its client against the file, so a change that breaks operator fails before it merges.
 - **Compatibility:**
