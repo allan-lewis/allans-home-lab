@@ -13,15 +13,15 @@ use axum::{
     middleware,
     response::Response,
 };
-use cache::{start_firing_alerts_polling, start_gatus_slo_polling, start_polling};
+use cache::{start_firing_alerts_polling, start_polling};
 use config::AppConfig;
 use metrics::{
-    fetch_certificate_expiries, fetch_gatus_hosts, fetch_gatus_live_status, fetch_homelab_tasks,
-    fetch_nixos_generations, fetch_prometheus_up, fetch_public_ips,
+    fetch_certificate_expiries, fetch_gatus_hosts, fetch_homelab_tasks, fetch_nixos_generations,
+    fetch_prometheus_up, fetch_public_ips,
 };
 use models::{
-    CertificateExpiry, FiringAlert, GatusHostStatus, HomelabTask, HostUpStatus, LiveCheckStatus,
-    NixosGeneration, PublicIpStatus, SloCheckStatus,
+    CertificateExpiry, FiringAlert, GatusHostStatus, HomelabTask, HostUpStatus, NixosGeneration,
+    PublicIpStatus,
 };
 use std::sync::Arc;
 use std::time::Duration as StdDuration;
@@ -36,6 +36,8 @@ use tracing_subscriber::EnvFilter;
 #[derive(Clone)]
 struct AppState {
     config: AppConfig,
+    /// For requests to watchman.
+    http_client: reqwest::Client,
     certificate_expiry_cache: Arc<RwLock<Vec<CertificateExpiry>>>,
     firing_alerts_cache: Arc<RwLock<Vec<FiringAlert>>>,
     host_up_cache: Arc<RwLock<Vec<HostUpStatus>>>,
@@ -43,8 +45,6 @@ struct AppState {
     homelab_tasks_cache: Arc<RwLock<Vec<HomelabTask>>>,
     nixos_generations_cache: Arc<RwLock<Vec<NixosGeneration>>>,
     public_ip_cache: Arc<RwLock<Vec<PublicIpStatus>>>,
-    slo_status_cache: Arc<RwLock<Vec<SloCheckStatus>>>,
-    live_status_cache: Arc<RwLock<Vec<LiveCheckStatus>>>,
 }
 
 async fn require_login(
@@ -137,6 +137,7 @@ pub async fn run() {
         client_secret = config::redacted(&config.auth.client_secret),
         prometheus_url = %config.prometheus.url,
         alertmanager_url = %config.alertmanager.url,
+        watchman_url = %config.watchman.url,
         "loaded server config"
     );
 
@@ -147,8 +148,6 @@ pub async fn run() {
     let homelab_tasks_cache = Arc::new(RwLock::new(Vec::<HomelabTask>::new()));
     let nixos_generations_cache = Arc::new(RwLock::new(Vec::<NixosGeneration>::new()));
     let public_ip_cache = Arc::new(RwLock::new(Vec::<PublicIpStatus>::new()));
-    let slo_status_cache = Arc::new(RwLock::new(Vec::<SloCheckStatus>::new()));
-    let live_status_cache = Arc::new(RwLock::new(Vec::<LiveCheckStatus>::new()));
 
     start_polling(
         "public_ips",
@@ -198,17 +197,14 @@ pub async fn run() {
         fetch_nixos_generations,
     );
 
-    start_gatus_slo_polling(config.prometheus.url.clone(), slo_status_cache.clone());
-
-    start_polling(
-        "gatus_live_status",
-        config.prometheus.url.clone(),
-        live_status_cache.clone(),
-        fetch_gatus_live_status,
-    );
+    let http_client = reqwest::Client::builder()
+        .timeout(StdDuration::from_secs(5))
+        .build()
+        .expect("failed to build the HTTP client");
 
     let state = AppState {
         config,
+        http_client,
         certificate_expiry_cache,
         firing_alerts_cache,
         host_up_cache,
@@ -216,8 +212,6 @@ pub async fn run() {
         homelab_tasks_cache,
         nixos_generations_cache,
         public_ip_cache,
-        slo_status_cache,
-        live_status_cache,
     };
 
     let app = router(state);
@@ -238,6 +232,10 @@ mod tests {
     use tower::ServiceExt;
 
     fn test_state() -> AppState {
+        test_state_with_watchman("http://127.0.0.1:1")
+    }
+
+    fn test_state_with_watchman(watchman_url: &str) -> AppState {
         let auth = config::AuthConfig {
             client_id: "test".to_string(),
             client_secret: "test".to_string(),
@@ -255,7 +253,11 @@ mod tests {
                 alertmanager: config::AlertmanagerConfig {
                     url: "http://alertmanager.example.test".to_string(),
                 },
+                watchman: config::WatchmanConfig {
+                    url: watchman_url.to_string(),
+                },
             },
+            http_client: reqwest::Client::new(),
             certificate_expiry_cache: Default::default(),
             firing_alerts_cache: Default::default(),
             host_up_cache: Default::default(),
@@ -263,13 +265,15 @@ mod tests {
             homelab_tasks_cache: Default::default(),
             nixos_generations_cache: Default::default(),
             public_ip_cache: Default::default(),
-            slo_status_cache: Default::default(),
-            live_status_cache: Default::default(),
         }
     }
 
     async fn get(path: &str) -> (StatusCode, String) {
-        let response = router(test_state())
+        get_with(test_state(), path).await
+    }
+
+    async fn get_with(state: AppState, path: &str) -> (StatusCode, String) {
+        let response = router(state)
             .oneshot(Request::get(path).body(Body::empty()).unwrap())
             .await
             .unwrap();
@@ -294,15 +298,44 @@ mod tests {
         }
     }
 
+    /// A stand-in watchman on a random local port, answering each public
+    /// path with a body that names it.
+    async fn fake_watchman() -> String {
+        let app = Router::new()
+            .route(
+                "/api/public/slo-status",
+                axum::routing::get(|| async { r#"[{"from":"slo"}]"# }),
+            )
+            .route(
+                "/api/public/live-status",
+                axum::routing::get(|| async { r#"[{"from":"live"}]"# }),
+            );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        url
+    }
+
     #[tokio::test]
-    async fn public_routes_are_open() {
-        for path in ["/api/public/slo-status", "/api/public/live-status"] {
+    async fn public_routes_are_open_and_come_from_watchman() {
+        let watchman = fake_watchman().await;
+        for (path, body) in [
+            ("/api/public/slo-status", r#"[{"from":"slo"}]"#),
+            ("/api/public/live-status", r#"[{"from":"live"}]"#),
+        ] {
             assert_eq!(
-                get(path).await,
-                (StatusCode::OK, "[]".to_string()),
+                get_with(test_state_with_watchman(&watchman), path).await,
+                (StatusCode::OK, body.to_string()),
                 "{path}"
             );
         }
         assert_eq!(get("/api/me").await, (StatusCode::OK, "null".to_string()));
+    }
+
+    #[tokio::test]
+    async fn an_unreachable_watchman_is_a_bad_gateway() {
+        for path in ["/api/public/slo-status", "/api/public/live-status"] {
+            assert_eq!(get(path).await.0, StatusCode::BAD_GATEWAY, "{path}");
+        }
     }
 }

@@ -13,9 +13,11 @@ default:
 web:
     trunk build
 
-# Run the server on port 3000 with its config from Doppler (homelab/prd)
+# Run the server on port 3000 with its config from Doppler (homelab/prd), talking
+# to a local watchman (`just watchman dev`) unless HOMELAB_DASHBOARD_WATCHMAN_URL is set
 server:
-    doppler run -- cargo run --bin server
+    HOMELAB_DASHBOARD_WATCHMAN_URL="${HOMELAB_DASHBOARD_WATCHMAN_URL:-http://localhost:9204}" \
+      doppler run --preserve-env="HOMELAB_DASHBOARD_WATCHMAN_URL" -- cargo run --bin server
 
 # Build the frontend, then run the server
 dev: web server
