@@ -1,0 +1,35 @@
+# watchman: run `just <recipe>` here, or `just watchman <recipe>` from the repo root.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# List recipes
+default:
+    @just --list
+
+# Run the server on the dev port (8080)
+dev:
+    PORT=8080 ./gradlew bootRun
+
+# Run the tests
+test:
+    ./gradlew test
+
+# Check formatting, compile with warnings as errors, and run the tests
+check:
+    ./gradlew check
+
+# Reformat Java and Gradle files
+fmt:
+    ./gradlew spotlessApply
+
+# Build the executable jar under build/libs
+build:
+    ./gradlew bootJar
+
+# Build the container image locally as homelab-watchman:<tag>
+image tag="dev":
+    docker build -t homelab-watchman:{{tag}} .
+
+# Remove build output
+clean:
+    ./gradlew clean

@@ -4,10 +4,12 @@
 #   just infra nixos-switch deneb
 #   just herald test
 #   just operator dev
+#   just watchman dev
 
 mod infra
 mod herald 'apps/herald'
 mod operator 'apps/operator'
+mod watchman 'apps/watchman'
 
 # List every recipe in every module
 default:

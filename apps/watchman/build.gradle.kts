@@ -1,0 +1,59 @@
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+
+plugins {
+    java
+    id("org.springframework.boot") version "4.2.1"
+    id("com.diffplug.spotless") version "8.12.0"
+}
+
+group = "com.allanshomelab"
+// The release version. A watchman/vX.Y.Z tag must match it (docs/releasing.md).
+version = "1.0.0"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation(platform(SpringBootPlugin.BOM_COORDINATES))
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+
+    testImplementation(platform(SpringBootPlugin.BOM_COORDINATES))
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+springBoot {
+    // Puts build.version etc. into /actuator/info.
+    buildInfo()
+}
+
+spotless {
+    java {
+        googleJavaFormat("2.0.0")
+    }
+    kotlinGradle {
+        ktlint()
+    }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+// Only the executable jar is needed; skip the plain one.
+tasks.jar {
+    enabled = false
+}
