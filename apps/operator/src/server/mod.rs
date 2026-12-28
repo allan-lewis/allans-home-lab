@@ -79,6 +79,7 @@ fn router(state: AppState) -> Router {
         .route("/api/certificates", get(handlers::certificates))
         .route("/api/tasks", get(handlers::tasks))
         .route("/api/generations", get(handlers::generations))
+        .route("/api/whoami", get(handlers::whoami))
         .route_layer(middleware::from_fn(require_login));
 
     Router::new()
@@ -235,7 +236,7 @@ mod tests {
         test_state_with_watchman("http://127.0.0.1:1")
     }
 
-    fn test_state_with_watchman(watchman_url: &str) -> AppState {
+    pub(super) fn test_state_with_watchman(watchman_url: &str) -> AppState {
         let auth = config::AuthConfig {
             client_id: "test".to_string(),
             client_secret: "test".to_string(),
@@ -293,6 +294,7 @@ mod tests {
             "/api/certificates",
             "/api/tasks",
             "/api/generations",
+            "/api/whoami",
         ] {
             assert_eq!(get(path).await.0, StatusCode::UNAUTHORIZED, "{path}");
         }

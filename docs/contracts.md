@@ -31,11 +31,18 @@ flowchart LR
 - **Producer:** Authentik on castor, through the OIDC application used by operator.
 - **Consumers:** operator (login and session) and watchman (authorization).
 - **Contract:**
-  - operator sends the signed-in user's Authentik access token on every non-public call, as `Authorization: Bearer <token>`.
-  - watchman verifies the token's signature against the issuer's published keys, and checks its issuer, audience and expiry.
-  - watchman authorizes the call by the user's Authentik groups.
+  - operator requests the `openid profile email offline_access` scopes at login, and keeps the access and refresh tokens in its server-side session. They never reach the browser.
+  - It sends the access token on every non-public call to watchman, as `Authorization: Bearer <token>`, refreshing it first when it's close to expiring. A failed refresh means the user is logged out.
+  - The token is an Authentik access token: an RS256 JWT, from operator's application.
+  - watchman checks its signature against the issuer's JWKS, and also checks:
+    - the issuer, which must exactly equal `WATCHMAN_AUTH_ISSUER_URI`;
+    - the audience, which must include one of `WATCHMAN_AUTH_AUDIENCES` (operator's client ID);
+    - expiry and not-before.
+  - Every call outside `/api/public/` also needs `WATCHMAN_AUTH_REQUIRED_GROUP` (default `homelab-operators`) in the token's `groups` claim.
+  - watchman answers `401` for a missing or invalid token and `403` without the group. It keeps no session and sets no cookies.
   - Public endpoints take no token.
-- **Changing it:** changing the issuer, the client, or the groups watchman checks needs Authentik, operator's env and watchman's config updated together.
+- **Environments:** dev (bellatrix) and prod (pollux) use separate Authentik applications, so each watchman accepts only its own environment's tokens. Both share the `homelab-operators` group.
+- **Changing it:** changing the issuer, the client, the scopes or the group means updating Authentik, operator's env and watchman's config together.
 
 ## Gatus SLO labels
 

@@ -9,7 +9,7 @@ The [architecture](../../docs/architecture.md#watchman-watch-and-gather) page de
 
 ## Status
 
-watchman serves all the public status page's data, read from Prometheus: each public check's live state and its 28-day SLO. operator still serves everything behind the login. It isn't released or deployed yet.
+watchman serves all the public status page's data, read from Prometheus: each public check's live state and its 28-day SLO. Everything else requires an Authentik token. So far that covers only `/api/whoami`; operator still serves the data behind the login. It isn't released or deployed yet.
 
 ## Endpoints
 
@@ -20,9 +20,22 @@ watchman serves all the public status page's data, read from Prometheus: each pu
 | `GET /api/public/info` | Build info: `build.name`, `build.version`, `build.time`. |
 | `GET /api/public/live-status` | The live state of every public Gatus check: `[{"key": "<gatus key>", "state": "healthy" \| "unstable" \| "down"}]`, sorted by key. Empty until the first refresh succeeds. |
 | `GET /api/public/slo-status` | The 28-day SLO of every public Gatus check, sorted by name (see [SLO status](#slo-status)). Empty until the first refresh succeeds. |
-| anything else | `404` |
+| `GET /api/whoami` | **Needs a token.** Who the token says you are: `{"subject", "username", "name", "email", "groups"}`. |
+| `GET /.well-known/oauth-protected-resource` | Standard OAuth metadata (RFC 9728), naming Authentik as the token issuer. Spring Security always serves it. |
+| anything else | `404` under `/api/public`, otherwise `401` without a token |
 
 Everything watchman serves lives under `/api`, and anything that needs no token lives under `/api/public`. Health and info are Spring Boot Actuator endpoints moved to `/api/public`, so `/actuator` serves nothing. Actuator's other endpoints (`env`, `beans`, …) stay unexposed.
+
+### Authorization
+
+watchman is a stateless API: no sessions, cookies or login routes. operator runs the Authentik login and sends the user's access token. Every request outside `/api/public/**` needs:
+1. `Authorization: Bearer <token>`, where the token is an Authentik RS256 JWT. watchman checks its signature against the issuer's published keys (fetched on first use, so watchman starts even while Authentik is down), plus:
+   - the issuer, which must be `WATCHMAN_AUTH_ISSUER_URI`;
+   - the audience, which must include one of `WATCHMAN_AUTH_AUDIENCES`, meaning operator's client ID;
+   - expiry.
+2. The required group, `homelab-operators` by default, in the token's `groups` claim.
+
+A missing or invalid token gets `401` with a `WWW-Authenticate: Bearer` challenge, and a valid token without the group gets `403`. The rules are in `auth/SecurityConfig`. New endpoints are covered automatically.
 
 ### Live status
 
@@ -73,23 +86,30 @@ A failed refresh keeps the previous data, as with live status.
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | `9204` | Port to listen on, on all interfaces. |
+| `WATCHMAN_AUTH_ISSUER_URI` | required | Authentik issuer of operator's application, e.g. `https://authn.allanshomelab.com/application/o/<app>/`. |
+| `WATCHMAN_AUTH_AUDIENCES` | required | Accepted token audiences: operator's Authentik client ID (comma-separated if more than one). |
+| `WATCHMAN_AUTH_REQUIRED_GROUP` | `homelab-operators` | The Authentik group every non-public call needs. |
 | `PROMETHEUS_URL` | `https://prometheus.nixos.allanshomelab.com` | Prometheus base URL. |
 | `WATCHMAN_PROMETHEUS_TIMEOUT` | `10s` | Connect and read timeout for each Prometheus query. |
 | `WATCHMAN_LIVE_STATUS_REFRESH_INTERVAL` | `30s` | How often live status is refreshed. |
 | `WATCHMAN_SLO_STATUS_REFRESH_INTERVAL` | `5m` | How often SLO status is refreshed. |
+
+watchman refuses to start if the issuer or audiences are missing, or if the group is blank.
 
 ## Build and run locally
 
 You need JDK 25 and Docker. On bellatrix the `java` NixOS module provides JDK 25. Gradle comes from the wrapper (`./gradlew`), which downloads a pinned, checksum-verified Gradle on first use. Run recipes from this folder (`just <recipe>`), or from the repository root (`just watchman <recipe>`).
 
 ```bash
-just dev          # run on port 9204
+just dev          # run on port 9204, accepting tokens from operator's dev Authentik app
 just test         # the tests
 just check        # formatting (Spotless), compile with -Werror, and the tests
 just fmt          # reformat Java and Gradle files
 just build        # executable jar under build/libs/
 just image        # container image homelab-watchman:dev
 ```
+
+`just dev` reads the dev app's issuer and client ID from Doppler (`homelab` / `prd`: only those two values, not operator's secret), unless `WATCHMAN_AUTH_*` are already set.
 
 Then:
 
@@ -98,6 +118,7 @@ curl -s localhost:9204/api/public/health
 curl -s localhost:9204/api/public/info
 curl -s localhost:9204/api/public/live-status
 curl -s localhost:9204/api/public/slo-status
+curl -s -H "Authorization: Bearer $TOKEN" localhost:9204/api/whoami
 ```
 
 Bellatrix's firewall allows 9204, so a dev server there is also reachable from other machines on the LAN, e.g. `curl -s http://bellatrix.ip.allanshomelab.com:9204/api/public/health`.
@@ -129,7 +150,8 @@ The first release (`1.0.0`) comes with the first real endpoint. The rest of the 
 | `build.gradle.kts` | Plugins (Spring Boot, Spotless), the version, dependencies (managed by the Spring Boot BOM), compiler flags |
 | `src/main/java/com/allanshomelab/watchman/` | `WatchmanApplication`, the entry point, and `PollingConfig`, which turns on the background refreshes |
 | `…/prometheus/` | `PrometheusClient` (instant and range queries over `RestClient`), its properties and config |
+| `…/auth/` | `SecurityConfig` (the access rules, the token decoder and its validators), `AuthProperties`, and `WhoAmIController` |
 | `…/slo/` | The status page's data: `LiveStatusService` and `SloStatusService` (each refreshes and caches its view), `StatusPageController`, the response types, and `PublicChecks` helpers |
 | `src/main/resources/application.yaml` | Port, graceful shutdown, which actuator endpoints are exposed and their `/api/public` base path, the Prometheus URL and its default |
-| `src/test/java/com/allanshomelab/watchman/` | MockMvc tests for the exposed and hidden endpoints, the Prometheus URL default, `PrometheusClient` tests against a mock server, and the live-status and SLO rules against a mocked client and a fixed clock |
+| `src/test/java/com/allanshomelab/watchman/` | MockMvc tests for the exposed and hidden endpoints, the Prometheus URL default, `PrometheusClient` tests against a mock server, the live-status and SLO rules against a mocked client and a fixed clock, access rules (`AccessTests`), and real RS256 tokens through watchman's validator (`TokenValidationTests`) |
 | `gradle/wrapper/` | The Gradle wrapper, pinned by version and checksum |
