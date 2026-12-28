@@ -8,10 +8,7 @@ use tower_sessions::Session;
 
 use super::{
     AppState, auth,
-    models::{
-        CertificateExpiry, FiringAlert, HomelabTask, HostState, HostStatus, HostUpStatus,
-        NixosGeneration, User,
-    },
+    models::{FiringAlert, HostState, HostStatus, HostUpStatus, User},
     util::{ip_address_for_host, persona_from_name, public_ip_for_host},
 };
 
@@ -122,19 +119,16 @@ pub async fn alerts(State(state): State<AppState>) -> Json<Vec<FiringAlert>> {
     Json(alerts)
 }
 
-pub async fn certificates(State(state): State<AppState>) -> Json<Vec<CertificateExpiry>> {
-    let certificates = state.certificate_expiry_cache.read().await.clone();
-    Json(certificates)
+pub async fn certificates(State(state): State<AppState>, session: Session) -> Response {
+    forward_with_token(&state, &session, "/api/certificates").await
 }
 
-pub async fn tasks(State(state): State<AppState>) -> Json<Vec<HomelabTask>> {
-    let tasks = state.homelab_tasks_cache.read().await.clone();
-    Json(tasks)
+pub async fn tasks(State(state): State<AppState>, session: Session) -> Response {
+    forward_with_token(&state, &session, "/api/tasks").await
 }
 
-pub async fn generations(State(state): State<AppState>) -> Json<Vec<NixosGeneration>> {
-    let generations = state.nixos_generations_cache.read().await.clone();
-    Json(generations)
+pub async fn generations(State(state): State<AppState>, session: Session) -> Response {
+    forward_with_token(&state, &session, "/api/generations").await
 }
 
 #[cfg(test)]

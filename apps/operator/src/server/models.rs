@@ -36,35 +36,6 @@ pub struct PublicIpStatus {
 }
 
 #[derive(Clone, Debug, Serialize)]
-pub struct NixosGeneration {
-    pub instance: String,
-    pub booted_is_current: bool,
-    pub booted_generation: String,
-    pub current_generation: String,
-    pub booted_version: String,
-    pub current_version: String,
-    pub booted_system: String,
-    pub current_system: String,
-}
-
-#[derive(Clone, Debug, Serialize)]
-pub struct HomelabTask {
-    pub instance: String,
-    pub name: String,
-    pub age_ratio: f64,
-}
-
-#[derive(Clone, Debug, Serialize)]
-pub struct CertificateExpiry {
-    pub key: String,
-    pub name: String,
-    pub group: String,
-    pub instance: String,
-    pub target: String,
-    pub cert_expiry_seconds: f64,
-}
-
-#[derive(Clone, Debug, Serialize)]
 pub struct FiringAlert {
     pub key: String,
     pub alertname: String,

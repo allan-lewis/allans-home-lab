@@ -1,9 +1,9 @@
 package com.allanshomelab.watchman.slo;
 
+import com.allanshomelab.watchman.cache.CachedView;
 import com.allanshomelab.watchman.prometheus.PrometheusClient;
 import com.allanshomelab.watchman.prometheus.PrometheusClient.RangeSeries;
 import com.allanshomelab.watchman.prometheus.PrometheusClient.Sample;
-import com.allanshomelab.watchman.prometheus.PrometheusException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -15,9 +15,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -28,7 +25,7 @@ import org.springframework.stereotype.Service;
  * refreshes much less often than live status.
  */
 @Service
-public class SloStatusService {
+public final class SloStatusService {
 
   static final int WINDOW_DAYS = 28;
   static final String HEADLINE_QUERY = "homelab_slo_28d";
@@ -38,11 +35,9 @@ public class SloStatusService {
       "sum by (key, name, group) (increase(gatus_results_total{success=\"true\"}[1d]))"
           + " / sum by (key, name, group) (increase(gatus_results_total[1d]))";
 
-  private static final Logger log = LoggerFactory.getLogger(SloStatusService.class);
-
   private final PrometheusClient prometheus;
   private final Clock clock;
-  private final AtomicReference<List<SloCheckStatus>> cache = new AtomicReference<>(List.of());
+  private final CachedView<SloCheckStatus> view = new CachedView<>("slo status", this::fetch);
 
   @Autowired
   public SloStatusService(PrometheusClient prometheus) {
@@ -56,19 +51,13 @@ public class SloStatusService {
 
   /** The most recent statuses, sorted by name. Empty until the first refresh succeeds. */
   public List<SloCheckStatus> current() {
-    return cache.get();
+    return view.current();
   }
 
   /** Re-reads Prometheus. On failure, keeps the previous statuses and logs why. */
   @Scheduled(fixedDelayString = "${watchman.slo-status.refresh-interval:5m}")
   public void refresh() {
-    try {
-      var statuses = fetch();
-      var previous = cache.getAndSet(statuses);
-      log.info("slo status refreshed: {} checks (was {})", statuses.size(), previous.size());
-    } catch (PrometheusException e) {
-      log.warn("slo status refresh failed, keeping the previous {} checks", current().size(), e);
-    }
+    view.refresh();
   }
 
   List<SloCheckStatus> fetch() {

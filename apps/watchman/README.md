@@ -9,7 +9,7 @@ The [architecture](../../docs/architecture.md#watchman-watch-and-gather) page de
 
 ## Status
 
-watchman serves all the public status page's data, read from Prometheus: each public check's live state and its 28-day SLO. Everything else requires an Authentik token. So far that covers only `/api/whoami`; operator still serves the data behind the login. It isn't released or deployed yet.
+watchman serves all the public status page's data, read from Prometheus: each public check's live state and its 28-day SLO. Everything else requires an Authentik token: certificates, scheduled tasks, NixOS generations and `/api/whoami`. operator still serves hosts, scrape targets and alerts itself. It isn't released or deployed yet.
 
 ## Endpoints
 
@@ -20,6 +20,9 @@ watchman serves all the public status page's data, read from Prometheus: each pu
 | `GET /api/public/info` | Build info: `build.name`, `build.version`, `build.time`. |
 | `GET /api/public/live-status` | The live state of every public Gatus check: `[{"key": "<gatus key>", "state": "healthy" \| "unstable" \| "down"}]`, sorted by key. Empty until the first refresh succeeds. |
 | `GET /api/public/slo-status` | The 28-day SLO of every public Gatus check, sorted by name (see [SLO status](#slo-status)). Empty until the first refresh succeeds. |
+| `GET /api/certificates` | **Needs a token.** TLS certificate expiry for every endpoint Gatus checks, soonest first: `[{"key", "name", "group", "instance", "target", "cert_expiry_seconds"}]`, from `gatus_results_certificate_expiration_seconds`. |
+| `GET /api/tasks` | **Needs a token.** Every scheduled task's age against its allowance, by host then name: `[{"instance", "name", "age_ratio"}]`. `name` is the `task` label in title case (`dev_checkouts_sync` → `Dev Checkouts Sync`), and an `age_ratio` below 1 is on time. |
+| `GET /api/generations` | **Needs a token.** Every NixOS host's booted and current system, by host, from herald's `nixos_system_info`: `[{"instance", "booted_is_current", "booted_generation", "current_generation", "booted_version", "current_version", "booted_system", "current_system"}]`. |
 | `GET /api/whoami` | **Needs a token.** Who the token says you are: `{"subject", "username", "name", "email", "groups"}`. |
 | `GET /.well-known/oauth-protected-resource` | Standard OAuth metadata (RFC 9728), naming Authentik as the token issuer. Spring Security always serves it. |
 | anything else | `404` under `/api/public`, otherwise `401` without a token |
@@ -81,6 +84,10 @@ Each entry looks like this:
 
 A failed refresh keeps the previous data, as with live status.
 
+### Refreshing
+
+Every view is a `CachedView`. It's fetched in the background, served from memory, and keeps its previous data if a refresh fails. Certificates, tasks and generations refresh every 30 seconds, like live status. Values that aren't numbers (`NaN`, infinities) are served as `null`.
+
 ## Configuration
 
 | Variable | Default | Meaning |
@@ -93,6 +100,7 @@ A failed refresh keeps the previous data, as with live status.
 | `WATCHMAN_PROMETHEUS_TIMEOUT` | `10s` | Connect and read timeout for each Prometheus query. |
 | `WATCHMAN_LIVE_STATUS_REFRESH_INTERVAL` | `30s` | How often live status is refreshed. |
 | `WATCHMAN_SLO_STATUS_REFRESH_INTERVAL` | `5m` | How often SLO status is refreshed. |
+| `WATCHMAN_CERTIFICATES_REFRESH_INTERVAL`, `WATCHMAN_TASKS_REFRESH_INTERVAL`, `WATCHMAN_GENERATIONS_REFRESH_INTERVAL` | `30s` | How often each of those views is refreshed. |
 
 watchman refuses to start if the issuer or audiences are missing, or if the group is blank.
 
@@ -151,6 +159,8 @@ The first release (`1.0.0`) comes with the first real endpoint. The rest of the 
 | `src/main/java/com/allanshomelab/watchman/` | `WatchmanApplication`, the entry point, and `PollingConfig`, which turns on the background refreshes |
 | `…/prometheus/` | `PrometheusClient` (instant and range queries over `RestClient`), its properties and config |
 | `…/auth/` | `SecurityConfig` (the access rules, the token decoder and its validators), `AuthProperties`, and `WhoAmIController` |
+| `…/cache/` | `CachedView`, the background-refreshed, in-memory view every service uses |
+| `…/certificates/`, `…/tasks/`, `…/nixos/` | One service, controller and response type each |
 | `…/slo/` | The status page's data: `LiveStatusService` and `SloStatusService` (each refreshes and caches its view), `StatusPageController`, the response types, and `PublicChecks` helpers |
 | `src/main/resources/application.yaml` | Port, graceful shutdown, which actuator endpoints are exposed and their `/api/public` base path, the Prometheus URL and its default |
 | `src/test/java/com/allanshomelab/watchman/` | MockMvc tests for the exposed and hidden endpoints, the Prometheus URL default, `PrometheusClient` tests against a mock server, the live-status and SLO rules against a mocked client and a fixed clock, access rules (`AccessTests`), and real RS256 tokens through watchman's validator (`TokenValidationTests`) |

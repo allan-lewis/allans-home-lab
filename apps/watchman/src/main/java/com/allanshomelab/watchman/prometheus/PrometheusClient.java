@@ -94,7 +94,27 @@ public class PrometheusClient {
    * @param labels the series' labels
    * @param value the sample value as Prometheus sent it, e.g. {@code "1"} or {@code "0.9993"}
    */
-  public record Sample(Map<String, String> labels, String value) {}
+  public record Sample(Map<String, String> labels, String value) {
+
+    /** A label's value, or {@code ""} if the series doesn't have it. */
+    public String label(String name) {
+      return labels.getOrDefault(name, "");
+    }
+
+    /**
+     * The value as a number: {@code 0} if it doesn't parse, {@code null} if it's {@code NaN} or
+     * infinite (JSON has no such numbers).
+     */
+    public Double number() {
+      double parsed;
+      try {
+        parsed = Double.parseDouble(value);
+      } catch (NumberFormatException e) {
+        return 0.0;
+      }
+      return Double.isFinite(parsed) ? parsed : null;
+    }
+  }
 
   /**
    * One series from a range query.
