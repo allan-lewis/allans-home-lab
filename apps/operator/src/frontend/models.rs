@@ -21,14 +21,16 @@ pub struct NixosGeneration {
 pub struct TaskStatus {
     pub instance: String,
     pub name: String,
-    pub age_ratio: f64,
+    /// `None` when the task has no last-success time.
+    pub age_ratio: Option<f64>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct CertificateExpiry {
     pub name: String,
     pub group: String,
-    pub cert_expiry_seconds: f64,
+    /// `None` when Gatus has no expiry reading.
+    pub cert_expiry_seconds: Option<f64>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -72,7 +74,8 @@ pub struct DailySloStatus {
 pub struct SloCheckStatus {
     pub key: String,
     pub name: String,
-    pub pct_28d: f64,
+    /// `None` when there's no 28-day data for the check yet.
+    pub pct_28d: Option<f64>,
     pub daily: Vec<DailySloStatus>,
     pub slo_desc: Option<String>,
     pub slo_url: Option<String>,

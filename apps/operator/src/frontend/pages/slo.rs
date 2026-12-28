@@ -7,6 +7,7 @@ use wasm_bindgen_futures::spawn_local;
 use crate::frontend::models::{LiveCheckStatus, SloCheckStatus};
 use crate::frontend::slo::{
     fetch_live_status, fetch_slo_status, live_pill_class, live_pill_label, slo_pill_class,
+    slo_pill_label,
 };
 
 #[component]
@@ -105,7 +106,7 @@ pub fn SloPage() -> impl IntoView {
                                                 </td>
                                                 <td>
                                                     <span class=slo_pill_class(pct_28d)>
-                                                        {format!("{:.3}%", pct_28d * 100.0)}
+                                                        {slo_pill_label(pct_28d)}
                                                     </span>
                                                 </td>
                                             </tr>

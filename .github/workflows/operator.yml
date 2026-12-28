@@ -6,11 +6,14 @@ on:
   pull_request:
     paths:
       - apps/operator/**
+      # operator's contract test reads watchman's contract (docs/contracts.md).
+      - apps/watchman/openapi.json
       - .github/workflows/operator.yml
   push:
     branches: [main]
     paths:
       - apps/operator/**
+      - apps/watchman/openapi.json
       - .github/workflows/operator.yml
     # Path filters don't apply to tag pushes, so every operator tag runs.
     tags: ['operator/v*']

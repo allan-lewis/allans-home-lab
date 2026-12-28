@@ -2,7 +2,7 @@ use leptos::prelude::*;
 
 use crate::frontend::components::slo_day_box::SloDayBox;
 use crate::frontend::models::{LiveState, SloCheckStatus};
-use crate::frontend::slo::{live_pill_class, live_pill_label, slo_pill_class};
+use crate::frontend::slo::{live_pill_class, live_pill_label, slo_pill_class, slo_pill_label};
 
 #[component]
 pub fn SloCheckRow(check: SloCheckStatus, live_state: Option<LiveState>) -> impl IntoView {
@@ -45,7 +45,7 @@ pub fn SloCheckRow(check: SloCheckStatus, live_state: Option<LiveState>) -> impl
                             }
                         })}
 
-                    <span class=slo_pill_class(pct_28d)>{format!("{:.3}%", pct_28d * 100.0)}</span>
+                    <span class=slo_pill_class(pct_28d)>{slo_pill_label(pct_28d)}</span>
                 </div>
             </div>
 

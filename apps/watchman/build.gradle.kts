@@ -27,6 +27,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-restclient")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
+    // Generates the OpenAPI contract (openapi.json) from the controllers. Not in Spring Boot's BOM.
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.3.1")
 
     testImplementation(platform(SpringBootPlugin.BOM_COORDINATES))
     testImplementation("org.springframework.boot:spring-boot-starter-test")
@@ -55,6 +57,17 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.test {
     useJUnitPlatform()
+    // `./gradlew test -PupdateOpenapi` (or `just openapi`) rewrites openapi.json instead of
+    // failing when it's stale.
+    systemProperty("watchman.openapi.update", project.hasProperty("updateOpenapi"))
+    systemProperty(
+        "watchman.openapi.file",
+        layout.projectDirectory
+            .file("openapi.json")
+            .asFile.path,
+    )
+    // A file collection, so a missing openapi.json (first run) is allowed.
+    inputs.files(layout.projectDirectory.file("openapi.json")).withPropertyName("openapiJson")
 }
 
 // Only the executable jar is needed; skip the plain one.

@@ -21,6 +21,14 @@ management:
       probes:
         enabled: true
 
+springdoc:
+  api-docs:
+    # The contract, served where it needs no token. apps/watchman/openapi.json is a
+    # checked-in copy, kept current by OpenApiContractTests.
+    path: /api/public/openapi.json
+  writer-with-order-by-keys: true
+  default-produces-media-type: application/json
+
 watchman:
   prometheus:
     url: ${PROMETHEUS_URL:https://prometheus.nixos.allanshomelab.com}

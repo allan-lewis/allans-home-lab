@@ -43,19 +43,32 @@ pub fn live_pill_label(state: &LiveState) -> &'static str {
 /// strict pass/fail against it rather than a three-way RAG band.
 const SLO_TARGET: f64 = 0.999;
 
-pub fn slo_pill_class(pct: f64) -> &'static str {
-    if pct >= SLO_TARGET {
-        "status-pill up"
-    } else {
-        "status-pill down"
+pub fn slo_pill_class(pct: Option<f64>) -> &'static str {
+    match pct {
+        None => "status-pill unknown",
+        Some(pct) if pct >= SLO_TARGET => "status-pill up",
+        Some(_) => "status-pill down",
     }
 }
 
+/// The 28-day SLO as a percentage, or "No data" when there's none yet.
+pub fn slo_pill_label(pct: Option<f64>) -> String {
+    match pct {
+        Some(pct) => format!("{:.3}%", pct * 100.0),
+        None => "No data".to_string(),
+    }
+}
+
+fn below_target(check: &SloCheckStatus) -> bool {
+    check.pct_28d.is_some_and(|pct| pct < SLO_TARGET)
+}
+
+fn meets_target(check: &SloCheckStatus) -> bool {
+    check.pct_28d.is_some_and(|pct| pct >= SLO_TARGET)
+}
+
 pub fn slo_status_lines(checks: &[SloCheckStatus]) -> Vec<String> {
-    let unmet_count = checks
-        .iter()
-        .filter(|check| check.pct_28d < SLO_TARGET)
-        .count();
+    let unmet_count = checks.iter().filter(|check| below_target(check)).count();
 
     if unmet_count == 0 {
         Vec::new()
@@ -71,12 +84,9 @@ pub fn slo_info_lines(checks: &[SloCheckStatus]) -> Vec<String> {
 }
 
 pub fn slo_summary_panel(checks: &[SloCheckStatus]) -> SummaryPanelData {
-    let unmet_count = checks
-        .iter()
-        .filter(|check| check.pct_28d < SLO_TARGET)
-        .count();
-
-    let met_count = checks.len() - unmet_count;
+    let unmet_count = checks.iter().filter(|check| below_target(check)).count();
+    let met_count = checks.iter().filter(|check| meets_target(check)).count();
+    let no_data_count = checks.len() - unmet_count - met_count;
 
     let mut items = Vec::new();
 
@@ -93,6 +103,14 @@ pub fn slo_summary_panel(checks: &[SloCheckStatus]) -> SummaryPanelData {
             label: "SLOs meeting target",
             count: met_count,
             pill_class: "status-pill up",
+        });
+    }
+
+    if no_data_count > 0 {
+        items.push(SummaryPanelItem {
+            label: "SLOs with no data",
+            count: no_data_count,
+            pill_class: "status-pill unknown",
         });
     }
 

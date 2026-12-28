@@ -16,14 +16,17 @@ flowchart LR
 
 - **Producer:** watchman (`apps/watchman/`).
 - **Consumer:** operator's server and frontend.
-- **Contract:** `apps/watchman/openapi.json`, generated from watchman's code.
+- **Contract:** one file, `apps/watchman/openapi.json` (OpenAPI 3.1). springdoc generates it from watchman's controllers and response records, and watchman serves the same document at `/api/public/openapi.json`.
   - Every endpoint lives under `/api`.
-  - Endpoints under `/api/public/` take no token, and every other endpoint requires one, with no exceptions. Health and info are public, at `/api/public/health` and `/api/public/info`.
-  - watchman's CI fails if the checked-in file differs from what the code generates.
-  - operator's CI checks its client against the file, so a change that breaks operator fails before it merges.
+  - Endpoints under `/api/public/` take no token, and every other endpoint requires one, with no exceptions. The document marks them with an `authentik` bearer requirement. Health and info are public, at `/api/public/health` and `/api/public/info`, but aren't in the document.
+  - Every response field is always present (`required`). A field watchman may send as `null` says so in its type, e.g. `["number", "null"]`. That comes from JSpecify's `@Nullable` on the record component.
+- **Two checks, one file:**
+  - **watchman's CI** (`OpenApiContractTests`) fails if the checked-in file differs from what the code serves. `just watchman openapi` regenerates it, and the regenerated file is committed with the change.
+  - **operator's CI** (`src/server/contract.rs`) reads the same file. It checks that every route operator forwards exists, with the token requirement operator expects. It then builds sample responses from the schemas, with nullable fields as `null` and then with values, plus every enum value, and parses them with the frontend's own models. operator's workflow also runs when `apps/watchman/openapi.json` changes, so a watchman change that breaks operator fails in the PR that makes it.
 - **Compatibility:**
-  - Adding an endpoint, or an optional field, is a minor release.
-  - Removing or renaming one, changing a type, or making a field required is a major release.
+  - Adding an endpoint, or a field, is a minor release: operator ignores fields it doesn't know.
+  - Making a nullable field never `null` is a minor release too.
+  - Removing or renaming an endpoint or a field, changing a type, or letting a field be `null` is a major release.
   - Release and deploy watchman before the operator that depends on it.
 
 ## Authentication tokens

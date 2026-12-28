@@ -24,6 +24,10 @@ test:
 check:
     ./gradlew check
 
+# Regenerate openapi.json, the operator-watchman contract, from the code (commit the result)
+openapi:
+    ./gradlew test --tests '*OpenApiContractTests' -PupdateOpenapi
+
 # Reformat Java and Gradle files
 fmt:
     ./gradlew spotlessApply
