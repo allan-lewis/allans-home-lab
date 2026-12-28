@@ -30,8 +30,19 @@ The public status page's data comes from watchman: the server passes `/api/publi
 | `/api/public/slo-status`, `/api/public/live-status` | Public, forwarded to watchman |
 | `/api/me` | Public |
 | `/api/up`, `/api/hosts`, `/api/alerts`, `/api/certificates`, `/api/tasks`, `/api/generations` | Logged in (`require_login`) |
+| `/api/whoami` | Logged in, then forwarded to watchman with the user's Authentik token |
 
 Sessions are stored in memory, so restarting the server logs everyone out.
+
+### Tokens for watchman
+
+- **At login:** operator also requests `offline_access`, and keeps Authentik's access and refresh tokens in the session. They never reach the browser.
+- **On each private call to watchman:**
+  - operator sends the access token as `Authorization: Bearer …`.
+  - If the token has less than 30 seconds left, operator first refreshes it; Authentik's access tokens last 5 minutes.
+  - If the refresh fails, the session ends and the browser gets `401`, the same as being logged out.
+  - watchman's own `401` and `403` reach the browser unchanged.
+- **Where it lives:** `src/server/auth.rs`. The token contract is in [docs/contracts.md](../../docs/contracts.md#authentication-tokens).
 
 ## Configuration
 
