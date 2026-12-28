@@ -87,7 +87,8 @@ class AccessTests {
 
   @Test
   void privateDataNeedsATokenWithTheGroup() throws Exception {
-    for (var path : List.of("/api/certificates", "/api/tasks", "/api/generations")) {
+    for (var path :
+        List.of("/api/certificates", "/api/tasks", "/api/generations", "/api/hosts", "/api/up")) {
       mvc.perform(get(path)).andExpect(status().isUnauthorized());
       mvc.perform(get(path).with(tokenWithGroups("family"))).andExpect(status().isForbidden());
       mvc.perform(get(path).with(tokenWithGroups("homelab-operators")))

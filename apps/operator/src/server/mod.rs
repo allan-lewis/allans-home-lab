@@ -4,7 +4,6 @@ mod config;
 mod handlers;
 mod metrics;
 mod models;
-mod util;
 
 use axum::{Router, routing::get};
 use axum::{
@@ -13,10 +12,9 @@ use axum::{
     middleware,
     response::Response,
 };
-use cache::{start_firing_alerts_polling, start_polling};
+use cache::start_firing_alerts_polling;
 use config::AppConfig;
-use metrics::{fetch_gatus_hosts, fetch_prometheus_up, fetch_public_ips};
-use models::{FiringAlert, GatusHostStatus, HostUpStatus, PublicIpStatus};
+use models::FiringAlert;
 use std::sync::Arc;
 use std::time::Duration as StdDuration;
 use tokio::sync::RwLock;
@@ -33,9 +31,6 @@ struct AppState {
     /// For requests to watchman.
     http_client: reqwest::Client,
     firing_alerts_cache: Arc<RwLock<Vec<FiringAlert>>>,
-    host_up_cache: Arc<RwLock<Vec<HostUpStatus>>>,
-    gatus_host_cache: Arc<RwLock<Vec<GatusHostStatus>>>,
-    public_ip_cache: Arc<RwLock<Vec<PublicIpStatus>>>,
 }
 
 async fn require_login(
@@ -134,30 +129,6 @@ pub async fn run() {
     );
 
     let firing_alerts_cache = Arc::new(RwLock::new(Vec::<FiringAlert>::new()));
-    let host_up_cache = Arc::new(RwLock::new(Vec::<HostUpStatus>::new()));
-    let gatus_host_cache = Arc::new(RwLock::new(Vec::<GatusHostStatus>::new()));
-    let public_ip_cache = Arc::new(RwLock::new(Vec::<PublicIpStatus>::new()));
-
-    start_polling(
-        "public_ips",
-        config.prometheus.url.clone(),
-        public_ip_cache.clone(),
-        fetch_public_ips,
-    );
-
-    start_polling(
-        "prometheus_up",
-        config.prometheus.url.clone(),
-        host_up_cache.clone(),
-        fetch_prometheus_up,
-    );
-
-    start_polling(
-        "gatus_hosts",
-        config.prometheus.url.clone(),
-        gatus_host_cache.clone(),
-        fetch_gatus_hosts,
-    );
 
     start_firing_alerts_polling(
         config.prometheus.url.clone(),
@@ -174,9 +145,6 @@ pub async fn run() {
         config,
         http_client,
         firing_alerts_cache,
-        host_up_cache,
-        gatus_host_cache,
-        public_ip_cache,
     };
 
     let app = router(state);
@@ -224,9 +192,6 @@ mod tests {
             },
             http_client: reqwest::Client::new(),
             firing_alerts_cache: Default::default(),
-            host_up_cache: Default::default(),
-            gatus_host_cache: Default::default(),
-            public_ip_cache: Default::default(),
         }
     }
 
