@@ -15,12 +15,12 @@ watchman is a Spring Boot skeleton: it starts, serves health and build info, and
 
 | Path | Response |
 |---|---|
-| `GET /api/health` | `{"status":"UP", ...}` while the app is healthy. |
-| `GET /api/health/liveness`, `/api/health/readiness` | The liveness and readiness probes, for container health checks. |
-| `GET /api/info` | Build info: `build.name`, `build.version`, `build.time`. |
+| `GET /api/public/health` | `{"status":"UP", ...}` while the app is healthy. |
+| `GET /api/public/health/liveness`, `/api/public/health/readiness` | The liveness and readiness probes, for container health checks. |
+| `GET /api/public/info` | Build info: `build.name`, `build.version`, `build.time`. |
 | anything else | `404` |
 
-Everything watchman serves lives under `/api`. Health and info are Spring Boot Actuator endpoints moved there from `/actuator`, which serves nothing. Actuator's other endpoints (`env`, `beans`, …) stay unexposed.
+Everything watchman serves lives under `/api`, and anything that needs no token lives under `/api/public`. Health and info are Spring Boot Actuator endpoints moved to `/api/public`, so `/actuator` serves nothing. Actuator's other endpoints (`env`, `beans`, …) stay unexposed.
 
 ## Configuration
 
@@ -44,11 +44,11 @@ just image        # container image homelab-watchman:dev
 Then:
 
 ```bash
-curl -s localhost:9204/api/health
-curl -s localhost:9204/api/info
+curl -s localhost:9204/api/public/health
+curl -s localhost:9204/api/public/info
 ```
 
-Bellatrix's firewall allows 9204, so a dev server there is also reachable from other machines on the LAN, e.g. `curl -s http://bellatrix.ip.allanshomelab.com:9204/api/health`.
+Bellatrix's firewall allows 9204, so a dev server there is also reachable from other machines on the LAN, e.g. `curl -s http://bellatrix.ip.allanshomelab.com:9204/api/public/health`.
 
 The image runs the jar on `gcr.io/distroless/java25-debian13:nonroot`, so it has no shell and runs as non-root.
 
@@ -62,6 +62,6 @@ The image runs the jar on `gcr.io/distroless/java25-debian13:nonroot`, so it has
 |---|---|
 | `build.gradle.kts` | Plugins (Spring Boot, Spotless), the version, dependencies (managed by the Spring Boot BOM), compiler flags |
 | `src/main/java/com/allanshomelab/watchman/` | `WatchmanApplication`, the entry point |
-| `src/main/resources/application.yaml` | Port, graceful shutdown, which actuator endpoints are exposed and their `/api` base path |
+| `src/main/resources/application.yaml` | Port, graceful shutdown, which actuator endpoints are exposed and their `/api/public` base path |
 | `src/test/java/com/allanshomelab/watchman/` | MockMvc tests for the exposed and hidden endpoints |
 | `gradle/wrapper/` | The Gradle wrapper, pinned by version and checksum |

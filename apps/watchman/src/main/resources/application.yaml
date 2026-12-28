@@ -11,8 +11,9 @@ server:
 management:
   endpoints:
     web:
-      # Everything watchman serves lives under /api, including health and info.
-      base-path: /api
+      # Everything watchman serves lives under /api. Health and info need no
+      # token, so they go under /api/public with the other open endpoints.
+      base-path: /api/public
       exposure:
         include: health, info
   endpoint:
