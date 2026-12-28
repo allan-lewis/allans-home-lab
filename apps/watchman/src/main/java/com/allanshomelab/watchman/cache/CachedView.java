@@ -1,6 +1,5 @@
 package com.allanshomelab.watchman.cache;
 
-import com.allanshomelab.watchman.prometheus.PrometheusException;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -23,7 +22,7 @@ public final class CachedView<T> {
 
   /**
    * @param name what the view is, for logs
-   * @param fetch reads the view from its source; may throw {@link PrometheusException}
+   * @param fetch reads the view from its source; may throw {@link DataSourceException}
    */
   public CachedView(String name, Supplier<List<T>> fetch) {
     this.name = name;
@@ -41,7 +40,7 @@ public final class CachedView<T> {
       var fresh = List.copyOf(fetch.get());
       var previous = data.getAndSet(fresh);
       log.info("{} refreshed: {} entries (was {})", name, fresh.size(), previous.size());
-    } catch (PrometheusException e) {
+    } catch (DataSourceException e) {
       log.warn("{} refresh failed, keeping the previous {} entries", name, current().size(), e);
     }
   }

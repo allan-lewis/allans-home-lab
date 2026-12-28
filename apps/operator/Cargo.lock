@@ -1083,7 +1083,6 @@ name = "homelab-operator"
 version = "1.0.2"
 dependencies = [
  "axum",
- "chrono",
  "gloo-net 0.8.0",
  "gloo-timers",
  "js-sys",

@@ -1,8 +1,6 @@
 mod auth;
-mod cache;
 mod config;
 mod handlers;
-mod metrics;
 mod models;
 
 use axum::{Router, routing::get};
@@ -12,12 +10,8 @@ use axum::{
     middleware,
     response::Response,
 };
-use cache::start_firing_alerts_polling;
 use config::AppConfig;
-use models::FiringAlert;
-use std::sync::Arc;
 use std::time::Duration as StdDuration;
-use tokio::sync::RwLock;
 use tower_http::services::{ServeDir, ServeFile};
 use tower_http::trace::TraceLayer;
 use tower_sessions::Session;
@@ -30,7 +24,6 @@ struct AppState {
     config: AppConfig,
     /// For requests to watchman.
     http_client: reqwest::Client,
-    firing_alerts_cache: Arc<RwLock<Vec<FiringAlert>>>,
 }
 
 async fn require_login(
@@ -122,18 +115,8 @@ pub async fn run() {
         post_logout_redirect_uri = %config.auth.post_logout_redirect_uri,
         client_id = config::redacted(&config.auth.client_id),
         client_secret = config::redacted(&config.auth.client_secret),
-        prometheus_url = %config.prometheus.url,
-        alertmanager_url = %config.alertmanager.url,
         watchman_url = %config.watchman.url,
         "loaded server config"
-    );
-
-    let firing_alerts_cache = Arc::new(RwLock::new(Vec::<FiringAlert>::new()));
-
-    start_firing_alerts_polling(
-        config.prometheus.url.clone(),
-        config.alertmanager.url.clone(),
-        firing_alerts_cache.clone(),
     );
 
     let http_client = reqwest::Client::builder()
@@ -144,7 +127,6 @@ pub async fn run() {
     let state = AppState {
         config,
         http_client,
-        firing_alerts_cache,
     };
 
     let app = router(state);
@@ -180,18 +162,11 @@ mod tests {
         AppState {
             config: AppConfig {
                 auth,
-                prometheus: config::PrometheusConfig {
-                    url: "http://prometheus.example.test".to_string(),
-                },
-                alertmanager: config::AlertmanagerConfig {
-                    url: "http://alertmanager.example.test".to_string(),
-                },
                 watchman: config::WatchmanConfig {
                     url: watchman_url.to_string(),
                 },
             },
             http_client: reqwest::Client::new(),
-            firing_alerts_cache: Default::default(),
         }
     }
 

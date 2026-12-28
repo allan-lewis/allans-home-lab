@@ -26,6 +26,8 @@ work, there's just no UI path to them anymore. **That's an open item**:
 the user explicitly deferred deciding how to get back to login once the
 button is hidden — don't assume a solution, ask.
 
+**The data behind every `/api` route now lives in watchman** (`apps/watchman/`); operator's server only forwards to it. The backend notes below (`metrics.rs`, `cache.rs`, PromQL escaping) describe how it worked while it was in operator, and are kept as design history. watchman reproduces the same output, and filters public checks by key in Java rather than with a PromQL regex.
+
 **Backend routes** (all ungated, added alongside `/auth/*` in
 `src/server/mod.rs`, *not* inside the `require_login`-wrapped
 `api_routes` sub-router):
