@@ -26,14 +26,14 @@ All other actuator endpoints (`env`, `beans`, …) stay unexposed.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PORT` | `8080` | Port to listen on. |
+| `PORT` | `9204` | Port to listen on, on all interfaces. |
 
 ## Build and run locally
 
 You need JDK 25 and Docker. On bellatrix the `java` NixOS module provides JDK 25. Gradle comes from the wrapper (`./gradlew`), which downloads a pinned, checksum-verified Gradle on first use. Run recipes from this folder (`just <recipe>`), or from the repository root (`just watchman <recipe>`).
 
 ```bash
-just dev          # run on port 8080
+just dev          # run on port 9204
 just test         # the tests
 just check        # formatting (Spotless), compile with -Werror, and the tests
 just fmt          # reformat Java and Gradle files
@@ -44,9 +44,11 @@ just image        # container image homelab-watchman:dev
 Then:
 
 ```bash
-curl -s localhost:8080/actuator/health
-curl -s localhost:8080/actuator/info
+curl -s localhost:9204/actuator/health
+curl -s localhost:9204/actuator/info
 ```
+
+Bellatrix's firewall allows 9204, so a dev server there is also reachable from other machines on the LAN, e.g. `curl -s http://bellatrix.ip.allanshomelab.com:9204/actuator/health`.
 
 The image runs the jar on `gcr.io/distroless/java25-debian13:nonroot`, so it has no shell and runs as non-root.
 

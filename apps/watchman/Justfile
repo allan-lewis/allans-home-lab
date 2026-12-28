@@ -6,9 +6,9 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 default:
     @just --list
 
-# Run the server on the dev port (8080)
+# Run the server on port 9204 (open on bellatrix, so it is reachable from the LAN)
 dev:
-    PORT=8080 ./gradlew bootRun
+    ./gradlew bootRun
 
 # Run the tests
 test:

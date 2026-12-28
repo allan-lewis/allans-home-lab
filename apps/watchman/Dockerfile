@@ -21,6 +21,6 @@ WORKDIR /app
 
 COPY --from=builder /app/watchman.jar /app/watchman.jar
 
-EXPOSE 8080
+EXPOSE 9204
 
 ENTRYPOINT ["java", "-XX:+ExitOnOutOfMemoryError", "-jar", "/app/watchman.jar"]

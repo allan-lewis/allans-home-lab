@@ -5,7 +5,7 @@ spring:
     banner-mode: off
 
 server:
-  port: ${PORT:8080}
+  port: ${PORT:9204}
   shutdown: graceful
 
 management:

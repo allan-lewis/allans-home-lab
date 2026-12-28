@@ -32,6 +32,7 @@ in
   networking.firewall.allowedTCPPorts = [
     3000 # operator (dev server; see apps/operator)
     9203 # herald (dev port; see apps/herald)
+    9204 # watchman (dev server; see apps/watchman)
   ];
 
   homelab.sshKeyForLabUser = true;
