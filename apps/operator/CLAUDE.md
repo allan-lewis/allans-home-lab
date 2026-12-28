@@ -4,7 +4,6 @@ See [README.md](README.md) for what operator is, how it's built and how to run i
 
 **Versioning during the watchman move:** operator and watchman both stay on `1.0.x` until operator's whole server API has moved into watchman (#786). Every release in that time is a patch bump, even one that adds a required env var. The major/minor rules in `docs/releasing.md` apply once the move is done.
 
-
 - **Two binaries, one crate:** `homelab-operator` (Leptos frontend, WASM, built by `trunk` into `dist/`) and `server` (Axum, serves `dist/` and the API). The frontend only compiles for `wasm32`, so build and test with the `just` recipes, which pass `--bin server`.
 - **After a change:** restart the server for backend changes. For frontend changes, `just web` is enough: the server serves `dist/` live.
 - **Doppler** is configured for everything under `/home/lab` (`homelab` / `prd`), so `doppler run -- …` works with no setup.
