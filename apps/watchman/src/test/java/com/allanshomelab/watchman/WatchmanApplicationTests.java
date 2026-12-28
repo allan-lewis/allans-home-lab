@@ -12,7 +12,12 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(
-    properties = {"PROMETHEUS_URL=http://prometheus.invalid", "watchman.polling.enabled=false"})
+    properties = {
+      "PROMETHEUS_URL=http://prometheus.invalid",
+      "WATCHMAN_AUTH_ISSUER_URI=https://issuer.invalid/",
+      "WATCHMAN_AUTH_AUDIENCES=operator-client",
+      "watchman.polling.enabled=false"
+    })
 @AutoConfigureMockMvc
 class WatchmanApplicationTests {
 
@@ -47,10 +52,11 @@ class WatchmanApplicationTests {
 
   @Test
   void healthAndInfoAreOnlyUnderApiPublic() throws Exception {
-    mvc.perform(get("/actuator/health")).andExpect(status().isNotFound());
-    mvc.perform(get("/actuator/info")).andExpect(status().isNotFound());
-    mvc.perform(get("/api/health")).andExpect(status().isNotFound());
-    mvc.perform(get("/api/info")).andExpect(status().isNotFound());
+    // Outside /api/public, everything needs a token first, so these are 401 rather than 404.
+    mvc.perform(get("/actuator/health")).andExpect(status().isUnauthorized());
+    mvc.perform(get("/actuator/info")).andExpect(status().isUnauthorized());
+    mvc.perform(get("/api/health")).andExpect(status().isUnauthorized());
+    mvc.perform(get("/api/info")).andExpect(status().isUnauthorized());
   }
 
   @Test
@@ -68,7 +74,12 @@ class WatchmanApplicationTests {
   }
 
   @Test
-  void unknownPathsAre404() throws Exception {
-    mvc.perform(get("/nope")).andExpect(status().isNotFound());
+  void unknownPublicPathsAre404() throws Exception {
+    mvc.perform(get("/api/public/nope")).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void unknownPrivatePathsNeedATokenBeforeTheyAre404() throws Exception {
+    mvc.perform(get("/nope")).andExpect(status().isUnauthorized());
   }
 }

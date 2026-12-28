@@ -6,9 +6,15 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 default:
     @just --list
 
-# Run the server on port 9204 (open on bellatrix, so it is reachable from the LAN)
+# Run the server on port 9204 (open on bellatrix, so it is reachable from the LAN).
+# It accepts tokens from operator's dev Authentik app, whose issuer and client ID it reads
+# from Doppler (homelab/prd), unless WATCHMAN_AUTH_ISSUER_URI/_AUDIENCES are already set.
 dev:
-    ./gradlew bootRun
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export WATCHMAN_AUTH_ISSUER_URI="${WATCHMAN_AUTH_ISSUER_URI:-$(doppler secrets get HOMELAB_DASHBOARD_AUTHENTIK_ISSUER_URL --plain -p homelab -c prd)}"
+    export WATCHMAN_AUTH_AUDIENCES="${WATCHMAN_AUTH_AUDIENCES:-$(doppler secrets get HOMELAB_DASHBOARD_AUTHENTIK_CLIENT_ID --plain -p homelab -c prd)}"
+    exec ./gradlew bootRun
 
 # Run the tests
 test:

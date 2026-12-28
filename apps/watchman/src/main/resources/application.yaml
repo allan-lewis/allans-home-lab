@@ -24,3 +24,11 @@ management:
 watchman:
   prometheus:
     url: ${PROMETHEUS_URL:https://prometheus.nixos.allanshomelab.com}
+  auth:
+    # Authentik's issuer for operator's app, e.g.
+    # https://authn.allanshomelab.com/application/o/<app>/. Required.
+    issuer-uri: ${WATCHMAN_AUTH_ISSUER_URI}
+    # Accepted token audiences: operator's Authentik client ID. Required; comma-separated.
+    audiences: ${WATCHMAN_AUTH_AUDIENCES}
+    # Every call outside /api/public needs this group in the token's groups claim.
+    required-group: ${WATCHMAN_AUTH_REQUIRED_GROUP:homelab-operators}

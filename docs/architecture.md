@@ -66,7 +66,7 @@ watchman is a Spring Boot service, and the only app that talks to the homelab's 
 - **Gatus,** through Prometheus: live endpoint health and the public status page's checks.
 - **GitHub:** open Renovate PRs, and per-host deploy state.
 
-It polls each source in the background and answers from in-memory caches, so a page load never fans out into a burst of queries. It also owns authorization: every call except the public status endpoints has to carry a valid Authentik token, and watchman decides what that caller may read or do. Operations actions, up to and including a NixOS `test` or `switch`, are requests to watchman, which checks them before running anything.
+It polls each source in the background and answers from in-memory caches, so a page load never fans out into a burst of queries. It also owns authorization. It's a stateless API, with no sessions, cookies or login routes. Every call except the public status endpoints has to carry a valid Authentik access token for operator's application, and the caller must be in the `homelab-operators` group. watchman decides what that caller may read or do. Operations actions, up to and including a NixOS `test` or `switch`, are requests to watchman, which checks them before running anything.
 
 Its API is described by a generated `apps/watchman/openapi.json`. That file is the operator↔watchman contract, and both apps check it in CI.
 
@@ -80,7 +80,7 @@ operator is the web front end, a Leptos app compiled to WASM and served by a thi
   - Open Renovate PRs, and per-host state.
   - Actions.
 
-operator keeps no data of its own. Its server handles the OIDC login and the session, and forwards the user's token on every call to watchman.
+operator keeps no data of its own. Its server handles the OIDC login and the session. It keeps the user's Authentik access and refresh tokens server-side, refreshes them as needed, and forwards the access token on every call to watchman.
 
 ## Requests and logins
 
@@ -90,7 +90,7 @@ operator keeps no data of its own. Its server handles the OIDC login and the ses
    - operator redirects to Authentik and completes the OIDC code flow;
    - it keeps the session server-side;
    - from then on it sends the user's access token to watchman as a bearer token.
-4. watchman verifies the token against Authentik's signing keys and checks the caller's groups before it answers or acts.
+4. watchman verifies the token against Authentik's signing keys (issuer, audience, expiry), and checks the caller is in `homelab-operators` before it answers or acts.
 
 The token is the only identity watchman trusts. operator decides nothing about access, so a bug in the UI can't widen it.
 
