@@ -3,8 +3,9 @@
 Once a month, every machine in the homelab is brought up to date one host at a time, what each one runs is recorded, and the repo gets a monthly release. The steps are in [`checklist.yaml`](checklist.yaml), and each run's results go in [`records/`](records/). The monthly-checklist skill (#817) walks through it, does what it can itself, and asks for the rest. This page is the workflow it follows, and you can follow it by hand too.
 
 ```
-merge Renovate PRs ─► maintenance/<run> branch ─► prepare ─► host by host ─► record ─► PR ─► merge ─► v<run>
-      (main)              (from main)         (flakes, templates)                                     (tag on main)
+on main:    app deps ─► app releases ─► Renovate run ─► infra deps ─► Terraform
+on branch:  maintenance/<run> ─► flakes, templates ─► host by host ─► record ─► PR ─► merge
+on main:    tag v<run>
 ```
 
 ## Runs
@@ -19,20 +20,35 @@ The id names the branch (`maintenance/2027.01.0`), the record (`records/2027.01.
 - **A run can cover a subset:** pick the prepare steps and hosts it includes. The record lists them as its `scope`, and everything else is `out-of-scope`.
 - **Any step can be skipped,** with a reason. The record keeps the difference between `skipped` (you chose not to) and `unavailable` (it couldn't be done, such as a Mac that's away). The full list of results is in `checklist.yaml` (`results`).
 
-## 1. Merge Renovate's PRs
+## 1. On main: dependencies, app releases and Terraform
 
-Renovate opens PRs against `main` for container images, the apps' Go, Gradle and Cargo dependencies, Terraform providers and GitHub Actions. The NixOS flake inputs aren't among them: the maintenance branch updates those. Its [Dependency Dashboard](https://github.com/allan-lewis/allans-home-lab/issues/155) lists everything pending.
+A run starts with the **runway checks**: `just infra all-runway` validates that VMs can be managed.
 
-- **Merge only what CI passed.** A PR whose checks fail stays open, with a comment on why.
-  - Leptos 0.8.20+ breaks operator's build. Lock-file maintenance PRs that pull it in fail CI, and wait for a fix upstream.
-- **Read the release notes of anything major.** Majors are separate PRs. Upgrades that change more than an image tag need care:
-  - immich and authentik: their version also selects the upstream compose file fetched at service start;
-  - Terraform providers: dry-run one host with `just infra all-terraform <host> apply 0` after merging.
-- **Merge them into `main` one at a time,** each with its CI green. Squash or merge commit, as the PR is.
-- **Merging deploys nothing.** The image or version in `infra/` changes on `main`, and the host-by-host switches below deploy it.
-- **Our own apps** (herald, watchman, operator) arrive as Renovate PRs after their releases (see [releasing](../releasing.md)). Deploy watchman before an operator that depends on it.
+Renovate opens PRs against `main` for the apps' Go, Gradle and Cargo dependencies, container images, the compose-driven versions, node_exporter, Terraform providers and GitHub Actions. Its [Dependency Dashboard](https://github.com/allan-lewis/allans-home-lab/issues/155) lists everything pending. The NixOS flake inputs aren't among them: the maintenance branch updates those.
 
-Merge them before creating the maintenance branch, so the branch starts from everything the month deploys.
+**For every PR:**
+- **Merge only what CI passed,** one at a time, into `main`. A PR whose checks fail stays open, with a comment on why. For example, Leptos 0.8.20+ breaks operator's build, so lock-file maintenance PRs that pull it in wait for a fix upstream.
+- **Read the release notes of anything major.** Majors are separate PRs.
+- **Merging deploys nothing.** The host-by-host switches do.
+
+**In this order:**
+
+1. **The apps' dependencies.** These are the PRs touching `apps/`.
+2. **Release each app that changed.** For herald, watchman and operator, check for changes since the app's latest tag: `git rev-list <app>/vX.Y.Z..main -- apps/<app>`. For each app that has changes:
+   - pick the version by [releasing](../releasing.md): dependency updates and fixes are a patch, new features a minor, contract breaks a major;
+   - bump it in a PR (watchman: `build.gradle.kts` plus `just watchman openapi`; operator: `Cargo.toml` and `Cargo.lock`; herald has no version in code), and merge it;
+   - tag `main` with `<app>/vX.Y.Z`, and wait for the publish workflow.
+
+   If watchman and operator both release, watchman goes first.
+3. **Have Renovate pick up the new images.** Tick the re-run checkbox on the Dependency Dashboard, and wait for the bump PRs.
+4. **infra's dependencies:**
+   - **Image pins,** the apps' new versions included. Deploy watchman before an operator that depends on it.
+   - **Compose-driven versions** (authentik, immich). Their version also selects the upstream compose file fetched at service start, so read the release notes.
+   - **node_exporter.**
+   - **Terraform providers.**
+5. **Terraform.** Run `just infra all-terraform-upgrade` to re-initialise the providers, then `just infra all-terraform deneb apply 0` to dry-run a host. Record the provider versions from `infra/shared/terraform/roots/host_provisioning/.terraform.lock.hcl`.
+
+Only then create the maintenance branch, so it starts from every version the run deploys.
 
 ## 2. Create the maintenance branch
 
@@ -49,13 +65,12 @@ Everything the run changes is committed here: the flake bumps, any fix a host ne
 
 ## 3. Prepare (fleet-wide)
 
-In this order, before touching any host:
+On the maintenance branch, in this order, before touching any host:
 
-1. **Runway checks:** `just infra all-runway` validates that VMs can be managed.
-2. **Fleet flake:** `just infra nixos-flake-update` refreshes `infra/nixos/flake.lock`.
-3. **Template flake:** `just infra nixos-template-flake-update` refreshes `infra/nixos/template/flake.lock`. Its nixpkgs should equal the fleet's, so rebuilt VMs start where the fleet is.
-4. **Check every NixOS host builds:** `just infra nixos-check <host>` for each.
-5. **VM artifacts:** the Arch ISO, the NixOS, Arch, Ubuntu and TrueNAS templates, and the TrueNAS boot disk. Then remove what they replace.
+1. **Fleet flake:** `just infra nixos-flake-update` refreshes `infra/nixos/flake.lock`.
+2. **Template flake:** `just infra nixos-template-flake-update` refreshes `infra/nixos/template/flake.lock`. Its nixpkgs should equal the fleet's, so rebuilt VMs start where the fleet is.
+3. **Check every NixOS host builds:** `just infra nixos-check <host>` for each.
+4. **VM artifacts:** the Arch ISO, the NixOS, Arch, Ubuntu and TrueNAS templates, and the TrueNAS boot disk. Then remove what they replace.
 
 Commit the two lock files to the branch.
 
