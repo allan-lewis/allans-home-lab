@@ -77,6 +77,7 @@ just infra nixos-switch <host>    # activate and make it the boot default
 
 - **Who can switch:** bellatrix and deneb can be switched whenever it helps. Every other host is switched on purpose, one at a time, and checked afterwards.
 - **Reboots:** a switch that needs one shows up as `nixos_system_booted_is_current 0`, and in the `NixOSCurrentGenerationNotBooted` alert.
+- **Monthly maintenance** follows its own workflow, with a maintenance branch, host by host, ending in a repo-wide release. See [maintenance](maintenance/README.md).
 - **More:** [infra/docs/nixos.md](../infra/docs/nixos.md) covers provisioning VMs, bringing up bare metal, secrets and keeping `flake.lock` fresh.
 
 ## Secrets

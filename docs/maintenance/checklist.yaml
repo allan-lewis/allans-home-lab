@@ -1,0 +1,291 @@
+# The monthly maintenance checklist. docs/maintenance/README.md explains the
+# workflow; the monthly-checklist skill (#817) runs it and writes the month's
+# record to docs/maintenance/records/<month>.yaml.
+#
+# Shape: fleet-wide `prepare` steps, then every machine one at a time
+# (`hosts`, in order), then `devices`, then `finish`. A host's steps are its
+# platform's defaults plus any `extra` steps; each step's definition is in
+# `steps`.
+#
+# Each step says how it's done:
+#   how: auto     the skill does it, and records the result
+#   how: guided   the skill runs or walks you through it, and you confirm
+#   how: manual   only you can do it; the skill asks, and records your answer
+# approval: true means a switch or reboot that needs your explicit go-ahead
+# (every host except bellatrix and deneb; see docs/development.md).
+#
+# Every step can be skipped. The record notes which, and why (see `results`).
+# A run can also cover only some prepare steps and hosts (its `scope`).
+
+schema: 1
+
+# {run} identifies a run: {yyyy}.{mm}.{n}, e.g. 2027.01.0. {n} is the run's
+# number within that month, starting at 0, so a second run in January is
+# 2027.01.1. Most months have one run; extra runs can cover any subset.
+run:
+  id: "{yyyy}.{mm}.{n}"
+  branch: maintenance/{run}
+  record: docs/maintenance/records/{run}.yaml
+  tag: v{run}
+
+# What a step's `result` can be, in a record.
+results:
+  ok: done, and it worked (also pass, for checks)
+  failed: done, and it didn't work; say what in notes
+  not-needed: nothing to do, e.g. no reboot pending, or no managed directories
+  skipped: you chose not to do it this time; `reason` is required
+  unavailable: it couldn't be done now, e.g. the Mac is off or away; `reason` is required
+  deferred: postponed until after the release (bellatrix's reboot and cleaning)
+  out-of-scope: this run didn't include the step or its host
+
+# Fleet-wide, in order, before touching any host.
+prepare:
+  - id: runway
+    title: Runway checks
+    how: auto
+    run: just infra all-runway
+    records: [result]
+  - id: renovate
+    title: Merge Renovate's PRs into main
+    how: guided
+    notes: >-
+      Follow "Merging Renovate PRs" in docs/maintenance/README.md. Merging
+      deploys nothing; the host-by-host switches below do.
+  - id: branch
+    title: Create the maintenance branch from the updated main
+    how: auto
+    run: git switch main && git pull && git switch -c maintenance/{run}
+  - id: flake-fleet
+    title: Update the fleet flake (infra/nixos/flake.lock)
+    how: auto
+    run: just infra nixos-flake-update
+    records: [nixpkgs_rev, home_manager_rev, sops_nix_rev]
+  - id: flake-template
+    title: Update the VM template flake (infra/nixos/template/flake.lock)
+    how: auto
+    run: just infra nixos-template-flake-update
+    check: its nixpkgs revision equals the fleet flake's
+    records: [nixpkgs_rev]
+  - id: nixos-check
+    title: Check every NixOS host builds
+    how: auto
+    run: just infra nixos-check <host>   # for every platform=nixos host
+  - id: vm-artifacts
+    title: Refresh the VM artifacts on Proxmox
+    how: guided
+    items:
+      - { id: arch-iso, run: just infra arch-iso }
+      - { id: nixos-template, run: just infra nixos-vm-template }
+      - { id: arch-template, run: just infra arch-vm-template }
+      - { id: ubuntu-template, run: just infra ubuntu-vm-template }
+      - { id: truenas-boot-disk, run: "just infra truenas-boot-disk-capture <vmid>" }
+      - { id: truenas-template, run: just infra truenas-vm-template }
+      - { id: cleanup, notes: remove superseded templates, ISOs and captured disks }
+
+# Every machine, one at a time, in this order. Each must also be in
+# infra/inventory/hosts/ (the skill checks both ways).
+#
+# 1. The storage window: sirius (the hypervisor) and polaris (the NAS, a VM on
+#    sirius) come first, because antares and regulus mount polaris over NFS.
+#    See `storage_window` for the shut-down and start-up around them.
+# 2. The rest of the lab, from the sandboxes (deneb proves the month's flake)
+#    to the most central (castor), then the appliances and workstations.
+# 3. bellatrix last: it hosts the session guiding the month, so its reboot and
+#    cleaning wait until after the release (`deferred`).
+hosts:
+  - name: sirius             # rebooting it restarts every VM, polaris included
+    window: storage
+  - name: polaris            # after sirius, so it only reboots once
+    window: storage
+    extra: [config-export, local-backups, remote-backups]
+  - name: deneb              # proves the month's flake before any other NixOS host
+  - name: altair
+  - name: vega
+  - name: capella
+  - name: regulus
+  - name: antares
+    extra: [photos-to-immich]
+  - name: pollux
+  - name: castor             # Traefik, Authentik, Prometheus: last of the NixOS servers
+    extra: [vaultwarden-backup]
+  - name: procyon
+    extra: [config-export]
+  - name: canopus
+  - name: rigel
+    extra: [config-export]
+  - name: arcturus
+  - name: gan
+    extra: [time-machine, quicken]
+  - name: tak
+    extra: [time-machine]
+  - name: christine
+  - name: bellatrix          # hosts the session: last, and its reboot and cleaning wait
+    deferred: [reboot, clean]
+
+# Wraps the hosts with `window: storage`. Only needed when one of them will be
+# rebooted or stopped (an OS upgrade, a reboot); if neither will be, skip it.
+storage_window:
+  before:
+    - title: Shut down the NFS clients of polaris
+      how: guided
+      approval: true
+      hosts: [antares, regulus]
+  after:
+    - title: Confirm polaris is back, with its pools imported and NFS exports up
+      how: guided
+    - title: Start antares and regulus again, and check their NFS mounts
+      how: guided
+      approval: true
+      hosts: [antares, regulus]
+
+# Not in the inventory: personal devices with no role in the homelab's services.
+devices:
+  - { name: "Allan's iPad Pro", steps: [os-upgrade, versions, clean] }
+  - { name: "Allan's iPhone", steps: [os-upgrade, versions, clean] }
+
+# Default steps per platform/variant (from each host's inventory entry).
+platforms:
+  nixos:
+    default: [backup-to-polaris, switch, reboot, versions, clean]
+    sandbox: [backup-to-polaris, rebuild, switch, versions]   # role = tinker (deneb)
+  linux:
+    sandbox: [rebuild, converge, versions]        # altair, vega
+  appliance:
+    truenas: [os-upgrade, tailscale-upgrade, reboot, versions, clean]
+    haos: [os-upgrade, core-upgrade, reboot, versions, clean]
+    adm: [os-upgrade, reboot, versions, clean]
+    batocera: [os-upgrade, reboot, versions, clean]
+  hypervisor:
+    proxmox: [os-upgrade, reboot, versions, clean]
+  workstation:
+    macos: [os-upgrade, reboot, versions, clean]
+    windows: [os-upgrade, reboot, versions, clean]
+
+steps:
+  backup-to-polaris:
+    title: Confirm the host's backups on polaris are fresh, before switching
+    how: auto
+    applies: >-
+      NixOS hosts with at least one managed directory that backs up
+      (homelab.managedDirectories.entries.<name>.backup). Hosts without any,
+      such as bellatrix and deneb today, record not-needed.
+    run: >-
+      ssh allan@polaris.ip.allanshomelab.com
+      'cd /mnt/pool1/allans-home-lab/backups-automated/<host> && ~/.scripts/recent-files.sh'
+    check: >-
+      The newest file is from the host's latest hourly managed-state run
+      (within the last hour). If it isn't, start the backup on the host:
+      homelab-task-postgres-db-backup.service first where it exists (antares,
+      castor), then homelab-task-managed-state.service. Wait for them, check
+      they succeeded, and run the script again.
+    records: [newest]
+  switch:
+    title: Switch to the maintenance branch's configuration
+    how: guided
+    run: just infra nixos-switch <host>
+    approval: true
+  rebuild:
+    title: Rebuild from the fresh template
+    how: guided
+    approval: true
+  converge:
+    title: Converge with Ansible
+    how: guided
+    run: just infra linux-converge "" <host>
+  reboot:
+    title: Reboot if needed, and confirm it came back
+    how: guided
+    check: for NixOS, herald's nixos_system_booted_is_current == 1 afterwards
+    approval: true
+  versions:
+    title: Record what's running
+    how: auto
+    notes: >-
+      NixOS: from the switched configuration, after confirming the host's
+      /run/current-system equals it. Other platforms: their API or CLI where
+      there is one, otherwise ask. Recorded per host; see "Records" in
+      docs/maintenance/README.md.
+  clean:
+    title: Physically clean it (dust, vents, fans)
+    how: manual
+  os-upgrade:
+    title: Upgrade the OS
+    how: guided
+    approval: true
+    records: [from, to]
+  core-upgrade:
+    title: Upgrade Home Assistant Core
+    how: guided
+    records: [from, to]
+  tailscale-upgrade:
+    title: Upgrade the Tailscale app
+    how: guided
+    records: [from, to]
+  config-export:
+    title: Export the configuration backup
+    how: guided
+  local-backups:
+    title: polaris's rsync push to canopus succeeded recently
+    how: auto
+    run: >-
+      ssh allan@polaris.ip.allanshomelab.com 'sudo -n midclt call rsynctask.query'
+    check: >-
+      Every enabled rsync task (today: /mnt/pool1 to canopus, daily at 09:10,
+      taking about 5h) has job.state SUCCESS, and job.time_finished is within
+      its schedule's interval plus 12h (36h for a daily task). If not, show
+      the job's error and ask.
+    records: [task, finished]
+  remote-backups:
+    title: polaris's replication to rigel succeeded recently
+    how: auto
+    run: >-
+      ssh allan@polaris.ip.allanshomelab.com 'sudo -n midclt call replication.query'
+    check: >-
+      Every enabled replication task (today: pool0, after its weekly Saturday
+      snapshot; pool1, after its daily 04:05 snapshot) has state.state
+      FINISHED, and state.datetime is within its periodic snapshot task's
+      interval plus 12h: 36h for pool1, 7.5 days for pool0. If not, show the
+      error and ask.
+    records: [task, finished]
+  photos-to-immich:
+    title: Photos uploaded to Immich
+    how: manual
+  vaultwarden-backup:
+    title: Vaultwarden export
+    how: manual
+  time-machine:
+    title: Time Machine backup is current
+    how: auto
+    run: >-
+      ssh allan@polaris.ip.allanshomelab.com
+      'find /mnt/pool1/timemachine/allan/<host>.sparsebundle -type f -printf "%T@\\n" | sort -n | tail -1'
+    check: >-
+      The newest file in the host's bundle on polaris's Time Machine share is
+      within the last 24h. If not, ask for a backup to be run on the Mac
+      (Time Machine > Back Up Now), then check again. If it can't run right
+      now, record unavailable with the reason and the bundle's age, rather
+      than failed: the Mac is off (gan while you're away), or it's away from
+      home (tak can't back up over the VPN).
+    records: [newest]
+  quicken:
+    title: Quicken backup
+    how: manual
+
+# After the last host.
+finish:
+  - id: record
+    title: Commit the month's record to the maintenance branch
+    how: auto
+  - id: pr
+    title: Open the maintenance PR (record and config changes) and merge it
+    how: guided
+  - id: release
+    title: Tag main as the monthly release, and publish its GitHub release
+    how: guided
+    run: git tag -a v{run} && git push origin v{run} && gh release create v{run} --generate-notes
+  - id: deferred
+    title: bellatrix's deferred steps (reboot if needed, cleaning), once the session is done
+    how: manual
+    notes: >-
+      They're recorded as `deferred` in this run's record. The next run's
+      record notes when they were done.
