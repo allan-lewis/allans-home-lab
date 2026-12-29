@@ -31,7 +31,10 @@ prepare:
       pin the published digests
     prs: 827 (herald 1.0.1), 828 (operator 1.0.4)
   infra-deps:
-    result: null
+    result: ok
+    date: '2026-12-29'
+    merged: 824, 811, 797, 704, 827, 828
+    left_open: '758 (immich v4: major; release notes and compose diff first, in #785)'
   terraform:
     result: ok
     date: '2026-12-29'
