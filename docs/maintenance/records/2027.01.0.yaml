@@ -25,7 +25,11 @@ prepare:
     watchman: not-needed (no changes since 1.1.0)
     operator: 1.0.3 -> 1.0.4
   renovate-run:
-    result: null
+    result: ok
+    date: '2026-12-29'
+    notes: Took several Renovate runs after the tags were published (Docker tag-list caching); both PRs
+      pin the published digests
+    prs: 827 (herald 1.0.1), 828 (operator 1.0.4)
   infra-deps:
     result: null
   terraform:
