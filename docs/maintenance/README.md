@@ -68,7 +68,7 @@ The order is in `checklist.yaml`, in three parts:
    - then the appliances and the workstations.
 3. **bellatrix last.** It hosts the session guiding the month. Its backups, switch and versions happen in-session, but its **reboot and cleaning wait until after the release**, and are recorded as `deferred`.
 
-A host's steps depend on its platform: a NixOS host's backups are checked, it's switched, rebooted if needed, its versions recorded, and it's cleaned. Some hosts have extra steps, such as polaris's replication or gan's Time Machine and Quicken.
+A host's steps depend on its platform. Before a NixOS host is switched, its backups on polaris are confirmed fresh: `~/.scripts/recent-files.sh`, run in `backups-automated/<host>` on polaris (as `allan@polaris.ip.allanshomelab.com`), lists the newest files, which should be from the last hourly managed-state run. If they aren't, a backup is started on the host and the check repeated. A switch can restore managed state, so a fresh copy has to exist first. Then it's switched, rebooted if needed, its versions recorded, and it's cleaned. Some hosts have extra steps, such as polaris's replication or gan's Time Machine and Quicken.
 
 - **Switches and reboots need your go-ahead,** except on bellatrix and deneb ([development](../development.md#deploying)).
 - **Hosts switch from the maintenance branch** (`just infra nixos-switch <host>` on the branch). A NixOS host's versions are recorded once its `/run/current-system` equals what the branch evaluates to.

@@ -130,8 +130,8 @@ devices:
 # Default steps per platform/variant (from each host's inventory entry).
 platforms:
   nixos:
-    default: [backups, switch, reboot, versions, clean]
-    sandbox: [rebuild, switch, versions]          # role = tinker (deneb)
+    default: [backup-to-polaris, switch, reboot, versions, clean]
+    sandbox: [backup-to-polaris, rebuild, switch, versions]   # role = tinker (deneb)
   linux:
     sandbox: [rebuild, converge, versions]        # altair, vega
   appliance:
@@ -146,10 +146,23 @@ platforms:
     windows: [os-upgrade, reboot, versions, clean]
 
 steps:
-  backups:
-    title: Recent backups succeeded
+  backup-to-polaris:
+    title: Confirm the host's backups on polaris are fresh, before switching
     how: auto
-    check: homelab_task_last_success_unix for the host's backup tasks is within their allowed age
+    applies: >-
+      NixOS hosts with at least one managed directory that backs up
+      (homelab.managedDirectories.entries.<name>.backup). Hosts without any,
+      such as bellatrix and deneb today, record not-needed.
+    run: >-
+      ssh allan@polaris.ip.allanshomelab.com
+      'cd /mnt/pool1/allans-home-lab/backups-automated/<host> && ~/.scripts/recent-files.sh'
+    check: >-
+      The newest file is from the host's latest hourly managed-state run
+      (within the last hour). If it isn't, start the backup on the host:
+      homelab-task-postgres-db-backup.service first where it exists (antares,
+      castor), then homelab-task-managed-state.service. Wait for them, check
+      they succeeded, and run the script again.
+    records: [newest]
   switch:
     title: Switch to the maintenance branch's configuration
     how: guided
