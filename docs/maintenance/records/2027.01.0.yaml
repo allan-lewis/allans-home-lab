@@ -18,7 +18,12 @@ prepare:
       passes). #777 checked on bellatrix: frontend builds, UI clicked through.'
     merged: 750,773,775,777
   app-releases:
-    result: null
+    result: ok
+    date: '2026-12-29'
+    notes: 'operator bump PR #825; tags herald/v1.0.1 and operator/v1.0.4 on 27140e2b; both images published'
+    herald: 1.0.0 -> 1.0.1
+    watchman: not-needed (no changes since 1.1.0)
+    operator: 1.0.3 -> 1.0.4
   renovate-run:
     result: null
   infra-deps:
