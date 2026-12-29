@@ -7,7 +7,9 @@ finished: null
 scope: all
 prepare:
   runway:
-    result: null
+    result: ok
+    date: '2026-12-29'
+    summary: all checks passed, 0 warn, 0 fail; local-lvm 82.86% free
   app-deps:
     result: null
   app-releases:
