@@ -26,6 +26,8 @@ just linux-converge "<tags>" "<host>" # Ansible converge of legacy Linux hosts
 
 **Inventory is the source of truth.** Each host is `inventory/hosts/<host>.toml`, validated against `inventory/schemas/host.schema.json`. `shared/scripts/render-inventory.py` renders tool-specific JSON into `.build/inventory/{terraform,ansible,proxmox}/` (gitignored). Tools consume that derived state rather than owning host config.
 
+**Unmanaged hosts are listed too.** Machines this repo doesn't provision or configure are in the inventory so it covers every machine, for the monthly checklist (#817) among other things. That covers the Proxmox hypervisor, the HAOS, TrueNAS, ADM and Batocera boxes, and the workstations. They use `platform = "hypervisor"` or `"workstation"` (or `"appliance"` with a variant), `provisioner = "none"` and `converger = "manual"`. That keeps them out of Terraform, Ansible and the NixOS flake: the renderer only emits Terraform/Proxmox JSON for `provisioner = "terraform"` and Ansible inventory for `converger = "ansible"`. They carry no IPs (DNS is the source) and no `resources`, which the schema only requires for Terraform-provisioned hosts.
+
 The repo separates three questions:
 - Inventory: what is this host?
 - Terraform (`shared/terraform/`, Proxmox): does the VM exist?

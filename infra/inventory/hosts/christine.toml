@@ -1,0 +1,23 @@
+# Not managed by this repo: listed so the inventory covers every machine (e.g. for
+# the monthly checklist). provisioner = "none" and converger = "manual" keep it out
+# of Terraform, Ansible and NixOS. Its address comes from DNS (<host>.ip.allanshomelab.com).
+name = "christine"
+hostname = "christine"
+
+platform = "workstation"
+variant = "windows"
+
+role = "daily-driver"
+description = "Windows 11 daily driver"
+
+groups = []
+
+[management]
+provisioner = "none"
+converger = "manual"
+
+[runtime]
+kind = "baremetal"
+
+[network]
+mode = "dhcp"
