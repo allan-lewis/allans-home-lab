@@ -81,8 +81,9 @@ prepare:
     notes: >-
       Image pins (the apps' new versions included), the compose-driven
       versions (authentik, immich: their compose file changes too, so read
-      the release notes), node_exporter and the Terraform providers. CI
-      green, majors read. Merging deploys nothing; the host-by-host
+      the release notes), node_exporter, the Terraform providers, and GitHub
+      Actions and workflow updates that aren't specific to one app (e.g.
+      maintenance.yml). CI green, majors read. Merging deploys nothing; the host-by-host
       switches do.
   - id: terraform
     title: Re-initialise the Terraform providers, and dry-run a host

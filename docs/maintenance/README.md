@@ -39,7 +39,7 @@ Renovate opens PRs against `main` for the apps' Go, Gradle and Cargo dependencie
 
 **In this order:**
 
-1. **The apps' dependencies.** These are the PRs touching `apps/`.
+1. **The apps' dependencies.** These are the PRs touching `apps/`, plus each app's own workflow (`herald.yml`, `watchman.yml`, `operator.yml`).
 2. **Release each app that changed.** For herald, watchman and operator, check for changes since the app's latest tag: `git rev-list <app>/vX.Y.Z..main -- apps/<app>`. For each app that has changes:
    - pick the version by [releasing](../releasing.md): dependency updates and fixes are a patch, new features a minor, contract breaks a major;
    - bump it in a PR (watchman: `build.gradle.kts` plus `just watchman openapi`; operator: `Cargo.toml` and `Cargo.lock`; herald has no version in code), and merge it;
@@ -52,6 +52,7 @@ Renovate opens PRs against `main` for the apps' Go, Gradle and Cargo dependencie
    - **Compose-driven versions** (authentik, immich). Their version also selects the upstream compose file fetched at service start, so read the release notes.
    - **node_exporter.**
    - **Terraform providers.**
+   - **Repo-level GitHub Actions and workflows,** the ones not specific to one app, such as `maintenance.yml`. Each app's own workflow goes with its dependencies in step 1.
 5. **Terraform.** Run `just infra all-terraform-upgrade` to re-initialise the providers, then `just infra all-terraform deneb apply 0` to dry-run a host. Record the provider versions from `infra/shared/terraform/roots/host_provisioning/.terraform.lock.hcl`.
 
 Only then create the maintenance branch, so it starts from every version the run deploys.
