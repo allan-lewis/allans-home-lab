@@ -18,6 +18,12 @@ The id names the branch (`maintenance/2027.01.0`), the record (`records/2027.01.
 
 - **Most months have one full run.** You can run again whenever it's needed, for example to patch one host or redo a step. A second run in January is `2027.01.1`, with its own branch, record and tag.
 - **A run can cover a subset:** pick the prepare steps and hosts it includes. The record lists them as its `scope`, and everything else is `out-of-scope`.
+- **A run stays open until you call it done.** Until then:
+  - any step can be done again;
+  - a skipped or unavailable step can be done later;
+  - a step outside the scope can be brought in.
+
+  Earlier results are kept in the step's `history`. Once a run is closed, more work is a new run.
 - **Any step can be skipped,** with a reason. The record keeps the difference between `skipped` (you chose not to) and `unavailable` (it couldn't be done, such as a Mac that's away). The full list of results is in `checklist.yaml` (`results`).
 
 ## 1. On main: dependencies, app releases and Terraform
@@ -120,6 +126,23 @@ A host's steps depend on its platform. Before a NixOS host is switched, its back
 4. **Then bellatrix's deferred steps:** reboot it if it needs one, and clean it. The next run's record notes when they were done.
 
 These repo-wide tags never clash with the apps' own `<app>/vX.Y.Z` tags.
+
+## The skill and its helper
+
+The `monthly-checklist` skill (`.claude/skills/monthly-checklist/`) guides a run. Everything it records goes through its helper, which you can also run yourself:
+
+```bash
+uv run -q --with pyyaml python3 .claude/skills/monthly-checklist/scripts/maint.py <command>
+```
+
+| Command | What it does |
+|---|---|
+| `validate` | Checks the checklist against the inventory. CI runs it too. |
+| `next-id`, `start`, `status` | Pick a run's id, create its record, see what's left. |
+| `set` | Record a step's result, keeping any earlier one. |
+| `versions`, `set-versions` | Record what a host runs. |
+| `close` | Close a run. It refuses while steps are open. |
+| `history <host> [--package <name>]` | A host's versions across every run. |
 
 ## Records
 
