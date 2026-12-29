@@ -126,9 +126,17 @@ hosts:
   vega:
     steps:
       rebuild:
-        result: null
+        result: ok
+        date: '2026-12-29'
+        notes: 'destroy plan checked first (only VM 107, vega); destroy 1, then apply 1 (plan: 1 to add,
+          clone of 111)'
+        old_vmid: '107'
+        new_vmid: '102'
+        template: 111 (arch-20261229)
       converge:
-        result: null
+        result: ok
+        date: '2026-12-29'
+        recap: ok 63, changed 32, failed 0, unreachable 0
       versions:
         result: null
     versions: {}
