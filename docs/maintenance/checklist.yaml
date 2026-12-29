@@ -45,16 +45,60 @@ prepare:
     how: auto
     run: just infra all-runway
     records: [result]
-  - id: renovate
-    title: Merge Renovate's PRs into main
+  - id: app-deps
+    title: Merge Renovate's PRs for the apps (herald, watchman, operator)
     how: guided
     notes: >-
-      Follow "Merging Renovate PRs" in docs/maintenance/README.md. Merging
-      deploys nothing; the host-by-host switches below do.
+      PRs touching apps/ (Go, Gradle and Cargo dependencies, lock-file
+      maintenance, and the apps' GitHub Actions). One at a time, CI green,
+      majors' release notes read. A PR whose CI fails stays open, with a
+      comment (e.g. Leptos 0.8.20+ breaks operator's build).
+  - id: app-releases
+    title: Release each app that has unreleased changes
+    how: guided
+    for_each: [herald, watchman, operator]
+    check: >-
+      Changes under apps/<app> since its latest <app>/vX.Y.Z tag
+      (git rev-list <tag>..main -- apps/<app>). None means not-needed.
+    notes: >-
+      Pick the version by docs/releasing.md: dependency updates and fixes
+      are a patch, new features a minor, contract breaks a major. Bump it
+      in a PR (watchman: build.gradle.kts plus `just watchman openapi`;
+      operator: Cargo.toml and Cargo.lock; herald has no version in code),
+      merge, tag main with <app>/vX.Y.Z, and wait for the publish workflow.
+      If watchman and operator both release, watchman goes first.
+    records: [from, to]
+  - id: renovate-run
+    title: Have Renovate pick up the new app images
+    how: guided
+    notes: >-
+      Only after an app release. Tick "Check this box to trigger a request
+      for Renovate to run again" on the Dependency Dashboard (#155), and
+      wait for the image bump PRs for the new versions.
+  - id: infra-deps
+    title: Merge Renovate's PRs for infra/
+    how: guided
+    notes: >-
+      Image pins (the apps' new versions included), the compose-driven
+      versions (authentik, immich: their compose file changes too, so read
+      the release notes), node_exporter and the Terraform providers. CI
+      green, majors read. Merging deploys nothing; the host-by-host
+      switches do.
+  - id: terraform
+    title: Re-initialise the Terraform providers, and dry-run a host
+    how: guided
+    run: just infra all-terraform-upgrade && just infra all-terraform deneb apply 0
+    check: >-
+      The dry run shows no unexpected changes. Record the providers'
+      versions from infra/shared/terraform/roots/host_provisioning/.terraform.lock.hcl.
+    records: [providers]
   - id: branch
     title: Create the maintenance branch from the updated main
     how: auto
     run: git switch main && git pull && git switch -c maintenance/{run}
+    notes: >-
+      Created after everything above has merged, so the branch starts from
+      every version the run deploys.
   - id: flake-fleet
     title: Update the fleet flake (infra/nixos/flake.lock)
     how: auto
