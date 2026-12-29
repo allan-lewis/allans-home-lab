@@ -138,8 +138,15 @@ hosts:
         date: '2026-12-29'
         recap: ok 63, changed 32, failed 0, unreachable 0
       versions:
-        result: null
-    versions: {}
+        result: ok
+        date: '2026-12-29'
+        notes: read over SSH after replacing vega's rebuilt host key in bellatrix's known_hosts (new ED25519
+          key SHA256:qmf6edOC..., the one the rebuilt VM presented)
+    versions:
+      os: Arch Linux
+      kernel: 7.3.11-arch1-2
+      packages:
+        homelab-herald: 1.0.1
   capella:
     steps:
       backup-to-polaris:
