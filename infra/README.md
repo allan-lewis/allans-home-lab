@@ -4,7 +4,7 @@ The homelab's infrastructure: NixOS hosts, appliance VMs and sandbox VMs, all ge
 
 ## Principles
 
-- **The inventory is the source of truth.** Every host is a TOML file in [`inventory/hosts/`](inventory/hosts/), validated against [`inventory/schemas/host.schema.json`](inventory/schemas/host.schema.json). Terraform, Ansible and the NixOS flake all consume state derived from it, and none of them owns a host's definition.
+- **The inventory is the source of truth.** Every host, managed or not, is a TOML file in [`inventory/hosts/`](inventory/hosts/), validated against [`inventory/schemas/host.schema.json`](inventory/schemas/host.schema.json). Unmanaged machines (the hypervisor, appliances, workstations) use `provisioner = "none"` and `converger = "manual"`, so no tool acts on them. Terraform, Ansible and the NixOS flake all consume state derived from it, and none of them owns a host's definition.
 - **Rebuild over repair.** Hosts are rebuilt from the inventory and the flake rather than patched by hand. A drifted host is a reason to rebuild it.
 - **Separate layers.** Each layer has one tool and its own folder:
   - Terraform manages the VM: disks and networking;

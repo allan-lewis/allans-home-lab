@@ -14,7 +14,6 @@
     "groups",
     "management",
     "runtime",
-    "resources",
     "network"
   ],
   "properties": {
@@ -31,7 +30,9 @@
       "enum": [
         "nixos",
         "linux",
-        "appliance"
+        "appliance",
+        "hypervisor",
+        "workstation"
       ]
     },
     "variant": {
@@ -220,19 +221,10 @@
     "resources": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "cpu",
-        "memory_mb",
-        "disk_gb"
-      ],
       "properties": {
         "cpu": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "cores",
-            "sockets"
-          ],
           "properties": {
             "cores": {
               "type": "integer",
@@ -396,6 +388,9 @@
     {
       "if": {
         "properties": {
+          "platform": {
+            "const": "nixos"
+          },
           "runtime": {
             "properties": {
               "kind": {
@@ -408,6 +403,7 @@
           }
         },
         "required": [
+          "platform",
           "runtime"
         ]
       },
@@ -427,6 +423,47 @@
               "required": [
                 "interface"
               ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "management": {
+            "properties": {
+              "provisioner": {
+                "const": "terraform"
+              }
+            },
+            "required": [
+              "provisioner"
+            ]
+          }
+        },
+        "required": [
+          "management"
+        ]
+      },
+      "then": {
+        "required": [
+          "resources"
+        ],
+        "properties": {
+          "resources": {
+            "required": [
+              "cpu",
+              "memory_mb",
+              "disk_gb"
+            ],
+            "properties": {
+              "cpu": {
+                "required": [
+                  "cores",
+                  "sockets"
+                ]
+              }
             }
           }
         }
