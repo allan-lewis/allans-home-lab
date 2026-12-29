@@ -56,15 +56,17 @@ Renovate opens PRs against `main` for the apps' Go, Gradle and Cargo dependencie
 
 Only then create the maintenance branch, so it starts from every version the run deploys.
 
-## 2. Create the maintenance branch
+## 2. The maintenance branch
+
+**At the start of the run,** `maint.py start <run>` creates `maintenance/<run>` from `origin/main`, commits the new record to it and pushes it. So the run can be picked up again from day one, from any session or checkout.
+
+**After step 1** (once everything on `main` has merged), rebase the branch onto the updated `main`. Until then it holds only record commits, so it's trivial:
 
 ```bash
-git switch main && git pull
-git switch -c maintenance/<run>
-git push -u origin maintenance/<run>
+git fetch origin && git rebase origin/main && git push --force-with-lease
 ```
 
-Everything the run changes is committed here: the flake bumps, any fix a host needs during operations, and the run's record. Hosts are switched from this branch, and it merges into `main` at the end. Until then:
+The branch then starts from every version the run deploys. Everything else the run changes is committed here too: the flake bumps, any fix a host needs during operations, and every update to the record. Hosts are switched from this branch, and it merges into `main` at the end. Until then:
 
 - **Don't merge other `infra/` PRs into `main`** mid-month. If one must go in, rebase the branch onto `main`, and re-switch the hosts already done.
 - **App PRs** (`apps/…`) can merge any time, because they deploy only through a release and a Renovate bump.
@@ -138,7 +140,9 @@ uv run -q --with pyyaml python3 .claude/skills/monthly-checklist/scripts/maint.p
 | Command | What it does |
 |---|---|
 | `validate` | Checks the checklist against the inventory. CI runs it too. |
-| `next-id`, `start`, `status` | Pick a run's id, create its record, see what's left. |
+| `find` | Find open runs, in this checkout and on `origin/maintenance/*`: what to resume. |
+| `next-id`, `start`, `status` | Pick a run's id; create its branch and record, then commit and push them; see what's left. |
+| `save` | Commit and push the record on the run's branch. |
 | `set` | Record a step's result, keeping any earlier one. |
 | `versions`, `set-versions` | Record what a host runs. |
 | `close` | Close a run. It refuses while steps are open. |

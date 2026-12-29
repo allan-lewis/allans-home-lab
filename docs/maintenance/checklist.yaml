@@ -93,12 +93,15 @@ prepare:
       versions from infra/shared/terraform/roots/host_provisioning/.terraform.lock.hcl.
     records: [providers]
   - id: branch
-    title: Create the maintenance branch from the updated main
+    title: Rebase the maintenance branch onto the updated main
     how: auto
-    run: git switch main && git pull && git switch -c maintenance/{run}
+    run: git fetch origin && git rebase origin/main && git push --force-with-lease
     notes: >-
-      Created after everything above has merged, so the branch starts from
-      every version the run deploys.
+      maintenance/{run} already exists: `start` creates it from main and
+      commits the record, so the run can be resumed from day one. Until
+      here it holds only record commits, so this rebase is trivial, and the
+      branch then starts from every version the run deploys. A forced push
+      is fine: nobody else builds on it.
   - id: flake-fleet
     title: Update the fleet flake (infra/nixos/flake.lock)
     how: auto

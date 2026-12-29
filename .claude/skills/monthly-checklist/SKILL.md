@@ -14,7 +14,9 @@ Every result goes into `docs/maintenance/records/<run>.yaml` through the helper,
 ```bash
 M() { uv run -q --with pyyaml python3 .claude/skills/monthly-checklist/scripts/maint.py "$@"; }
 M validate                      # first, every session: checklist vs inventory
+M find                          # open runs, here and on origin/maintenance/*: what to resume
 M status <run>                  # where the run stands, and the next open step
+M save <run> -m "…"             # commit and push the record on the run's branch
 M set <run> <step> <result> [--reason "…"] [--notes "…"] [--field k=v]
 M versions <run> <nixos-host>   # after its switch: reads versions from its configuration
 M set-versions <run> <host> os="macOS 15.3" pkg.<name>=<version>
@@ -30,12 +32,12 @@ Keep the difference between them exact.
 ## Starting or resuming
 
 1. Run `M validate`. If it fails, stop and fix the checklist or inventory first, in a normal PR.
-2. **Is a run already open?** Look in `docs/maintenance/records/` for a record with `status: open`.
-   - **If there is one,** resume it: `M status <run>`, then check out its branch (`maintenance/<run>`).
-   - **Otherwise,** propose the id from `M next-id`, plus the scope: everything, or the hosts and prepare steps the user wants. Start it with `M start <run> [--hosts …] [--prepare …] [--devices]` once they agree.
+2. **Is a run already open?** Run `M find`. It looks in this checkout and on every `origin/maintenance/*` branch, so it works from any checkout and after any gap.
+   - **If there is one,** resume it: `git switch maintenance/<run>` (and `git pull`), then `M status <run>`. Days or weeks may have passed, so recheck anything time-sensitive before relying on an earlier result. That means backups, reboot state, and anything the user changed in the meantime.
+   - **Otherwise,** propose the id from `M next-id`, plus the scope: everything, or the hosts and prepare steps the user wants. Once they agree, run `M start <run> [--hosts …] [--prepare …] [--devices]`. That creates `maintenance/<run>` from `origin/main`, commits the record and pushes it, so the run can be resumed from the first day. The checkout must be clean.
 3. **Say what's next:** the next open step, and what it involves.
 
-The prepare steps from `app-deps` to `terraform` happen on `main`. Commit the new record to the maintenance branch once `prepare.branch` has created it, and push the branch.
+**The prepare steps from `app-deps` to `terraform` change `main`, through their own PRs.** Make each change on a new branch from `origin/main` (for example an app's version bump), never on the maintenance branch. The user merges it. Then switch back to `maintenance/<run>` to record the result. When those steps are done, `prepare.branch` rebases the maintenance branch onto the updated `main`.
 
 ## Each step
 
@@ -58,7 +60,7 @@ Go in run order (`M status` shows it), one step at a time. For each one:
 - **polaris:** SSH to it as `allan@polaris.ip.allanshomelab.com`. Use `sudo -n midclt call …` for TrueNAS's API.
 - **Other hosts:** `<host>.ip.allanshomelab.com`. Use the bare `castor`/`pollux` only where they already resolve.
 - **One host at a time.** Finish a host (or leave it with open steps the user chose) before moving on.
-- **Commit and push the record** after each host, on the maintenance branch, with a short message like `Maintenance <run>: castor`.
+- **Save the record often:** `M save <run> -m "Maintenance <run>: <what>"` after each host, after each prepare step, and whenever the user stops. A session can end at any time, so anything unsaved can be lost.
 
 ### Steps with specific procedures
 
@@ -97,8 +99,8 @@ A step outside the run's scope needs `--bring-into-scope`, which brings in its w
 Only the user decides that a run is done. Leave steps open, and keep offering to redo or catch up, until they say so. When they do:
 
 1. **Settle the open steps:** walk through any that are still open, each needing a result. `M close` refuses otherwise.
-2. **Record and open the PR:** record `finish.record` as `ok`, and commit and push the record. Open the PR, `Maintenance <run>`, listing the run's highlights: what was updated, anything skipped or failed, and the versions that changed. Record `finish.pr ok --field pr=<number>`.
-3. **Mark the post-merge steps deferred:** `finish.release` and `finish.deferred`, plus bellatrix's reboot and cleaning, are `deferred` with a reason. They happen after the merge. Then `M close <run>`, and commit and push.
+2. **Record and open the PR:** record `finish.record` as `ok`, then `M save`. Open the PR, `Maintenance <run>`, listing the run's highlights: what was updated, anything skipped or failed, and the versions that changed. Record `finish.pr ok --field pr=<number>`.
+3. **Mark the post-merge steps deferred:** `finish.release` and `finish.deferred`, plus bellatrix's reboot and cleaning, are `deferred` with a reason. They happen after the merge. Then `M close <run>`, and `M save`.
 4. **The user merges the PR.**
 5. **Then, on the go-ahead:** tag `v<run>` on `main`, and `gh release create v<run> --generate-notes`. Remind them about bellatrix's reboot and cleaning.
 
