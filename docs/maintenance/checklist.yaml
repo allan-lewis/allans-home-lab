@@ -67,12 +67,22 @@ prepare:
       - { id: cleanup, notes: remove superseded templates, ISOs and captured disks }
 
 # Every machine, one at a time, in this order. Each must also be in
-# infra/inventory/hosts/ (the skill checks both ways). The order goes from
-# the safest to the most central, with the hypervisor's reboot last, since
-# it restarts every VM.
+# infra/inventory/hosts/ (the skill checks both ways).
+#
+# 1. The storage window: sirius (the hypervisor) and polaris (the NAS, a VM on
+#    sirius) come first, because antares and regulus mount polaris over NFS.
+#    See `storage_window` for the shut-down and start-up around them.
+# 2. The rest of the lab, from the sandboxes (deneb proves the month's flake)
+#    to the most central (castor), then the appliances and workstations.
+# 3. bellatrix last: it hosts the session guiding the month, so its reboot and
+#    cleaning wait until after the release (`deferred`).
 hosts:
-  - name: bellatrix          # the dev desktop: proves the month's flake first
-  - name: deneb              # sandboxes next
+  - name: sirius             # rebooting it restarts every VM, polaris included
+    window: storage
+  - name: polaris            # after sirius, so it only reboots once
+    window: storage
+    extra: [config-export, local-backups, remote-backups]
+  - name: deneb              # proves the month's flake before any other NixOS host
   - name: altair
   - name: vega
   - name: capella
@@ -80,22 +90,37 @@ hosts:
   - name: antares
     extra: [photos-to-immich]
   - name: pollux
-  - name: castor             # Traefik, Authentik, Prometheus: last of the NixOS hosts
+  - name: castor             # Traefik, Authentik, Prometheus: last of the NixOS servers
     extra: [vaultwarden-backup]
-  - name: polaris
-    extra: [config-export, local-backups, remote-backups]
   - name: procyon
     extra: [config-export]
   - name: canopus
   - name: rigel
     extra: [config-export]
-  - name: sirius             # rebooting it restarts every VM: after their own steps
   - name: arcturus
   - name: gan
     extra: [time-machine, quicken]
   - name: tak
     extra: [time-machine]
   - name: christine
+  - name: bellatrix          # hosts the session: last, and its reboot and cleaning wait
+    deferred: [reboot, clean]
+
+# Wraps the hosts with `window: storage`. Only needed when one of them will be
+# rebooted or stopped (an OS upgrade, a reboot); if neither will be, skip it.
+storage_window:
+  before:
+    - title: Shut down the NFS clients of polaris
+      how: guided
+      approval: true
+      hosts: [antares, regulus]
+  after:
+    - title: Confirm polaris is back, with its pools imported and NFS exports up
+      how: guided
+    - title: Start antares and regulus again, and check their NFS mounts
+      how: guided
+      approval: true
+      hosts: [antares, regulus]
 
 # Not in the inventory: personal devices with no role in the homelab's services.
 devices:
@@ -201,3 +226,9 @@ finish:
     title: Tag main as the monthly release, and publish its GitHub release
     how: guided
     run: git tag -a v{yyyy}.{mm}.0 && git push origin v{yyyy}.{mm}.0 && gh release create v{yyyy}.{mm}.0 --generate-notes
+  - id: deferred
+    title: bellatrix's deferred steps (reboot if needed, cleaning), once the session is done
+    how: manual
+    notes: >-
+      They're recorded as `deferred` in this month's record. The next month's
+      record notes when they were done.

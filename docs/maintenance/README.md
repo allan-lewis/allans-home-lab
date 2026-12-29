@@ -51,7 +51,24 @@ Commit the two lock files to the branch.
 
 ## 4. Host by host
 
-The order is in `checklist.yaml`, from the safest to the most central, with sirius last of the servers because rebooting the hypervisor restarts every VM. A host's steps depend on its platform: a NixOS host's backups are checked, it's switched, rebooted if needed, its versions recorded, and it's cleaned. Some hosts have extra steps, such as polaris's replication or gan's Time Machine and Quicken.
+The order is in `checklist.yaml`, in three parts:
+
+1. **The storage window: sirius, then polaris.** polaris (the NAS, a VM on sirius) serves NFS to antares (`/data/immich`, `/data/media-library`) and regulus (`/data/media-library`), so their downtime affects the rest of the lab. If either will be rebooted or stopped this month:
+   1. shut down antares and regulus;
+   2. do sirius. Rebooting the hypervisor restarts every VM, polaris included;
+   3. do polaris. Coming after sirius, it only reboots once;
+   4. confirm polaris's pools are imported and its NFS exports are up;
+   5. start antares and regulus again, and check their mounts.
+
+   If neither will be rebooted or stopped, skip the shut-down and start-up. Scheduled backups to polaris that run during the window may fail once. They recover on their next run, and each host's backups step comes later.
+2. **The rest of the lab:**
+   - deneb first, as the sandbox that proves the month's flake;
+   - then the other sandboxes, the media and app hosts;
+   - castor last of the NixOS servers, since it runs Traefik, Authentik and Prometheus;
+   - then the appliances and the workstations.
+3. **bellatrix last.** It hosts the session guiding the month. Its backups, switch and versions happen in-session, but its **reboot and cleaning wait until after the release**, and are recorded as `deferred`.
+
+A host's steps depend on its platform: a NixOS host's backups are checked, it's switched, rebooted if needed, its versions recorded, and it's cleaned. Some hosts have extra steps, such as polaris's replication or gan's Time Machine and Quicken.
 
 - **Switches and reboots need your go-ahead,** except on bellatrix and deneb ([development](../development.md#deploying)).
 - **Hosts switch from the maintenance branch** (`just infra nixos-switch <host>` on the branch). A NixOS host's versions are recorded once its `/run/current-system` equals what the branch evaluates to.
@@ -69,6 +86,7 @@ The order is in `checklist.yaml`, from the safest to the most central, with siri
    git push origin v<yyyy>.<mm>.0
    gh release create v<yyyy>.<mm>.0 --generate-notes
    ```
+4. **Then bellatrix's deferred steps:** reboot it if it needs one, and clean it. The next month's record notes when they were done.
    A second release in the same month is `.1`. These repo-wide tags never clash with the apps' own `<app>/vX.Y.Z` tags.
 
 ## Records
@@ -120,7 +138,7 @@ finish:
   release: v2027.01.0
 ```
 
-- **Dates** are the day a step was done. `result` is `ok`, `pass`, `done`, `not-needed`, `skipped` (say why in `notes`) or `failed`.
+- **Dates** are the day a step was done. `result` is `ok`, `pass`, `done`, `not-needed`, `skipped` (say why in `notes`), `deferred` (bellatrix's reboot and cleaning, done after the release) or `failed`.
 - **`versions.packages`:**
   - **NixOS hosts:** every container, by name, at its image tag; the native services, such as Prometheus; and versioned compose apps (Authentik, immich). All of it is read from the switched configuration, so it needs no manual entry.
   - **Other platforms:** whatever their API or CLI reports, otherwise what you enter.
