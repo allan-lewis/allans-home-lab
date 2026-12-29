@@ -223,9 +223,9 @@ if git -C "${REPO_ROOT}" diff --cached --quiet 2>/dev/null; then :; else GIT_DIR
 
 # nixpkgs locked rev (best effort, via python to avoid jq dependency)
 NIXPKGS_LOCKED_REV="$(
-  python3 - <<'PY' 2>/dev/null || true
-import json, pathlib
-p = pathlib.Path("infra/os/nixos/flake.lock")
+  FLAKE_LOCK="${NIXOS_FLAKE_DIR}/flake.lock" python3 - <<'PY' 2>/dev/null || true
+import json, os, pathlib
+p = pathlib.Path(os.environ["FLAKE_LOCK"])
 if not p.exists():
     print("")
     raise SystemExit(0)
@@ -253,7 +253,7 @@ cat >"${MANIFEST_FILE}" <<EOF
   },
 
   "source": {
-    "flake_dir": "infra/os/nixos",
+    "flake_dir": "${NIXOS_FLAKE_DIR#"${REPO_ROOT%/*}/"}",
     "flake_output": ".#proxmox-base-qcow2",
     "git_commit": "${GIT_COMMIT}",
     "git_dirty": ${GIT_DIRTY},
