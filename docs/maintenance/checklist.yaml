@@ -119,16 +119,18 @@ prepare:
     how: auto
     run: just infra nixos-check <host>   # for every platform=nixos host
   - id: vm-artifacts
-    title: Refresh the VM artifacts on Proxmox
+    title: Refresh the sandbox VM artifacts on Proxmox
     how: guided
     items:
       - { id: arch-iso, run: just infra arch-iso }
       - { id: nixos-template, run: just infra nixos-vm-template }
       - { id: arch-template, run: just infra arch-vm-template }
       - { id: ubuntu-template, run: just infra ubuntu-vm-template }
-      - { id: truenas-boot-disk, run: "just infra truenas-boot-disk-capture <vmid>" }
-      - { id: truenas-template, run: just infra truenas-vm-template }
-      - { id: cleanup, notes: remove superseded templates, ISOs and captured disks }
+      - { id: cleanup, notes: remove superseded templates and ISOs }
+    notes: >-
+      For the sandboxes (deneb, altair, vega), which rebuild from these. The
+      TrueNAS boot-disk capture and template need polaris stopped, so they're
+      polaris's own steps, in the storage window.
 
 # Every machine, one at a time, in this order. Each must also be in
 # infra/inventory/hosts/ (the skill checks both ways).
@@ -145,7 +147,7 @@ hosts:
     window: storage
   - name: polaris            # after sirius, so it only reboots once
     window: storage
-    extra: [config-export, local-backups, remote-backups]
+    extra: [config-export, local-backups, remote-backups, boot-disk-capture, truenas-template]
   - name: deneb              # proves the month's flake before any other NixOS host
   - name: altair
   - name: vega
@@ -295,6 +297,21 @@ steps:
       interval plus 12h: 36h for pool1, 7.5 days for pool0. If not, show the
       error and ask.
     records: [task, finished]
+  boot-disk-capture:
+    title: Capture polaris's boot disk to S3, while it's stopped
+    how: guided
+    approval: true
+    run: "just infra truenas-boot-disk-capture <polaris vmid>"
+    notes: >-
+      After its OS upgrade and reboot have proven out, inside the storage
+      window, so its NFS clients (antares, regulus) are already down. Stop
+      polaris, capture, then start it again. The window's `after` steps then
+      confirm its pools and exports.
+  truenas-template:
+    title: Rebuild the TrueNAS VM template from that capture
+    how: guided
+    run: just infra truenas-vm-template
+    notes: Then remove the template and capture it replaces.
   photos-to-immich:
     title: Photos uploaded to Immich
     how: manual
