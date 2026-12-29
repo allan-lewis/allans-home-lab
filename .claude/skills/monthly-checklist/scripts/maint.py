@@ -8,12 +8,16 @@ version capture. Run it from anywhere in the repo:
     uv run --with pyyaml python3 .claude/skills/monthly-checklist/scripts/maint.py <command> ...
 
 Commands:
+    find                             open (and recent) runs, on this checkout and on
+                                     origin/maintenance/* branches: where to resume
     validate                         checklist vs inventory, and the checklist itself
     next-id [--month YYYY.MM]        the next run id (YYYY.MM.N)
     start RUN [--hosts a,b] [--prepare x,y] [--devices]
                                      create the run's record. Scope defaults to everything;
                                      with --hosts/--prepare it's only those, plus the devices
-                                     if --devices
+                                     if --devices. It creates maintenance/RUN from origin/main,
+                                     commits the record there and pushes it (--no-git skips that)
+    save RUN [-m MESSAGE]            commit and push the run's record on its branch
     status RUN                       every step's current result; the next open one
     set RUN STEP RESULT [--reason R] [--notes N] [--field k=v ...] [--bring-into-scope]
                                      record a step's result. An earlier result is kept in its
@@ -91,10 +95,23 @@ def record_path(run: str) -> Path:
     return RECORDS / f"{run}.yaml"
 
 
+def git(*args: str, check: bool = True) -> str:
+    result = subprocess.run(["git", *args], capture_output=True, text=True, cwd=ROOT)
+    if check and result.returncode != 0:
+        die(f"git {' '.join(args)} failed:\n{result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+def current_branch() -> str:
+    return git("rev-parse", "--abbrev-ref", "HEAD")
+
+
 def load_record(run: str) -> dict:
     path = record_path(run)
     if not path.exists():
-        die(f"no record for run {run} ({path.relative_to(ROOT)}); start it first")
+        branch = f"maintenance/{run}"
+        die(f"no record for run {run} in this checkout (on {current_branch()}). "
+            f"Its record lives on {branch}: `git switch {branch}` (see `find`), or start it.")
     return yaml.safe_load(path.read_text())
 
 
@@ -160,9 +177,13 @@ def cmd_next_id(args) -> None:
         m = RUN_ID.match(path.stem)
         if m:
             used.append(int(m.group(3)))
-    tags = subprocess.run(["git", "tag", "-l", f"v{month}.*"], capture_output=True, text=True, cwd=ROOT).stdout.split()
-    for tag in tags:
+    git("fetch", "--quiet", "--tags", "origin", check=False)
+    for tag in git("tag", "-l", f"v{month}.*").split():
         m = RUN_ID.match(tag.removeprefix("v"))
+        if m:
+            used.append(int(m.group(3)))
+    for ref in git("branch", "-r", "--list", f"origin/maintenance/{month}.*").split():
+        m = RUN_ID.match(ref.strip().removeprefix("origin/maintenance/"))
         if m:
             used.append(int(m.group(3)))
     print(f"{month}.{max(used) + 1 if used else 0}")
@@ -219,8 +240,67 @@ def cmd_start(args) -> None:
         for d in checklist.get("devices", [])
     }
     record["finish"] = {f["id"]: {"result": OPEN} for f in checklist["finish"]}
+    branch = record["branch"]
+    if not args.no_git:
+        if git("status", "--porcelain"):
+            die("the checkout has uncommitted changes; commit or stash them first")
+        git("fetch", "--quiet", "origin")
+        if git("branch", "--list", branch) or git("branch", "-r", "--list", f"origin/{branch}"):
+            die(f"{branch} already exists; resume that run, or pick the next id")
+        git("switch", "--quiet", "-c", branch, "origin/main")
     save_record(run, record)
-    print(f"started run {run}: {path.relative_to(ROOT)}")
+    if not args.no_git:
+        git("add", str(path))
+        git("commit", "--quiet", "-m", f"Maintenance {run}: start")
+        git("push", "--quiet", "-u", "origin", branch)
+        print(f"started run {run} on {branch} (pushed): {path.relative_to(ROOT)}")
+    else:
+        print(f"started run {run}: {path.relative_to(ROOT)} (no git)")
+
+
+# --- save --------------------------------------------------------------------
+
+def cmd_save(args) -> None:
+    record = load_record(args.run)
+    branch = record["branch"]
+    if current_branch() != branch:
+        die(f"switch to {branch} first (on {current_branch()})")
+    path = record_path(args.run)
+    git("add", str(path))
+    if not git("diff", "--cached", "--name-only"):
+        print("nothing to save")
+        return
+    git("commit", "--quiet", "-m", args.message or f"Maintenance {args.run}: update record")
+    git("push", "--quiet", "origin", branch)
+    print(f"saved and pushed {path.relative_to(ROOT)} on {branch}")
+
+
+# --- find --------------------------------------------------------------------
+
+def cmd_find(_args) -> None:
+    git("fetch", "--quiet", "origin", check=False)
+    seen = {}
+    for path in RECORDS.glob("*.yaml"):
+        if RUN_ID.match(path.stem):
+            record = yaml.safe_load(path.read_text())
+            seen[record["run"]] = (record.get("status"), "this checkout")
+    for ref in git("branch", "-r", "--list", "origin/maintenance/*").split():
+        ref = ref.strip()
+        run = ref.removeprefix("origin/maintenance/")
+        if not RUN_ID.match(run):
+            continue
+        shown = git("show", f"{ref}:docs/maintenance/records/{run}.yaml", check=False)
+        status = (yaml.safe_load(shown) or {}).get("status") if shown else "no record"
+        seen.setdefault(run, (status, ref))
+    if not seen:
+        print("no runs yet; start one with next-id and start")
+        return
+    for run in sorted(seen, key=lambda r: tuple(int(x) for x in RUN_ID.match(r).groups())):
+        status, where = seen[run]
+        print(f"  {run:12} {status or '?':8} {where}")
+    open_runs = [r for r, (st, _) in seen.items() if st == "open"]
+    if open_runs:
+        print(f"resume: git switch maintenance/{open_runs[-1]} && maint.py status {open_runs[-1]}")
 
 
 # --- status ------------------------------------------------------------------
@@ -492,7 +572,10 @@ def main() -> None:
     sub.add_parser("validate").set_defaults(func=cmd_validate)
     p = sub.add_parser("next-id"); p.add_argument("--month"); p.set_defaults(func=cmd_next_id)
     p = sub.add_parser("start"); p.add_argument("run"); p.add_argument("--hosts"); p.add_argument("--prepare")
-    p.add_argument("--devices", action="store_true"); p.set_defaults(func=cmd_start)
+    p.add_argument("--devices", action="store_true"); p.add_argument("--no-git", action="store_true")
+    p.set_defaults(func=cmd_start)
+    sub.add_parser("find").set_defaults(func=cmd_find)
+    p = sub.add_parser("save"); p.add_argument("run"); p.add_argument("-m", "--message"); p.set_defaults(func=cmd_save)
     p = sub.add_parser("status"); p.add_argument("run"); p.set_defaults(func=cmd_status)
     p = sub.add_parser("set"); p.add_argument("run"); p.add_argument("step"); p.add_argument("result")
     p.add_argument("--reason"); p.add_argument("--notes"); p.add_argument("--field", action="append")
