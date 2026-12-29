@@ -209,11 +209,28 @@ steps:
     title: Export the configuration backup
     how: guided
   local-backups:
-    title: Local snapshots and replication succeeded
-    how: guided
+    title: polaris's rsync push to canopus succeeded recently
+    how: auto
+    run: >-
+      ssh allan@polaris.ip.allanshomelab.com 'sudo -n midclt call rsynctask.query'
+    check: >-
+      Every enabled rsync task (today: /mnt/pool1 to canopus, daily at 09:10,
+      taking about 5h) has job.state SUCCESS, and job.time_finished is within
+      its schedule's interval plus 12h (36h for a daily task). If not, show
+      the job's error and ask.
+    records: [task, finished]
   remote-backups:
-    title: Off-site replication to rigel succeeded
-    how: guided
+    title: polaris's replication to rigel succeeded recently
+    how: auto
+    run: >-
+      ssh allan@polaris.ip.allanshomelab.com 'sudo -n midclt call replication.query'
+    check: >-
+      Every enabled replication task (today: pool0, after its weekly Saturday
+      snapshot; pool1, after its daily 04:05 snapshot) has state.state
+      FINISHED, and state.datetime is within its periodic snapshot task's
+      interval plus 12h: 36h for pool1, 7.5 days for pool0. If not, show the
+      error and ask.
+    records: [task, finished]
   photos-to-immich:
     title: Photos uploaded to Immich
     how: manual
@@ -222,7 +239,15 @@ steps:
     how: manual
   time-machine:
     title: Time Machine backup is current
-    how: manual
+    how: auto
+    run: >-
+      ssh allan@polaris.ip.allanshomelab.com
+      'find /mnt/pool1/timemachine/allan/<host>.sparsebundle -type f -printf "%T@\\n" | sort -n | tail -1'
+    check: >-
+      The newest file in the host's bundle on polaris's Time Machine share is
+      within the last 24h. If not, ask for a backup to be run on the Mac
+      (Time Machine > Back Up Now), then check again.
+    records: [newest]
   quicken:
     title: Quicken backup
     how: manual
