@@ -5,7 +5,7 @@
 # "homelab-metrics", kept from before the rename).
 {
   services.homelab.containers.homelab-herald = {
-    image = "docker.io/allanelewis/homelab-herald:1.0.0@sha256:f81a9e42dd8a0fc8f63020b3d62f77ff7185d63649a8aaf829f222b1ba838f51";
+    image = "docker.io/allanelewis/homelab-herald:1.0.1@sha256:df38b0eeaf648486deedee3be2574ca974f41a719c5e5ceb03c5a16dfc00e1c0";
 
     port = 9102;
 
