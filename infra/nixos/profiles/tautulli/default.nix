@@ -6,7 +6,7 @@
   ];
 
   homelab.managedDirectories.entries = {
-    vaultwarden = {
+    tautulli = {
       local = "/etc/tautulli";
       remote = "${remoteBackupRoot}/tautulli/config";
       restore = true;
