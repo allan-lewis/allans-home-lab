@@ -1,0 +1,298 @@
+run: 2027.01.0
+status: open
+branch: maintenance/2027.01.0
+release: v2027.01.0
+started: '2026-12-29'
+finished: null
+scope: all
+prepare:
+  runway:
+    result: null
+  app-deps:
+    result: null
+  app-releases:
+    result: null
+  renovate-run:
+    result: null
+  infra-deps:
+    result: null
+  terraform:
+    result: null
+  branch:
+    result: null
+  flake-fleet:
+    result: null
+  flake-template:
+    result: null
+  nixos-check:
+    result: null
+  vm-artifacts:
+    result: null
+storage_window:
+  shutdown:
+    result: null
+  verify:
+    result: null
+  startup:
+    result: null
+hosts:
+  sirius:
+    steps:
+      os-upgrade:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+    versions: {}
+  polaris:
+    steps:
+      os-upgrade:
+        result: null
+      tailscale-upgrade:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+      config-export:
+        result: null
+      local-backups:
+        result: null
+      remote-backups:
+        result: null
+    versions: {}
+  deneb:
+    steps:
+      backup-to-polaris:
+        result: null
+      rebuild:
+        result: null
+      switch:
+        result: null
+      versions:
+        result: null
+    versions: {}
+  altair:
+    steps:
+      rebuild:
+        result: null
+      converge:
+        result: null
+      versions:
+        result: null
+    versions: {}
+  vega:
+    steps:
+      rebuild:
+        result: null
+      converge:
+        result: null
+      versions:
+        result: null
+    versions: {}
+  capella:
+    steps:
+      backup-to-polaris:
+        result: null
+      switch:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+    versions: {}
+  regulus:
+    steps:
+      backup-to-polaris:
+        result: null
+      switch:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+    versions: {}
+  antares:
+    steps:
+      backup-to-polaris:
+        result: null
+      switch:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+      photos-to-immich:
+        result: null
+    versions: {}
+  pollux:
+    steps:
+      backup-to-polaris:
+        result: null
+      switch:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+    versions: {}
+  castor:
+    steps:
+      backup-to-polaris:
+        result: null
+      switch:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+      vaultwarden-backup:
+        result: null
+    versions: {}
+  procyon:
+    steps:
+      os-upgrade:
+        result: null
+      core-upgrade:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+      config-export:
+        result: null
+    versions: {}
+  canopus:
+    steps:
+      os-upgrade:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+    versions: {}
+  rigel:
+    steps:
+      os-upgrade:
+        result: null
+      tailscale-upgrade:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+      config-export:
+        result: null
+    versions: {}
+  arcturus:
+    steps:
+      os-upgrade:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+    versions: {}
+  gan:
+    steps:
+      os-upgrade:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+      time-machine:
+        result: null
+      quicken:
+        result: null
+    versions: {}
+  tak:
+    steps:
+      os-upgrade:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+      time-machine:
+        result: null
+    versions: {}
+  christine:
+    steps:
+      os-upgrade:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+    versions: {}
+  bellatrix:
+    steps:
+      backup-to-polaris:
+        result: null
+      switch:
+        result: null
+      reboot:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+    versions: {}
+devices:
+  Allan's iPad Pro:
+    steps:
+      os-upgrade:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+    versions: {}
+  Allan's iPhone:
+    steps:
+      os-upgrade:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+    versions: {}
+finish:
+  record:
+    result: null
+  pr:
+    result: null
+  release:
+    result: null
+  deferred:
+    result: null
