@@ -119,16 +119,31 @@ prepare:
     how: auto
     run: just infra nixos-check <host>   # for every platform=nixos host
   - id: vm-artifacts
-    title: Refresh the VM artifacts on Proxmox
+    title: Refresh the sandbox VM artifacts on Proxmox
     how: guided
-    items:
+    items:   # in this order: the Arch template installs from the new Arch ISO
       - { id: arch-iso, run: just infra arch-iso }
-      - { id: nixos-template, run: just infra nixos-vm-template }
       - { id: arch-template, run: just infra arch-vm-template }
+      - { id: nixos-template, run: just infra nixos-vm-template }
       - { id: ubuntu-template, run: just infra ubuntu-vm-template }
-      - { id: truenas-boot-disk, run: "just infra truenas-boot-disk-capture <vmid>" }
-      - { id: truenas-template, run: just infra truenas-vm-template }
-      - { id: cleanup, notes: remove superseded templates, ISOs and captured disks }
+      - id: commit
+        notes: commit the new manifests and the moved spec/*-stable.json pointers to the maintenance branch
+      - id: cleanup-sirius
+        approval: true
+        notes: >-
+          List sirius's VM templates and ISOs, and mark the ones a
+          spec/*-stable.json points to (vmid, or ISO filename). Propose
+          removing the rest, one at a time, each with your go-ahead. Don't
+          remove anything a stable pointer still names.
+      - id: cleanup-repo
+        notes: >-
+          Delete the manifests under infra/**/artifacts/ that no
+          spec/*-stable.json points to, on the maintenance branch. Git
+          history keeps them.
+    notes: >-
+      For the sandboxes (deneb, altair, vega), which rebuild from these. The
+      TrueNAS boot-disk capture and template need polaris stopped, so they're
+      polaris's own steps, in the storage window.
 
 # Every machine, one at a time, in this order. Each must also be in
 # infra/inventory/hosts/ (the skill checks both ways).
@@ -145,7 +160,7 @@ hosts:
     window: storage
   - name: polaris            # after sirius, so it only reboots once
     window: storage
-    extra: [config-export, local-backups, remote-backups]
+    extra: [config-export, local-backups, remote-backups, boot-disk-capture, truenas-template]
   - name: deneb              # proves the month's flake before any other NixOS host
   - name: altair
   - name: vega
@@ -295,6 +310,25 @@ steps:
       interval plus 12h: 36h for pool1, 7.5 days for pool0. If not, show the
       error and ask.
     records: [task, finished]
+  boot-disk-capture:
+    title: Capture polaris's boot disk to S3, while it's stopped
+    how: guided
+    approval: true
+    run: "just infra truenas-boot-disk-capture <polaris vmid>"
+    notes: >-
+      After its OS upgrade and reboot have proven out, inside the storage
+      window, so its NFS clients (antares, regulus) are already down. Stop
+      polaris, capture, then start it again. The window's `after` steps then
+      confirm its pools and exports.
+  truenas-template:
+    title: Rebuild the TrueNAS VM template from that capture, and clean up
+    how: guided
+    run: just infra truenas-vm-template
+    notes: >-
+      Commit the new manifests and stable pointers. Then, as in
+      vm-artifacts: propose removing the superseded TrueNAS templates on
+      sirius (with your go-ahead), and delete the TrueNAS manifests no
+      stable pointer names.
   photos-to-immich:
     title: Photos uploaded to Immich
     how: manual
