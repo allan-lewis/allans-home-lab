@@ -41,7 +41,11 @@ prepare:
     notes: 'init -upgrade found nothing newer (lock unchanged); deneb dry run: no changes'
     providers: bpg/proxmox 0.127.0, hashicorp/local 2.9.1
   branch:
-    result: null
+    result: ok
+    date: '2026-12-29'
+    notes: Rebased onto main after app-deps, app-releases and infra-deps; the branch had 7 record commits
+      only
+    base: c084699f
   flake-fleet:
     result: null
   flake-template:
