@@ -79,7 +79,14 @@ On the maintenance branch, in this order, before touching any host:
 1. **Fleet flake:** `just infra nixos-flake-update` refreshes `infra/nixos/flake.lock`.
 2. **Template flake:** `just infra nixos-template-flake-update` refreshes `infra/nixos/template/flake.lock`. Its nixpkgs should equal the fleet's, so rebuilt VMs start where the fleet is.
 3. **Check every NixOS host builds:** `just infra nixos-check <host>` for each.
-4. **Sandbox VM artifacts:** the Arch ISO, and the NixOS, Arch and Ubuntu templates that deneb, altair and vega rebuild from. Then remove what they replace. The TrueNAS boot disk and template need polaris stopped, so they're done as polaris's own steps, in the storage window.
+4. **Sandbox VM artifacts,** in this order:
+   1. the Arch ISO;
+   2. the Arch template, which installs from that ISO;
+   3. the NixOS and Ubuntu templates, which deneb and altair rebuild from (vega uses Arch's).
+
+   Then commit the new manifests and `spec/*-stable.json` pointers to the branch, and clean up:
+   - **On sirius:** list the VM templates and ISOs, keep each one a `spec/*-stable.json` points to, and remove the rest, one at a time, each with your go-ahead.
+   - **In the repo:** delete the `infra/**/artifacts/` manifests that no stable pointer names. Git history keeps them. The TrueNAS boot disk and template need polaris stopped, so they're done as polaris's own steps, in the storage window.
 
 Commit the two lock files to the branch.
 
