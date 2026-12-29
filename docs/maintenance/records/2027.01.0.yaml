@@ -57,7 +57,12 @@ prepare:
     date: '2026-12-29'
     nixpkgs_rev: c0e0185 (equals the fleet's)
   nixos-check:
-    result: null
+    result: ok
+    date: '2026-12-29'
+    notes: 'just infra nixos-check only evaluates the flake''s outputs (cached, ~0s each), so every host''s
+      system.build.toplevel.drvPath was also fully evaluated: all 7 succeeded with no warnings (4-10s
+      each). Nothing was built; switches build on each host.'
+    hosts: deneb, antares, capella, regulus, pollux, castor, bellatrix
   vm-artifacts:
     result: null
 storage_window:
