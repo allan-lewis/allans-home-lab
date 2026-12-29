@@ -16,6 +16,6 @@
     environmentFile = config.sops.secrets.homelab_operator_env.path;
     # watchman (profiles/homelab-watchman), through castor's Traefik.
     watchmanUrl = "https://watchman.nixos.allanshomelab.com";
-    image = "docker.io/allanelewis/homelab-operator:1.0.3@sha256:f7ca6a871965527c9e62cddd9478808acae6b609c09f4bc3bfc745f03d1baf76";
+    image = "docker.io/allanelewis/homelab-operator:1.0.4@sha256:c74e918267d1a35215ba952426174441a891f86fc8ea1396414bda17cdb74207";
   };
 }
