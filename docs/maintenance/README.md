@@ -1,13 +1,23 @@
 # Monthly maintenance
 
-Once a month, every machine in the homelab is brought up to date one host at a time, what each one runs is recorded, and the repo gets a monthly release. The steps are in [`checklist.yaml`](checklist.yaml), and each month's results go in [`records/`](records/). The monthly-checklist skill (#817) walks through it, does what it can itself, and asks for the rest. This page is the workflow it follows, and you can follow it by hand too.
+Once a month, every machine in the homelab is brought up to date one host at a time, what each one runs is recorded, and the repo gets a monthly release. The steps are in [`checklist.yaml`](checklist.yaml), and each run's results go in [`records/`](records/). The monthly-checklist skill (#817) walks through it, does what it can itself, and asks for the rest. This page is the workflow it follows, and you can follow it by hand too.
 
 ```
-merge Renovate PRs ─► maintenance/<month> branch ─► prepare ─► host by host ─► record ─► PR ─► merge ─► v<yyyy>.<mm>.0
-      (main)               (from main)          (flakes, templates)                                      (tag on main)
+merge Renovate PRs ─► maintenance/<run> branch ─► prepare ─► host by host ─► record ─► PR ─► merge ─► v<run>
+      (main)              (from main)         (flakes, templates)                                     (tag on main)
 ```
 
-`<month>` is the release month, e.g. `2027-01` for the release tagged `v2027.01.0`. Maintenance usually happens in the last days of the previous month, or the first days of this one.
+## Runs
+
+Each pass through the checklist is a **run**, identified as `<yyyy>.<mm>.<n>`, e.g. `2027.01.0`:
+- `<yyyy>.<mm>` is the release month. Maintenance usually happens in the last days of the previous month, or the first days of this one.
+- `<n>` is the run's number within that month, starting at `0`.
+
+The id names the branch (`maintenance/2027.01.0`), the record (`records/2027.01.0.yaml`) and the tag (`v2027.01.0`).
+
+- **Most months have one full run.** You can run again whenever it's needed, for example to patch one host or redo a step. A second run in January is `2027.01.1`, with its own branch, record and tag.
+- **A run can cover a subset:** pick the prepare steps and hosts it includes. The record lists them as its `scope`, and everything else is `out-of-scope`.
+- **Any step can be skipped,** with a reason. The record keeps the difference between `skipped` (you chose not to) and `unavailable` (it couldn't be done, such as a Mac that's away). The full list of results is in `checklist.yaml` (`results`).
 
 ## 1. Merge Renovate's PRs
 
@@ -28,11 +38,11 @@ Merge them before creating the maintenance branch, so the branch starts from eve
 
 ```bash
 git switch main && git pull
-git switch -c maintenance/<month>
-git push -u origin maintenance/<month>
+git switch -c maintenance/<run>
+git push -u origin maintenance/<run>
 ```
 
-Everything the month changes is committed here: the flake bumps, any fix a host needs during operations, and the month's record. Hosts are switched from this branch, and it merges into `main` at the end. Until then:
+Everything the run changes is committed here: the flake bumps, any fix a host needs during operations, and the run's record. Hosts are switched from this branch, and it merges into `main` at the end. Until then:
 
 - **Don't merge other `infra/` PRs into `main`** mid-month. If one must go in, rebase the branch onto `main`, and re-switch the hosts already done.
 - **App PRs** (`apps/…`) can merge any time, because they deploy only through a release and a Renovate bump.
@@ -83,28 +93,30 @@ A host's steps depend on its platform. Before a NixOS host is switched, its back
 
 ## 5. Finish and release
 
-1. **Commit the month's record** (`records/<month>.yaml`) to the branch.
-2. **Open the PR,** titled `Maintenance <month>`, with the flake bumps, any fixes and the record. Merge it once its checks pass.
+1. **Commit the run's record** (`records/<run>.yaml`) to the branch.
+2. **Open the PR,** titled `Maintenance <run>`, with the flake bumps, any fixes and the record. Merge it once its checks pass.
 3. **Tag `main` and publish the release:**
    ```bash
    git switch main && git pull
-   git tag -a v<yyyy>.<mm>.0 -m "Monthly release <month>"
-   git push origin v<yyyy>.<mm>.0
-   gh release create v<yyyy>.<mm>.0 --generate-notes
+   git tag -a v<run> -m "Maintenance release <run>"
+   git push origin v<run>
+   gh release create v<run> --generate-notes
    ```
-4. **Then bellatrix's deferred steps:** reboot it if it needs one, and clean it. The next month's record notes when they were done.
-   A second release in the same month is `.1`. These repo-wide tags never clash with the apps' own `<app>/vX.Y.Z` tags.
+4. **Then bellatrix's deferred steps:** reboot it if it needs one, and clean it. The next run's record notes when they were done.
+
+These repo-wide tags never clash with the apps' own `<app>/vX.Y.Z` tags.
 
 ## Records
 
-One YAML file per month, in `records/<month>.yaml`. It's the source for **what ran where, when**: a host's version history is that host's `versions` across the monthly files.
+One YAML file per run, in `records/<run>.yaml`. It's the source for **what ran where, when**: a host's version history is that host's `versions` across the records, in run order.
 
 ```yaml
-month: 2027-01
-branch: maintenance/2027-01
+run: 2027.01.0
+branch: maintenance/2027.01.0
 release: v2027.01.0
 started: 2026-12-29
 finished: 2027-01-02
+scope: all            # or a list, e.g. { prepare: [flake-fleet, nixos-check], hosts: [castor] }
 
 prepare:
   runway: { date: 2026-12-29, result: pass }
@@ -115,10 +127,10 @@ prepare:
 hosts:
   castor:
     steps:
-      backups: { date: 2026-12-30, result: ok }
+      backup-to-polaris: { date: 2026-12-30, result: ok, newest: "2026-12-30 10:10" }
       switch: { date: 2026-12-30, result: ok }
       reboot: { date: 2026-12-30, result: not-needed }
-      clean: { date: 2026-12-31, result: done }
+      clean: { date: 2026-12-31, result: skipped, reason: "rack moved next month; clean then" }
     versions:
       os: NixOS 26.11.20261223.a70507a
       kernel: "7.4"
@@ -131,7 +143,7 @@ hosts:
   gan:
     steps:
       os-upgrade: { date: 2027-01-01, from: "15.2", to: "15.3" }
-      time-machine: { date: 2027-01-01, result: ok }
+      time-machine: { date: 2027-01-01, result: unavailable, reason: "away; can't back up over the VPN", newest: 2026-12-23 }
     versions:
       os: macOS 15.3
 
@@ -144,8 +156,15 @@ finish:
   release: v2027.01.0
 ```
 
-- **Dates** are the day a step was done. `result` is `ok`, `pass`, `done`, `not-needed`, `skipped` (say why in `notes`), `deferred` (bellatrix's reboot and cleaning, done after the release) or `failed`.
+- **Dates** are the day a step was done, or was skipped.
+- **`result`** is one of `checklist.yaml`'s `results`:
+  - `ok` or `failed`;
+  - `not-needed`;
+  - `skipped` (you chose not to; `reason` required);
+  - `unavailable` (couldn't be done; `reason` required);
+  - `deferred`;
+  - `out-of-scope`.
 - **`versions.packages`:**
   - **NixOS hosts:** every container, by name, at its image tag; the native services, such as Prometheus; and versioned compose apps (Authentik, immich). All of it is read from the switched configuration, so it needs no manual entry.
   - **Other platforms:** whatever their API or CLI reports, otherwise what you enter.
-- **`notes`** can go at any level, for anything worth remembering next month.
+- **`notes`** can go at any level, for anything worth remembering next run.

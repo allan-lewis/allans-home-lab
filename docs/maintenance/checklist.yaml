@@ -13,14 +13,30 @@
 #   how: manual   only you can do it; the skill asks, and records your answer
 # approval: true means a switch or reboot that needs your explicit go-ahead
 # (every host except bellatrix and deneb; see docs/development.md).
+#
+# Every step can be skipped. The record notes which, and why (see `results`).
+# A run can also cover only some prepare steps and hosts (its `scope`).
 
 schema: 1
 
-# {month} is the release month, e.g. 2027-01; {yyyy}/{mm} are its parts.
-release:
-  branch: maintenance/{month}
-  record: docs/maintenance/records/{month}.yaml
-  tag: v{yyyy}.{mm}.0
+# {run} identifies a run: {yyyy}.{mm}.{n}, e.g. 2027.01.0. {n} is the run's
+# number within that month, starting at 0, so a second run in January is
+# 2027.01.1. Most months have one run; extra runs can cover any subset.
+run:
+  id: "{yyyy}.{mm}.{n}"
+  branch: maintenance/{run}
+  record: docs/maintenance/records/{run}.yaml
+  tag: v{run}
+
+# What a step's `result` can be, in a record.
+results:
+  ok: done, and it worked (also pass, for checks)
+  failed: done, and it didn't work; say what in notes
+  not-needed: nothing to do, e.g. no reboot pending, or no managed directories
+  skipped: you chose not to do it this time; `reason` is required
+  unavailable: it couldn't be done now, e.g. the Mac is off or away; `reason` is required
+  deferred: postponed until after the release (bellatrix's reboot and cleaning)
+  out-of-scope: this run didn't include the step or its host
 
 # Fleet-wide, in order, before touching any host.
 prepare:
@@ -38,7 +54,7 @@ prepare:
   - id: branch
     title: Create the maintenance branch from the updated main
     how: auto
-    run: git switch main && git pull && git switch -c maintenance/{month}
+    run: git switch main && git pull && git switch -c maintenance/{run}
   - id: flake-fleet
     title: Update the fleet flake (infra/nixos/flake.lock)
     how: auto
@@ -247,9 +263,9 @@ steps:
       The newest file in the host's bundle on polaris's Time Machine share is
       within the last 24h. If not, ask for a backup to be run on the Mac
       (Time Machine > Back Up Now), then check again. If it can't run right
-      now, record skipped with the reason and the bundle's age, rather than
-      failed: the Mac is off (gan while you're away), or it's away from home
-      (tak can't back up over the VPN).
+      now, record unavailable with the reason and the bundle's age, rather
+      than failed: the Mac is off (gan while you're away), or it's away from
+      home (tak can't back up over the VPN).
     records: [newest]
   quicken:
     title: Quicken backup
@@ -266,10 +282,10 @@ finish:
   - id: release
     title: Tag main as the monthly release, and publish its GitHub release
     how: guided
-    run: git tag -a v{yyyy}.{mm}.0 && git push origin v{yyyy}.{mm}.0 && gh release create v{yyyy}.{mm}.0 --generate-notes
+    run: git tag -a v{run} && git push origin v{run} && gh release create v{run} --generate-notes
   - id: deferred
     title: bellatrix's deferred steps (reboot if needed, cleaning), once the session is done
     how: manual
     notes: >-
-      They're recorded as `deferred` in this month's record. The next month's
+      They're recorded as `deferred` in this run's record. The next run's
       record notes when they were done.
