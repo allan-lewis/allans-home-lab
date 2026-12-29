@@ -47,6 +47,7 @@ Each project's `Justfile` is loaded as a module of the root one, so recipes run 
 | [Architecture](docs/architecture.md) | The fleet, what runs where, how data and logins flow |
 | [Development](docs/development.md) | Toolchains, CI, Renovate, branches and PRs, secrets |
 | [Releasing](docs/releasing.md) | Versioning, tags, publishing and deploying an app |
+| [Monthly maintenance](docs/maintenance/README.md) | Renovate PRs, the maintenance branch, host-by-host operations, the monthly release, and each host's version history |
 | [Contracts](docs/contracts.md) | Every interface between projects, and who consumes it |
 | [infra](infra/README.md) | NixOS, appliances, sandbox VMs and day-to-day operations |
 | [herald](apps/herald/README.md) · [watchman](apps/watchman/README.md) · [operator](apps/operator/README.md) | Each app's design, configuration and local development |

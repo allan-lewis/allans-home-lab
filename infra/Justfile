@@ -115,6 +115,10 @@ nixos-sops-secret secret:
 nixos-flake-update input="":
   ./nixos/scripts/flake-update.sh "{{input}}"
 
+# Refresh nixos/template/flake.lock, the VM template image's (all inputs, or one with input=<name>)
+nixos-template-flake-update input="":
+  ./nixos/scripts/flake-update.sh "{{input}}" template
+
 #############################
 #### TRUENAS ################
 #############################

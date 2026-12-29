@@ -1,0 +1,203 @@
+# The monthly maintenance checklist. docs/maintenance/README.md explains the
+# workflow; the monthly-checklist skill (#817) runs it and writes the month's
+# record to docs/maintenance/records/<month>.yaml.
+#
+# Shape: fleet-wide `prepare` steps, then every machine one at a time
+# (`hosts`, in order), then `devices`, then `finish`. A host's steps are its
+# platform's defaults plus any `extra` steps; each step's definition is in
+# `steps`.
+#
+# Each step says how it's done:
+#   how: auto     the skill does it, and records the result
+#   how: guided   the skill runs or walks you through it, and you confirm
+#   how: manual   only you can do it; the skill asks, and records your answer
+# approval: true means a switch or reboot that needs your explicit go-ahead
+# (every host except bellatrix and deneb; see docs/development.md).
+
+schema: 1
+
+# {month} is the release month, e.g. 2027-01; {yyyy}/{mm} are its parts.
+release:
+  branch: maintenance/{month}
+  record: docs/maintenance/records/{month}.yaml
+  tag: v{yyyy}.{mm}.0
+
+# Fleet-wide, in order, before touching any host.
+prepare:
+  - id: runway
+    title: Runway checks
+    how: auto
+    run: just infra all-runway
+    records: [result]
+  - id: renovate
+    title: Merge Renovate's PRs into main
+    how: guided
+    notes: >-
+      Follow "Merging Renovate PRs" in docs/maintenance/README.md. Merging
+      deploys nothing; the host-by-host switches below do.
+  - id: branch
+    title: Create the maintenance branch from the updated main
+    how: auto
+    run: git switch main && git pull && git switch -c maintenance/{month}
+  - id: flake-fleet
+    title: Update the fleet flake (infra/nixos/flake.lock)
+    how: auto
+    run: just infra nixos-flake-update
+    records: [nixpkgs_rev, home_manager_rev, sops_nix_rev]
+  - id: flake-template
+    title: Update the VM template flake (infra/nixos/template/flake.lock)
+    how: auto
+    run: just infra nixos-template-flake-update
+    check: its nixpkgs revision equals the fleet flake's
+    records: [nixpkgs_rev]
+  - id: nixos-check
+    title: Check every NixOS host builds
+    how: auto
+    run: just infra nixos-check <host>   # for every platform=nixos host
+  - id: vm-artifacts
+    title: Refresh the VM artifacts on Proxmox
+    how: guided
+    items:
+      - { id: arch-iso, run: just infra arch-iso }
+      - { id: nixos-template, run: just infra nixos-vm-template }
+      - { id: arch-template, run: just infra arch-vm-template }
+      - { id: ubuntu-template, run: just infra ubuntu-vm-template }
+      - { id: truenas-boot-disk, run: "just infra truenas-boot-disk-capture <vmid>" }
+      - { id: truenas-template, run: just infra truenas-vm-template }
+      - { id: cleanup, notes: remove superseded templates, ISOs and captured disks }
+
+# Every machine, one at a time, in this order. Each must also be in
+# infra/inventory/hosts/ (the skill checks both ways). The order goes from
+# the safest to the most central, with the hypervisor's reboot last, since
+# it restarts every VM.
+hosts:
+  - name: bellatrix          # the dev desktop: proves the month's flake first
+  - name: deneb              # sandboxes next
+  - name: altair
+  - name: vega
+  - name: capella
+  - name: regulus
+  - name: antares
+    extra: [photos-to-immich]
+  - name: pollux
+  - name: castor             # Traefik, Authentik, Prometheus: last of the NixOS hosts
+    extra: [vaultwarden-backup]
+  - name: polaris
+    extra: [config-export, local-backups, remote-backups]
+  - name: procyon
+    extra: [config-export]
+  - name: canopus
+  - name: rigel
+    extra: [config-export]
+  - name: sirius             # rebooting it restarts every VM: after their own steps
+  - name: arcturus
+  - name: gan
+    extra: [time-machine, quicken]
+  - name: tak
+    extra: [time-machine]
+  - name: christine
+
+# Not in the inventory: personal devices with no role in the homelab's services.
+devices:
+  - { name: "Allan's iPad Pro", steps: [os-upgrade, versions, clean] }
+  - { name: "Allan's iPhone", steps: [os-upgrade, versions, clean] }
+
+# Default steps per platform/variant (from each host's inventory entry).
+platforms:
+  nixos:
+    default: [backups, switch, reboot, versions, clean]
+    sandbox: [rebuild, switch, versions]          # role = tinker (deneb)
+  linux:
+    sandbox: [rebuild, converge, versions]        # altair, vega
+  appliance:
+    truenas: [os-upgrade, tailscale-upgrade, reboot, versions, clean]
+    haos: [os-upgrade, core-upgrade, reboot, versions, clean]
+    adm: [os-upgrade, reboot, versions, clean]
+    batocera: [os-upgrade, reboot, versions, clean]
+  hypervisor:
+    proxmox: [os-upgrade, reboot, versions, clean]
+  workstation:
+    macos: [os-upgrade, reboot, versions, clean]
+    windows: [os-upgrade, reboot, versions, clean]
+
+steps:
+  backups:
+    title: Recent backups succeeded
+    how: auto
+    check: homelab_task_last_success_unix for the host's backup tasks is within their allowed age
+  switch:
+    title: Switch to the maintenance branch's configuration
+    how: guided
+    run: just infra nixos-switch <host>
+    approval: true
+  rebuild:
+    title: Rebuild from the fresh template
+    how: guided
+    approval: true
+  converge:
+    title: Converge with Ansible
+    how: guided
+    run: just infra linux-converge "" <host>
+  reboot:
+    title: Reboot if needed, and confirm it came back
+    how: guided
+    check: for NixOS, herald's nixos_system_booted_is_current == 1 afterwards
+    approval: true
+  versions:
+    title: Record what's running
+    how: auto
+    notes: >-
+      NixOS: from the switched configuration, after confirming the host's
+      /run/current-system equals it. Other platforms: their API or CLI where
+      there is one, otherwise ask. Recorded per host; see "Records" in
+      docs/maintenance/README.md.
+  clean:
+    title: Physically clean it (dust, vents, fans)
+    how: manual
+  os-upgrade:
+    title: Upgrade the OS
+    how: guided
+    approval: true
+    records: [from, to]
+  core-upgrade:
+    title: Upgrade Home Assistant Core
+    how: guided
+    records: [from, to]
+  tailscale-upgrade:
+    title: Upgrade the Tailscale app
+    how: guided
+    records: [from, to]
+  config-export:
+    title: Export the configuration backup
+    how: guided
+  local-backups:
+    title: Local snapshots and replication succeeded
+    how: guided
+  remote-backups:
+    title: Off-site replication to rigel succeeded
+    how: guided
+  photos-to-immich:
+    title: Photos uploaded to Immich
+    how: manual
+  vaultwarden-backup:
+    title: Vaultwarden export
+    how: manual
+  time-machine:
+    title: Time Machine backup is current
+    how: manual
+  quicken:
+    title: Quicken backup
+    how: manual
+
+# After the last host.
+finish:
+  - id: record
+    title: Commit the month's record to the maintenance branch
+    how: auto
+  - id: pr
+    title: Open the maintenance PR (record and config changes) and merge it
+    how: guided
+  - id: release
+    title: Tag main as the monthly release, and publish its GitHub release
+    how: guided
+    run: git tag -a v{yyyy}.{mm}.0 && git push origin v{yyyy}.{mm}.0 && gh release create v{yyyy}.{mm}.0 --generate-notes
