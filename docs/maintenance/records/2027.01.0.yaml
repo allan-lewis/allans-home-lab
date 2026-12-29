@@ -11,7 +11,12 @@ prepare:
     date: '2026-12-29'
     summary: all checks passed, 0 warn, 0 fail; local-lvm 82.86% free
   app-deps:
-    result: null
+    result: ok
+    date: '2026-12-29'
+    notes: 'Left open: #774 (reqwest 0.13, blocked until openidconnect moves; commented) and #763 (leptos
+      alone fails CI; superseded by #777, which updates leptos to 0.8.23 with the rest of the tree and
+      passes). #777 checked on bellatrix: frontend builds, UI clicked through.'
+    merged: 750,773,775,777
   app-releases:
     result: null
   renovate-run:
