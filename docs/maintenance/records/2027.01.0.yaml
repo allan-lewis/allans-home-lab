@@ -476,7 +476,12 @@ hosts:
   castor:
     steps:
       backup-to-polaris:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: homelab-task-postgres-db-backup (3s) then homelab-task-managed-state (3s), both started
+          by hand with the user's go-ahead, both success; the previous dump was the daily 00:00 one
+        newest: 2026-12-30 12:18:24 ./authentik/db-dumps/authentik-20261230-171821.dump
+        db_dump: authentik-20261230-171821.dump (19.8 MB), taken on demand before the switch
       switch:
         result: null
       reboot:
