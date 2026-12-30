@@ -112,7 +112,11 @@ hosts:
         gan: newest 2026-12-29 19:55 (0.2h before the check)
         tak: newest 2026-12-29 17:37 (2.5h before the check)
       config-export:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: downloaded by the user from the TrueNAS UI; to be uploaded to polaris later with the other
+          manual backups
+        saved: tak, local Desktop
       os-upgrade:
         result: null
       tailscale-upgrade:
