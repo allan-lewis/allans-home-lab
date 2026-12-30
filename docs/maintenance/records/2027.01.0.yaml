@@ -114,9 +114,16 @@ hosts:
       config-export:
         result: ok
         date: '2026-12-30'
-        notes: downloaded by the user from the TrueNAS UI; to be uploaded to polaris later with the other
-          manual backups
-        saved: tak, local Desktop
+        notes: both downloaded by the user from the TrueNAS UI; to be uploaded to polaris later with the
+          other manual backups
+        first: before the upgrade (TrueNAS 25.10.7), tak Desktop
+        second: after TrueNAS 25.10.10 and Tailscale v1.106.6, before the capture
+        history:
+        - result: ok
+          date: '2026-12-30'
+          notes: downloaded by the user from the TrueNAS UI; to be uploaded to polaris later with the
+            other manual backups
+          saved: tak, local Desktop
       os-upgrade:
         result: ok
         date: '2026-12-30'
@@ -126,7 +133,11 @@ hosts:
         from: TrueNAS-25.10.7
         to: TrueNAS-25.10.10
       tailscale-upgrade:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: done by the user in the TrueNAS UI; app RUNNING, no alerts, polaris connected on the tailnet
+        from: v1.104.7_1.4.30
+        to: v1.106.6_1.4.37
       reboot:
         result: ok
         date: '2026-12-30'
