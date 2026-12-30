@@ -198,7 +198,8 @@ apply 0` before any later apply, since the imported VM wasn't created by this Te
 Once the new VM has proven out, delete the old one in Proxmox by hand.
 
 The old and new VMs share the inventory's MAC address (and so the DHCP-reserved IP),
-so they must never run at the same time; the old one is left with `onboot=0`.
+so they must never run at the same time. Terraform gives every VM `on_boot = false`, and
+set-aside makes sure the old one has `onboot=0`, so neither starts with sirius.
 
 Important:
 

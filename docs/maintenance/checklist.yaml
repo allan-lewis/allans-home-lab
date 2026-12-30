@@ -199,6 +199,10 @@ storage_window:
   after:
     - title: Confirm polaris is back, with its pools imported and NFS exports up
       how: guided
+      notes: >-
+        No VM starts with sirius (Terraform sets on_boot = false), so after a
+        sirius reboot polaris has to be started (`qm start`, or the Proxmox UI)
+        before it can come back, and antares likewise in the next step.
     - title: Start antares and regulus again, and check their NFS mounts
       how: guided
       approval: true
@@ -345,7 +349,8 @@ steps:
       `just infra all-terraform polaris apply 0` (it must create one new VM
       from the new template and destroy nothing), then `apply 1`;
       `just infra truenas-attach-disks <new vmid>` (it refuses disks another
-      VM still has). Start it and confirm both pools import healthy and the
+      VM still has). Start it (no VM starts with sirius: Terraform sets
+      on_boot = false) and confirm both pools import healthy and the
       NFS exports are back before the window's `after` steps. If it goes
       wrong: `just infra truenas-roll-back polaris <old vmid> 0`, then `1`.
       Record old_vmid and new_vmid. The user deletes the old VM by hand once

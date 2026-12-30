@@ -10,7 +10,7 @@
 #   1. shuts the new VM (named <host>) down cleanly, removes its data-disk lines and
 #      drops it from Terraform's state; it is NOT deleted, so it can be examined
 #      (delete it by hand afterwards)
-#   2. renames the old VM back to <host> and sets onboot=1
+#   2. renames the old VM back to <host> (onboot stays 0, as Terraform sets every VM)
 #   3. reattaches the data disks to it (attach-disks.sh, which refuses any disk
 #      another VM's configuration still has)
 #   4. imports it into the host's Terraform state, and starts it
@@ -52,7 +52,7 @@ echo "==> Terraform state: ${ADDR:-empty}"
 echo
 echo "==> Plan:"
 [[ -n "$NEWID" ]] && echo "    new VM $NEWID: shut down cleanly, data-disk lines removed, dropped from state (kept, not deleted)"
-echo "    old VM $OLD: renamed $HOST, onboot=1, data disks reattached, imported into state, started"
+echo "    old VM $OLD: renamed $HOST, data disks reattached, imported into state, started"
 
 if [[ "$APPLY" != 1 ]]; then
   echo
@@ -80,8 +80,8 @@ if [[ -n "$NEWID" ]]; then
   fi
 fi
 
-echo "==> Renaming VM $OLD back to $HOST, onboot=1"
-pve "qm set $OLD --name $HOST --onboot 1"
+echo "==> Renaming VM $OLD back to $HOST"
+pve "qm set $OLD --name $HOST"
 
 echo "==> Reattaching the data disks to VM $OLD"
 bash appliance/scripts/attach-disks.sh "$OLD"
