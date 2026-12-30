@@ -409,9 +409,14 @@ hosts:
         result: ok
         date: '2026-12-30'
       clean:
-        result: null
+        result: not-needed
+        date: '2026-12-30'
+        notes: antares is a VM; sirius's cleaning covers its hardware
       photos-to-immich:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: the user backed up the phone's photos and saw them in Immich's UI (after the switch and
+          reboot)
     versions:
       os: NixOS 26.11.20261228.c0e0185
       kernel: '7.4'
