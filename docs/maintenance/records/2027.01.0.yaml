@@ -94,9 +94,17 @@ hosts:
   polaris:
     steps:
       local-backups:
-        result: null
+        result: ok
+        date: '2026-12-29'
+        notes: 'read-only: midclt rsynctask.query'
+        task: rsync /mnt/pool1 -> canopus
+        finished: 2026-12-29 09:13 (10.7h before the check; limit 36h)
       remote-backups:
-        result: null
+        result: ok
+        date: '2026-12-29'
+        notes: 'read-only: midclt replication.query'
+        pool1: FINISHED 2026-12-29 04:17 (15.7h; limit 36h)
+        pool0: FINISHED 2026-12-26 01:06 (90.9h; weekly, limit 180h)
       time-machine:
         result: null
       config-export:
