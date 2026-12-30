@@ -95,10 +95,16 @@ hosts:
     steps:
       local-backups:
         result: ok
-        date: '2026-12-29'
-        notes: 'read-only: midclt rsynctask.query'
+        date: '2026-12-30'
+        notes: rechecked after the user said a run was in progress; waited for it before touching polaris
         task: rsync /mnt/pool1 -> canopus
-        finished: 2026-12-29 09:13 (10.7h before the check; limit 36h)
+        finished: 2026-12-30 09:50 (job 179947, 40 min, SUCCESS)
+        history:
+        - result: ok
+          date: '2026-12-29'
+          notes: 'read-only: midclt rsynctask.query'
+          task: rsync /mnt/pool1 -> canopus
+          finished: 2026-12-29 09:13 (10.7h before the check; limit 36h)
       remote-backups:
         result: ok
         date: '2026-12-29'
