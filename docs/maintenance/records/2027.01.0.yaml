@@ -483,7 +483,15 @@ hosts:
         newest: 2026-12-30 12:18:24 ./authentik/db-dumps/authentik-20261230-171821.dump
         db_dump: authentik-20261230-171821.dump (19.8 MB), taken on demand before the switch
       switch:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: '40s; restarted docker (so Authentik''s 3 containers, healthy again in ~20s), grafana and
+          herald; Traefik, Prometheus, Alertmanager, Gatus, cloudflared, Twingate and Vaultwarden untouched;
+          no failed units. allanshomelab.com, Prometheus, authn and vault answer 200; watchman 401 (routed,
+          needs auth). Prometheus: 20 targets up; 2 down (job todo: gan and christine on 192.168.86.x),
+          down for at least 14 days, not from the switch.'
+        system: nixos-system-castor-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
       reboot:
         result: null
       versions:
