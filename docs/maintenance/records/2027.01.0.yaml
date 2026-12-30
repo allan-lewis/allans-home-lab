@@ -185,15 +185,15 @@ hosts:
         result: ok
         date: '2026-12-30'
         notes: read on the rebuilt VM 108 via midclt (system.version, app.query)
-      clean:
-        result: not-needed
-        date: '2026-12-30'
-        notes: polaris is a VM; sirius's physical cleaning covers its hardware
       stop-for-sirius:
         result: ok
         date: '2026-12-30'
         notes: clean shutdown by the user from the TrueNAS UI; VM 108 stopped at 10:27 (checked on sirius,
           read-only). VM 101 and antares (110) also stopped.
+      clean:
+        result: not-needed
+        date: '2026-12-30'
+        notes: polaris is a VM; sirius's physical cleaning covers its hardware
     versions:
       os: TrueNAS 25.10.10
       packages:
@@ -408,15 +408,15 @@ hosts:
       versions:
         result: ok
         date: '2026-12-30'
-      clean:
-        result: not-needed
-        date: '2026-12-30'
-        notes: antares is a VM; sirius's cleaning covers its hardware
       photos-to-immich:
         result: ok
         date: '2026-12-30'
         notes: the user backed up the phone's photos and saw them in Immich's UI (after the switch and
           reboot)
+      clean:
+        result: not-needed
+        date: '2026-12-30'
+        notes: antares is a VM; sirius's cleaning covers its hardware
     versions:
       os: NixOS 26.11.20261228.c0e0185
       kernel: '7.4'

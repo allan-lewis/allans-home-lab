@@ -162,7 +162,7 @@ hosts:
     # the config export while it still serves NFS, then upgrade, capture,
     # template and rebuild inside the window, then versions, then shut down.
     steps: [local-backups, remote-backups, time-machine, config-export, os-upgrade, tailscale-upgrade, reboot,
-            boot-disk-capture, truenas-template, truenas-rebuild, versions, clean, stop-for-sirius]
+            boot-disk-capture, truenas-template, truenas-rebuild, versions, stop-for-sirius]
   - name: sirius             # after polaris, with polaris shut down; nothing starts with it
     window: storage
   - name: deneb              # proves the month's flake before any other NixOS host
@@ -279,6 +279,10 @@ steps:
   clean:
     title: Physically clean it (dust, vents, fans)
     how: manual
+    applies: >-
+      Hardware only: VMs (runtime.kind = "vm" in the inventory) don't get
+      this step, since their hypervisor's cleaning covers them. The storage
+      window is a good time for the machines it takes down.
   stop-for-sirius:
     title: Shut polaris down cleanly, ready for sirius's upgrade and reboot
     how: guided

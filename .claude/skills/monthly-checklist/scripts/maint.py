@@ -92,7 +92,11 @@ def host_steps(checklist: dict, inventory: dict, entry: dict) -> list[str]:
         key = "default"
     if key not in platform:
         die(f"{entry['name']}: no default steps for platform {host['platform']}/{host['variant']}")
-    return list(platform[key]) + list(entry.get("extra", []))
+    steps = list(platform[key]) + list(entry.get("extra", []))
+    if host.get("runtime", {}).get("kind") == "vm":
+        # A VM has no hardware of its own: its hypervisor's cleaning covers it.
+        steps = [s for s in steps if s != "clean"]
+    return steps
 
 
 def record_path(run: str) -> Path:
