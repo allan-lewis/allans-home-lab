@@ -87,7 +87,15 @@ storage_window:
       ready ~70s later. pool0 (2 disks) and pool1 (4 disks) ONLINE and healthy, 0 alerts, NFS running
       with all 7 exports, Tailscale and node-exporter running, rsync, replication and snapshot tasks enabled.
   startup:
-    result: null
+    result: ok
+    date: '2026-12-30'
+    notes: 'The sandboxes (vega, altair, deneb) were started by the user too. regulus''s movies is empty,
+      as it was on polaris at today''s 04:05 snapshot (before the window); the 12-28 snapshot had 2 entries:
+      the arr stack''s staging, not a rebuild issue.'
+    antares: qm start 110 at 10:37; /data/immich and /data/media-library mounted and readable (sudo);
+      Plex, Jellyfin, Tautulli, herald active; Immich's 4 containers healthy, API 200
+    regulus: started by the user; all 5 NFS mounts (media-acquisition and downloads, music, movies, tv)
+      readable; arr stack and herald running; 0 failed units
 hosts:
   polaris:
     steps:
