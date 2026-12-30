@@ -81,7 +81,11 @@ storage_window:
     antares: poweroff over SSH 2026-12-30 09:51; VM 110 stopped (checked on sirius, read-only)
     regulus: shut down by the user
   verify:
-    result: null
+    result: ok
+    date: '2026-12-30'
+    notes: VM 108 started (qm start, with the user's go-ahead) at 10:35 after sirius's reboot; TrueNAS
+      ready ~70s later. pool0 (2 disks) and pool1 (4 disks) ONLINE and healthy, 0 alerts, NFS running
+      with all 7 exports, Tailscale and node-exporter running, rsync, replication and snapshot tasks enabled.
   startup:
     result: null
 hosts:
