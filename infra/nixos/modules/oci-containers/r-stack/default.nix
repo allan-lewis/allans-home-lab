@@ -86,7 +86,7 @@
   };
 
   virtualisation.oci-containers.containers.lidarr = {
-    image = "ghcr.io/linuxserver/lidarr:3.1.6@sha256:a009f9f8c0dc018eed28bcb955a6289970d22e8bfae010622828c95690bfc573";
+    image = "ghcr.io/linuxserver/lidarr:3.1.6@sha256:b7e9ef4198336cd5b57f95482822adf9970a810583cbe780e0a04c55ee635d03";
 
     autoStart = true;
 
