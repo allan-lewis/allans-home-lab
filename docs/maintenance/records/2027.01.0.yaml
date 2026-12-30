@@ -151,7 +151,12 @@ hosts:
         s3: proxmox-images/truenas/boot-disk-export-101-20261230-100627.qcow2 (16.1 GB)
         manifest: infra/appliance/truenas/artifacts/disk-capture-20261230-151106.json
       truenas-template:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: 'from today''s capture; 6 min. On sirius (read-only check): template=1, scsi0 local-lvm:base-106-disk-0
+          32G, onboot 0; no temporary copies left. Template 105 kept as the fallback.'
+        template: 106 (truenas-20261230)
+        manifest: infra/appliance/truenas/artifacts/vm-template-20261230-151806.json
       truenas-rebuild:
         result: null
       versions:
