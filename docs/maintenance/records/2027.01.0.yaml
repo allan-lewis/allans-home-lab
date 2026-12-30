@@ -400,14 +400,28 @@ hosts:
         system: nixos-system-antares-26.11.20261228.c0e0185
         from: 26.11.20261223.a70507a
       reboot:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: booted_is_current was 0 after the switch (kernel unchanged); rebooted 12:06:13, SSH back
+          12:06:35, booted = current, herald's metric 1 at 12:07; both NFS mounts readable; Plex, Jellyfin,
+          Tautulli, herald and docker active; Immich's 4 containers healthy, API 200; no failed units
       versions:
-        result: null
+        result: ok
+        date: '2026-12-30'
       clean:
         result: null
       photos-to-immich:
         result: null
-    versions: {}
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/25g11bg2ihm3jdy8iimpyb51hwpw7knq-nixos-system-antares-26.11.20261228.c0e0185
+      packages:
+        homelab-herald: 1.0.1
+        immich: v3.4.3
+        jellyfin: '12.4'
+        plex: 1.43.6
+        tautulli: v2.19.2
   pollux:
     steps:
       backup-to-polaris:
