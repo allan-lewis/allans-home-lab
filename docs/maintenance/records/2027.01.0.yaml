@@ -307,7 +307,12 @@ hosts:
   capella:
     steps:
       backup-to-polaris:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: 'managed directory: frigate_config. The newest file''s mtime is older than the latest run
+          because nothing changed since; the hourly runs at 14:00, 15:00 and 16:00 UTC all succeeded.'
+        newest: 2026-12-30 10:30:56 ./frigate/frigate.db-shm
+        last_run: homelab-task-managed-state 16:00 UTC (11:00 local), success
       switch:
         result: null
       reboot:
