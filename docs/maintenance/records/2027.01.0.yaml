@@ -430,7 +430,11 @@ hosts:
   pollux:
     steps:
       backup-to-polaris:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: 'managed directories: checkmk, trilium'
+        newest: 2026-12-30 12:10:10 ./checkmk/cmk/var/check_mk/last_job_runs.mk
+        last_run: homelab-task-managed-state 17:10 UTC (12:10 local), success
       switch:
         result: null
       reboot:
