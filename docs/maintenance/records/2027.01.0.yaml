@@ -158,7 +158,17 @@ hosts:
         template: 106 (truenas-20261230)
         manifest: infra/appliance/truenas/artifacts/vm-template-20261230-151806.json
       truenas-rebuild:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: 'set-aside 1 → apply 0 (1 to add, 0 destroy, clone of 106) → apply 1 → user''s clean shutdown
+          → attach-disks 108 (guard: no other VM had the disks) → qm start 108. After boot: TrueNAS 25.10.10,
+          pool0 (2 disks) and pool1 (4 disks) ONLINE and healthy, 0 alerts, NFS running with all 7 exports,
+          SMB running (allan, timemachine), Tailscale and node-exporter running, rsync and both replications
+          and 2 snapshot tasks enabled. The user deletes VM 101 once 108 has proven out.'
+        old_vmid: '101'
+        old_name: 'polaris-old-20261230 (kept aside: stopped, onboot 0, boot disk only)'
+        new_vmid: '108'
+        template: 106 (truenas-20261230)
       versions:
         result: null
       clean:
