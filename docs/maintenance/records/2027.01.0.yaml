@@ -314,7 +314,11 @@ hosts:
         newest: 2026-12-30 10:30:56 ./frigate/frigate.db-shm
         last_run: homelab-task-managed-state 16:00 UTC (11:00 local), success
       switch:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: 944s (fresh nixpkgs builds); only herald restarted; Frigate stayed up; no failed units
+        system: nixos-system-capella-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
       reboot:
         result: null
       versions:
