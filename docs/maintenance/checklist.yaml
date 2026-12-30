@@ -162,7 +162,7 @@ hosts:
     # the config export while it still serves NFS, then upgrade, capture,
     # template and rebuild inside the window, then versions, then shut down.
     steps: [local-backups, remote-backups, time-machine, config-export, os-upgrade, tailscale-upgrade, reboot,
-            boot-disk-capture, truenas-template, truenas-rebuild, versions, stop-for-sirius]
+            media-sync, boot-disk-capture, truenas-template, truenas-rebuild, versions, stop-for-sirius]
   - name: sirius             # after polaris, with polaris shut down; nothing starts with it
     window: storage
   - name: deneb              # proves the month's flake before any other NixOS host
@@ -283,6 +283,22 @@ steps:
       Hardware only: VMs (runtime.kind = "vm" in the inventory) don't get
       this step, since their hypervisor's cleaning covers them. The storage
       window is a good time for the machines it takes down.
+  media-sync:
+    title: polaris's media-sync job still runs after the upgrade
+    how: auto
+    run: >-
+      ssh allan@polaris.ip.allanshomelab.com
+      'ls -ld /var/lib/node_exporter/textfile_collector; sudo -n midclt call core.get_jobs
+      "[[\"method\",\"=\",\"cronjob.run\"]]"', and
+      homelab_task_last_run_unix{task="media_sync"} in Prometheus
+    check: >-
+      A TrueNAS upgrade boots a new boot environment, which recreates
+      /var/lib/node_exporter/textfile_collector owned by root, so media-sync.sh
+      (cron, as allan) fails before its rsyncs and its metric vanishes (#834).
+      The directory must be owned by allan, the last cronjob.run must have
+      succeeded, and the metric must be under 1h old. If not, with a go-ahead:
+      `sudo chown allan` the directory, run the script once as allan, and check
+      the metric is back. Not needed once #834 moves the directory to a pool.
   stop-for-sirius:
     title: Shut polaris down cleanly, ready for sirius's upgrade and reboot
     how: guided

@@ -164,6 +164,13 @@ hosts:
         result: ok
         date: '2026-12-30'
         notes: the upgrade's reboot; back at 09:58 with pool0 and pool1 ONLINE and healthy, no alerts
+      media-sync:
+        result: ok
+        date: '2026-12-30'
+        notes: 'Found after castor''s reboot via HomelabTaskMetricsCountMismatch: broken by the 25.10.10
+          upgrade (textfile dir recreated root-owned at 09:58:50; the 10:36 and 11:36 cron runs failed).
+          Fixed with the user''s go-ahead: chown allan, ran media-sync.sh once (exit 0, nothing pending),
+          metric back at 17:27:20Z, the alert cleared. Lasting fix: #834.'
       boot-disk-capture:
         result: ok
         date: '2026-12-30'
