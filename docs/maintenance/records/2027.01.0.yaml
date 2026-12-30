@@ -385,7 +385,12 @@ hosts:
   antares:
     steps:
       backup-to-polaris:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: homelab-task-postgres-db-backup (8s) then homelab-task-managed-state (13s), both started
+          by hand with the user's go-ahead, both success; the previous dump was the daily 01:10 one
+        newest: 2026-12-30 12:03:38 ./immich/db-dumps/immich-20261230-170330.dump
+        db_dump: immich-20261230-170330.dump (79.3 MB), taken on demand before the switch
       switch:
         result: null
       reboot:
