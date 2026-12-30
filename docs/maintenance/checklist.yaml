@@ -160,7 +160,11 @@ hosts:
     window: storage
   - name: polaris            # after sirius, so it only reboots once
     window: storage
-    extra: [config-export, local-backups, remote-backups, boot-disk-capture, truenas-template]
+    # Its own order (it replaces the platform's defaults): the backup checks and
+    # the config export while it still serves NFS, then upgrade, capture,
+    # template and rebuild inside the window, then versions.
+    steps: [local-backups, remote-backups, config-export, os-upgrade, tailscale-upgrade, reboot,
+            boot-disk-capture, truenas-template, truenas-rebuild, versions, clean]
   - name: deneb              # proves the month's flake before any other NixOS host
   - name: altair
   - name: vega
@@ -329,6 +333,19 @@ steps:
       vm-artifacts: propose removing the superseded TrueNAS templates on
       sirius (with your go-ahead), and delete the TrueNAS manifests no
       stable pointer names.
+  truenas-rebuild:
+    title: Rebuild polaris from the new template, and reattach its data disks
+    how: guided
+    approval: true
+    notes: >-
+      Per infra/docs/appliances.md, one go-ahead per command:
+      `just infra all-terraform polaris destroy 0` (check it targets only
+      polaris's VMID), `destroy 1`, `apply 0` (check it clones the new
+      TrueNAS template), `apply 1`, then `just infra truenas-attach-disks
+      <new vmid>` (the pools' disks, from polaris's inventory entry). Start
+      it and confirm both pools import healthy and the NFS exports are back
+      before the window's `after` steps. The data lives on the attached
+      disks; only the boot disk is replaced.
   photos-to-immich:
     title: Photos uploaded to Immich
     how: manual

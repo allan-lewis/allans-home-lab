@@ -64,7 +64,14 @@ prepare:
       each). Nothing was built; switches build on each host.'
     hosts: deneb, antares, capella, regulus, pollux, castor, bellatrix
   vm-artifacts:
-    result: null
+    result: ok
+    date: '2026-12-29'
+    notes: 'One OS at a time: user deleted the old ISO/templates (102, 103, 104, ISO 2026.12.27) in Proxmox
+      after each new one; old manifests removed from the repo; sirius checked read-only. TrueNAS capture/template
+      moved to polaris''s steps in the storage window (#829).'
+    arch: ISO 2026.12.29 + template 111
+    nixos: template 109
+    ubuntu: template 107
 storage_window:
   shutdown:
     result: null
@@ -86,21 +93,27 @@ hosts:
     versions: {}
   polaris:
     steps:
+      local-backups:
+        result: null
+      remote-backups:
+        result: null
+      config-export:
+        result: null
       os-upgrade:
         result: null
       tailscale-upgrade:
         result: null
       reboot:
         result: null
+      boot-disk-capture:
+        result: null
+      truenas-template:
+        result: null
+      truenas-rebuild:
+        result: null
       versions:
         result: null
       clean:
-        result: null
-      config-export:
-        result: null
-      local-backups:
-        result: null
-      remote-backups:
         result: null
     versions: {}
   deneb:

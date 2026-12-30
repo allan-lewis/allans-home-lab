@@ -18,6 +18,8 @@ Commands:
                                      if --devices. It creates maintenance/RUN from origin/main,
                                      commits the record there and pushes it (--no-git skips that)
     save RUN [-m MESSAGE]            commit and push the run's record on its branch
+    sync RUN                         add steps the checklist gained since the run started (open,
+                                     or out-of-scope), in the checklist's order; nothing is removed
     status RUN                       every step's current result; the next open one
     set RUN STEP RESULT [--reason R] [--notes N] [--field k=v ...] [--bring-into-scope]
                                      record a step's result. An earlier result is kept in its
@@ -76,6 +78,9 @@ def load_inventory() -> dict[str, dict]:
 
 
 def host_steps(checklist: dict, inventory: dict, entry: dict) -> list[str]:
+    if "steps" in entry:
+        # A host with its own order replaces its platform's defaults.
+        return list(entry["steps"])
     host = inventory[entry["name"]]
     platform = checklist["platforms"][host["platform"]]
     if host["role"] == "tinker" and "sandbox" in platform:
@@ -273,6 +278,44 @@ def cmd_save(args) -> None:
     git("commit", "--quiet", "-m", args.message or f"Maintenance {args.run}: update record")
     git("push", "--quiet", "origin", branch)
     print(f"saved and pushed {path.relative_to(ROOT)} on {branch}")
+
+
+# --- sync --------------------------------------------------------------------
+
+def cmd_sync(args) -> None:
+    record = load_record(args.run)
+    if record["status"] != "open":
+        die(f"run {args.run} is closed")
+    checklist, inventory = load_checklist(), load_inventory()
+    scope = record["scope"]
+    added = []
+    for entry in checklist["hosts"]:
+        name = entry["name"]
+        data = record["hosts"].setdefault(name, {"steps": {}, "versions": {}})
+        in_scope = scope == "all" or name in scope["hosts"]
+        wanted = host_steps(checklist, inventory, entry)
+        old = data["steps"]
+        new = {}
+        for step in wanted:
+            if step in old:
+                new[step] = old[step]
+            else:
+                new[step] = step_entry(in_scope)
+                added.append(f"hosts.{name}.{step}")
+        for step, value in old.items():  # never drop a recorded step
+            if step not in new:
+                new[step] = value
+        data["steps"] = new
+    for pid in [p["id"] for p in checklist["prepare"]]:
+        if pid not in record["prepare"]:
+            record["prepare"][pid] = step_entry(scope == "all" or pid in scope["prepare"])
+            added.append(f"prepare.{pid}")
+    for fid in [f["id"] for f in checklist["finish"]]:
+        if fid not in record["finish"]:
+            record["finish"][fid] = {"result": OPEN}
+            added.append(f"finish.{fid}")
+    save_record(args.run, record)
+    print("added: " + (", ".join(added) if added else "nothing (already in step with the checklist)"))
 
 
 # --- find --------------------------------------------------------------------
@@ -576,6 +619,7 @@ def main() -> None:
     p.set_defaults(func=cmd_start)
     sub.add_parser("find").set_defaults(func=cmd_find)
     p = sub.add_parser("save"); p.add_argument("run"); p.add_argument("-m", "--message"); p.set_defaults(func=cmd_save)
+    p = sub.add_parser("sync"); p.add_argument("run"); p.set_defaults(func=cmd_sync)
     p = sub.add_parser("status"); p.add_argument("run"); p.set_defaults(func=cmd_status)
     p = sub.add_parser("set"); p.add_argument("run"); p.add_argument("step"); p.add_argument("result")
     p.add_argument("--reason"); p.add_argument("--notes"); p.add_argument("--field", action="append")

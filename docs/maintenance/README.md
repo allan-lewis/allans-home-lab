@@ -97,7 +97,13 @@ The order is in `checklist.yaml`, in three parts:
 1. **The storage window: sirius, then polaris.** polaris (the NAS, a VM on sirius) serves NFS to antares (`/data/immich`, `/data/media-library`) and regulus (`/data/media-library`), so their downtime affects the rest of the lab. If either will be rebooted or stopped this month:
    1. shut down antares and regulus;
    2. do sirius. Rebooting the hypervisor restarts every VM, polaris included;
-   3. do polaris. Coming after sirius, it only reboots once;
+   3. do polaris. Coming after sirius, it only reboots once. polaris has its own order:
+      - its backup checks and config export, done before the window while it still serves NFS;
+      - then its OS and Tailscale upgrades, and a reboot;
+      - then the boot-disk capture, with polaris stopped;
+      - then the new TrueNAS template, and a rebuild from it, reattaching its data disks.
+
+      Every TrueNAS action changes something, so each one waits for an explicit go-ahead;
    4. confirm polaris's pools are imported and its NFS exports are up;
    5. start antares and regulus again, and check their mounts.
 
@@ -153,6 +159,7 @@ uv run -q --with pyyaml python3 .claude/skills/monthly-checklist/scripts/maint.p
 | `save` | Commit and push the record on the run's branch. |
 | `set` | Record a step's result, keeping any earlier one. |
 | `versions`, `set-versions` | Record what a host runs. |
+| `sync` | Add steps the checklist gained mid-run to an open run's record. |
 | `close` | Close a run. It refuses while steps are open. |
 | `history <host> [--package <name>]` | A host's versions across every run. |
 
