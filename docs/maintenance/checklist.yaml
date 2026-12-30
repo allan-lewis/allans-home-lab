@@ -333,9 +333,13 @@ steps:
     run: "just infra truenas-boot-disk-capture <polaris vmid>"
     notes: >-
       After its OS upgrade and reboot have proven out, inside the storage
-      window, so its NFS clients (antares, regulus) are already down. Stop
-      polaris, capture, then start it again. The window's `after` steps then
-      confirm its pools and exports.
+      window, so its NFS clients (antares, regulus) are already down. Shut
+      polaris down cleanly (the TrueNAS UI, or `qm shutdown <vmid>` with a
+      go-ahead), then capture. It stays stopped through truenas-template, and
+      truenas-set-aside, which starts the rebuild, takes it as already
+      stopped. Capture before set-aside, so the capture's manifest names the
+      VM polaris and polaris is still in Terraform's state if the capture or
+      template fails.
   truenas-template:
     title: Rebuild the TrueNAS VM template from that capture, and clean up
     how: guided

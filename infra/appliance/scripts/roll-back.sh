@@ -48,6 +48,10 @@ echo "==> New VM: ${NEWID:-none}"
 tf_host_init "$HOST"
 ADDR="$(tf_host_vm_address)"
 echo "==> Terraform state: ${ADDR:-empty}"
+# Where the old VM goes back: the new VM's address, or (if set-aside left the state
+# empty and no new VM got into it) the address every Terraform-made VM has.
+IMPORT_ADDR="${ADDR:-module.factory.module.cloudinit[\"${HOST}\"].proxmox_virtual_environment_vm.vm}"
+echo "==> Will import the old VM as: $IMPORT_ADDR"
 
 echo
 echo "==> Plan:"
@@ -86,13 +90,8 @@ pve "qm set $OLD --name $HOST"
 echo "==> Reattaching the data disks to VM $OLD"
 bash appliance/scripts/attach-disks.sh "$OLD"
 
-if [[ -n "$ADDR" ]]; then
-  echo "==> Importing VM $OLD into ${HOST}'s state as $ADDR"
-  (cd "$TF_DIR" && terraform import "${tf_vars[@]}" "$ADDR" "${NODE}/${OLD}")
-else
-  echo "NOTE: ${HOST}'s state had no VM address, so VM $OLD wasn't imported; import it by hand:" >&2
-  echo "      terraform import <address> ${NODE}/${OLD}" >&2
-fi
+echo "==> Importing VM $OLD into ${HOST}'s state as $IMPORT_ADDR"
+(cd "$TF_DIR" && terraform import "${tf_vars[@]}" "$IMPORT_ADDR" "${NODE}/${OLD}")
 
 echo "==> Starting VM $OLD"
 pve "qm start $OLD"
