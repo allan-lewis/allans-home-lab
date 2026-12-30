@@ -493,14 +493,36 @@ hosts:
         system: nixos-system-castor-26.11.20261228.c0e0185
         from: 26.11.20261223.a70507a
       reboot:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: booted_is_current was 0 after the switch; rebooted 12:21:58, SSH back 12:22:38, booted
+          = current, herald's metric 1 at 12:23:19; Traefik, Prometheus, Alertmanager, Grafana, Gatus,
+          docker active; Authentik's 3 containers healthy; cloudflared, Twingate, Vaultwarden up; allanshomelab.com,
+          Prometheus, authn, vault 200; no targets down outside job todo (intentional); watchman SLO refresh
+          8 entries at 17:24:45Z; no failed units
       versions:
-        result: null
+        result: ok
+        date: '2026-12-30'
       clean:
         result: null
       vaultwarden-backup:
         result: null
-    versions: {}
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/6pql6hm0d7x4cq741bhhn3x7fdzwrinc-nixos-system-castor-26.11.20261228.c0e0185
+      packages:
+        alertmanager: 0.35.1
+        authentik: 2026.11.1
+        cloudflared-tunnel: 2026.10.7
+        gatus: 5.38.0
+        grafana: 13.3.4
+        homelab-herald: 1.0.1
+        prometheus: 3.16.0
+        traefik: 3.8.3
+        twingate-connector: 1.98.0
+        vaultwarden: 1.38.0
+        whoami: v1.12
   procyon:
     steps:
       os-upgrade:
