@@ -118,11 +118,19 @@ hosts:
           manual backups
         saved: tak, local Desktop
       os-upgrade:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: 'done by the user in the TrueNAS UI (Goldeye train, General profile); rollback boot environments
+          25.10.7 and 25.10.5 kept. TrueNAS 27 is offered as a stable train: a major, left for a separate
+          plan.'
+        from: TrueNAS-25.10.7
+        to: TrueNAS-25.10.10
       tailscale-upgrade:
         result: null
       reboot:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: the upgrade's reboot; back at 09:58 with pool0 and pool1 ONLINE and healthy, no alerts
       boot-disk-capture:
         result: null
       truenas-template:
