@@ -141,9 +141,19 @@ hosts:
         date: '2026-12-30'
         notes: 'done by the user in the TrueNAS UI (Goldeye train, General profile); rollback boot environments
           25.10.7 and 25.10.5 kept. TrueNAS 27 is offered as a stable train: a major, left for a separate
-          plan.'
+          plan. FOUND LATER: the new boot environment recreated /var/lib/node_exporter/textfile_collector
+          empty and root-owned at 09:58:50, so media-sync.sh (cron, user allan) fails at mktemp before
+          its rsyncs; it hasn''t run since, and its homelab_task metric is gone (HomelabTaskMetricsCountMismatch).'
         from: TrueNAS-25.10.7
         to: TrueNAS-25.10.10
+        history:
+        - result: ok
+          date: '2026-12-30'
+          notes: 'done by the user in the TrueNAS UI (Goldeye train, General profile); rollback boot environments
+            25.10.7 and 25.10.5 kept. TrueNAS 27 is offered as a stable train: a major, left for a separate
+            plan.'
+          from: TrueNAS-25.10.7
+          to: TrueNAS-25.10.10
       tailscale-upgrade:
         result: ok
         date: '2026-12-30'
