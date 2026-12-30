@@ -106,7 +106,11 @@ hosts:
         pool1: FINISHED 2026-12-29 04:17 (15.7h; limit 36h)
         pool0: FINISHED 2026-12-26 01:06 (90.9h; weekly, limit 180h)
       time-machine:
-        result: null
+        result: ok
+        date: '2026-12-29'
+        notes: 'read-only: newest file in each Mac''s sparsebundle on polaris'
+        gan: newest 2026-12-29 19:55 (0.2h before the check)
+        tak: newest 2026-12-29 17:37 (2.5h before the check)
       config-export:
         result: null
       os-upgrade:
