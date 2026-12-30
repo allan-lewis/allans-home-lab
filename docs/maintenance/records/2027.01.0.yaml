@@ -342,7 +342,13 @@ hosts:
   regulus:
     steps:
       backup-to-polaris:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: '7 backed-up managed directories (the arr stack and transmission''s config). Checked after
+          the user merged #832, #831 and #660 and the branch was rebased onto main (e8d08c4a); nixos-check
+          regulus and its toplevel evaluate cleanly.'
+        newest: 2026-12-30 11:50:02 ./lidarr/config/logs/lidarr.debug.txt
+        last_run: homelab-task-managed-state 16:50 UTC (11:50 local), success
       switch:
         result: null
       reboot:
