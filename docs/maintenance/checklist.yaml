@@ -163,7 +163,7 @@ hosts:
     # Its own order (it replaces the platform's defaults): the backup checks and
     # the config export while it still serves NFS, then upgrade, capture,
     # template and rebuild inside the window, then versions.
-    steps: [local-backups, remote-backups, config-export, os-upgrade, tailscale-upgrade, reboot,
+    steps: [local-backups, remote-backups, time-machine, config-export, os-upgrade, tailscale-upgrade, reboot,
             boot-disk-capture, truenas-template, truenas-rebuild, versions, clean]
   - name: deneb              # proves the month's flake before any other NixOS host
   - name: altair
@@ -182,9 +182,8 @@ hosts:
     extra: [config-export]
   - name: arcturus
   - name: gan
-    extra: [time-machine, quicken]
+    extra: [quicken]
   - name: tak
-    extra: [time-machine]
   - name: christine
   - name: bellatrix          # hosts the session: last, and its reboot and cleaning wait
     deferred: [reboot, clean]
@@ -353,14 +352,16 @@ steps:
     title: Vaultwarden export
     how: manual
   time-machine:
-    title: Time Machine backup is current
+    title: The Macs' Time Machine backups on polaris are current
     how: auto
     run: >-
-      ssh allan@polaris.ip.allanshomelab.com
-      'find /mnt/pool1/timemachine/allan/<host>.sparsebundle -type f -printf "%T@\\n" | sort -n | tail -1'
+      For each Mac (gan, tak): ssh allan@polaris.ip.allanshomelab.com
+      'find /mnt/pool1/timemachine/allan/<mac>.sparsebundle -type f -printf "%T@\\n" | sort -n | tail -1'
     check: >-
-      The newest file in the host's bundle on polaris's Time Machine share is
-      within the last 24h. If not, ask for a backup to be run on the Mac
+      A step of polaris's, before the storage window, so both Macs' backups are
+      known before polaris is upgraded, captured or rebuilt. For each Mac, the
+      newest file in its bundle on polaris's Time Machine share is within the
+      last 24h. If not, ask for a backup to be run on the Mac
       (Time Machine > Back Up Now), then check again. If it can't run right
       now, record unavailable with the reason and the bundle's age, rather
       than failed: the Mac is off (gan while you're away), or it's away from

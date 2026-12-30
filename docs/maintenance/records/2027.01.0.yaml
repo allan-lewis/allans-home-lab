@@ -97,6 +97,8 @@ hosts:
         result: null
       remote-backups:
         result: null
+      time-machine:
+        result: null
       config-export:
         result: null
       os-upgrade:
@@ -327,10 +329,12 @@ hosts:
         result: null
       clean:
         result: null
-      time-machine:
-        result: null
       quicken:
         result: null
+      time-machine:
+        result: not-needed
+        date: '2026-12-29'
+        notes: moved to polaris.time-machine (checked before the storage window)
     versions: {}
   tak:
     steps:
@@ -343,7 +347,9 @@ hosts:
       clean:
         result: null
       time-machine:
-        result: null
+        result: not-needed
+        date: '2026-12-29'
+        notes: moved to polaris.time-machine (checked before the storage window)
     versions: {}
   christine:
     steps:
