@@ -446,12 +446,31 @@ hosts:
         operator: f7ca6a871965 -> 1.0.4 (c74e918267d1)
         herald: f81a9e42dd8a -> 1.0.1 (df38b0eeaf64)
       reboot:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: 'booted_is_current was 0 after the switch; rebooted 12:13:58, SSH back 12:14:35, booted
+          = current, herald''s metric 1 at 12:14:42; all 9 containers up; operator 200 and 8 public SLOs
+          (watchman refreshed at 17:14:43Z); no failed units. checkmk still unhealthy (rrdcached stopped;
+          a stale Nov 1 socket), noted on #536.'
       versions:
-        result: null
+        result: ok
+        date: '2026-12-30'
       clean:
         result: null
-    versions: {}
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/gncs5hh7lsw51hbjxhcb47kr8fxxn5jv-nixos-system-pollux-26.11.20261228.c0e0185
+      packages:
+        checkmk: 2.5.0
+        homelab-herald: 1.0.1
+        homelab-operator: 1.0.4
+        homelab-watchman: 1.1.0
+        homepage: v2.11.0
+        it-tools: 2024.10.22-7ca5933
+        nginx: 1.31.11
+        trilium: v0.109.0
+        twingate-connector: 1.98.0
   castor:
     steps:
       backup-to-polaris:
