@@ -74,7 +74,12 @@ prepare:
     ubuntu: template 107
 storage_window:
   shutdown:
-    result: null
+    result: ok
+    date: '2026-12-30'
+    notes: antares's NFS mounts (/data/immich, /data/media-library) had no open files beforehand; waited
+      for polaris's rsync (job 179947) to finish first
+    antares: poweroff over SSH 2026-12-30 09:51; VM 110 stopped (checked on sirius, read-only)
+    regulus: shut down by the user
   verify:
     result: null
   startup:
