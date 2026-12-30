@@ -521,7 +521,9 @@ hosts:
         result: ok
         date: '2026-12-30'
       clean:
-        result: null
+        result: deferred
+        date: '2026-12-30'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
       vaultwarden-backup:
         result: null
     versions:
