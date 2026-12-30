@@ -106,14 +106,34 @@ hosts:
   deneb:
     steps:
       backup-to-polaris:
-        result: null
+        result: not-needed
+        date: '2026-12-29'
+        notes: deneb has no managed directories (homelab.managedDirectories.entries is empty); its folder
+          on polaris is a testing leftover
       rebuild:
-        result: null
+        result: ok
+        date: '2026-12-29'
+        notes: 'destroy plan checked first (only VM 108, deneb); destroy 1, then apply 1 (plan: 1 to add,
+          clone of 109); host key replaced in bellatrix''s known_hosts'
+        old_vmid: '108'
+        new_vmid: '104'
+        template: 109 (nixos-20261229)
       switch:
-        result: null
+        result: ok
+        date: '2026-12-29'
+        notes: 83s from the fresh template
+        system: nixos-system-deneb-26.11.20261228.c0e0185
       versions:
-        result: null
-    versions: {}
+        result: ok
+        date: '2026-12-29'
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/ija86lin3djrkpfiy7swc7fl96g886jg-nixos-system-deneb-26.11.20261228.c0e0185
+      packages:
+        gatus: 5.38.0
+        homelab-herald: 1.0.1
+        prometheus: 3.16.0
   altair:
     steps:
       rebuild:
