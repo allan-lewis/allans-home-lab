@@ -357,12 +357,29 @@ hosts:
         system: nixos-system-regulus-26.11.20261228.c0e0185
         from: 26.11.20261223.a70507a
       reboot:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: booted_is_current was 0 after the switch (kernel unchanged); rebooted 11:59:11, SSH back
+          11:59:59 over the VPN, booted = current, herald's metric 1 at 12:00; all 5 NFS mounts readable;
+          all 8 containers up, seerr healthy; no failed units
       versions:
-        result: null
+        result: ok
+        date: '2026-12-30'
       clean:
         result: null
-    versions: {}
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/8px3hpkzy2pas1483cil9ypvlp8b7gvb-nixos-system-regulus-26.11.20261228.c0e0185
+      packages:
+        bazarr: 1.6.3
+        homelab-herald: 1.0.1
+        lidarr: 3.1.6
+        prowlarr: 3.2.1
+        radarr: 7.1.2
+        seerr: v3.5.2
+        sonarr: 4.0.20
+        transmission: 4.1.5
   antares:
     steps:
       backup-to-polaris:
