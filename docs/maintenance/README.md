@@ -94,17 +94,19 @@ Commit the two lock files to the branch.
 
 The order is in `checklist.yaml`, in three parts:
 
-1. **The storage window: sirius, then polaris.** polaris (the NAS, a VM on sirius) serves NFS to antares (`/data/immich`, `/data/media-library`) and regulus (`/data/media-library`), so their downtime affects the rest of the lab. If either will be rebooted or stopped this month:
+1. **The storage window: polaris, then sirius.** polaris (the NAS, a VM on sirius) serves NFS to antares (`/data/immich`, `/data/media-library`) and regulus (`/data/media-library`), so their downtime affects the rest of the lab. If either will be rebooted or stopped this month:
    1. shut down antares and regulus;
-   2. do sirius. Rebooting the hypervisor restarts every VM, polaris included;
-   3. do polaris. Coming after sirius, it only reboots once. polaris has its own order:
+   2. do all of polaris's work. polaris has its own order:
       - its backup checks (replication, rsync, the Macs' Time Machine) and config export, done before the window while it still serves NFS;
       - then its OS and Tailscale upgrades, and a reboot;
       - then the boot-disk capture, with polaris stopped;
       - then the new TrueNAS template, and a rebuild from it. The old VM is moved aside (`truenas-set-aside`), never destroyed, so `truenas-roll-back` can bring it back; you delete it by hand once the new one has proven out.
 
+      - then its versions, and a clean shutdown, ready for sirius.
+
       Every TrueNAS action changes something, so each one waits for an explicit go-ahead;
-   4. confirm polaris's pools are imported and its NFS exports are up;
+   3. do sirius, with polaris shut down. No VM starts with sirius (Terraform sets `on_boot = false`), so nothing comes back by itself;
+   4. start polaris, and confirm its pools are imported and its NFS exports are up;
    5. start antares and regulus again, and check their mounts.
 
    If neither will be rebooted or stopped, skip the shut-down and start-up. Scheduled backups to polaris that run during the window may fail once. They recover on their next run, and each host's backups step comes later.

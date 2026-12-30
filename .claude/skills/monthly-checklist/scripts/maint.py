@@ -19,7 +19,8 @@ Commands:
                                      commits the record there and pushes it (--no-git skips that)
     save RUN [-m MESSAGE]            commit and push the run's record on its branch
     sync RUN                         add steps the checklist gained since the run started (open,
-                                     or out-of-scope), in the checklist's order; nothing is removed
+                                     or out-of-scope), and follow its step and host order;
+                                     nothing is removed
     status RUN                       every step's current result; the next open one
     set RUN STEP RESULT [--reason R] [--notes N] [--field k=v ...] [--bring-into-scope]
                                      record a step's result. An earlier result is kept in its
@@ -306,6 +307,14 @@ def cmd_sync(args) -> None:
             if step not in new:
                 new[step] = value
         data["steps"] = new
+    # Hosts follow the checklist's order (a reordered checklist reorders the run).
+    order = [e["name"] for e in checklist["hosts"]]
+    hosts = record["hosts"]
+    reordered = {h: hosts[h] for h in order if h in hosts}
+    reordered.update({h: v for h, v in hosts.items() if h not in reordered})
+    if list(reordered) != list(hosts):
+        added.append("(hosts reordered to the checklist's order)")
+    record["hosts"] = reordered
     for pid in [p["id"] for p in checklist["prepare"]]:
         if pid not in record["prepare"]:
             record["prepare"][pid] = step_entry(scope == "all" or pid in scope["prepare"])
@@ -352,11 +361,23 @@ def iter_steps(record: dict):
     """Every (path, entry) in run order."""
     for pid, entry in record["prepare"].items():
         yield f"prepare.{pid}", entry
-    for sid, entry in (record.get("storage_window") or {}).items():
-        yield f"storage_window.{sid}", entry
-    for host, data in record["hosts"].items():
+    # The window wraps its hosts: shutdown, then the window's hosts, then the
+    # rest of the window (verify, startup), then the other hosts.
+    window = dict(record.get("storage_window") or {})
+    window_hosts = {h["name"] for h in load_checklist()["hosts"] if h.get("window") == "storage"}
+    if "shutdown" in window:
+        yield "storage_window.shutdown", window.pop("shutdown")
+    hosts = list(record["hosts"].items())
+    last_window = max((i for i, (h, _) in enumerate(hosts) if h in window_hosts), default=-1)
+    for i, (host, data) in enumerate(hosts):
         for step, entry in data["steps"].items():
             yield f"hosts.{host}.{step}", entry
+        if i == last_window:
+            for sid, entry in list(window.items()):
+                yield f"storage_window.{sid}", entry
+            window = {}
+    for sid, entry in window.items():  # no window hosts in the record
+        yield f"storage_window.{sid}", entry
     for device, data in record["devices"].items():
         for step, entry in data["steps"].items():
             yield f"devices.{device}.{step}", entry

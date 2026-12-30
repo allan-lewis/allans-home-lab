@@ -85,17 +85,6 @@ storage_window:
   startup:
     result: null
 hosts:
-  sirius:
-    steps:
-      os-upgrade:
-        result: null
-      reboot:
-        result: null
-      versions:
-        result: null
-      clean:
-        result: null
-    versions: {}
   polaris:
     steps:
       local-backups:
@@ -139,6 +128,19 @@ hosts:
       truenas-template:
         result: null
       truenas-rebuild:
+        result: null
+      versions:
+        result: null
+      clean:
+        result: null
+      stop-for-sirius:
+        result: null
+    versions: {}
+  sirius:
+    steps:
+      os-upgrade:
+        result: null
+      reboot:
         result: null
       versions:
         result: null

@@ -82,9 +82,9 @@ Go in run order (`M status` shows it), one step at a time. For each one:
 - **`versions`:** for NixOS, run `M versions <run> <host>`. It refuses unless the host runs exactly the evaluated configuration, which is the point. For other platforms, read what their API or CLI reports, otherwise ask, then `M set-versions`.
 - **The storage window:** do it only if sirius or polaris will be rebooted or stopped this run. Otherwise record the three `storage_window` steps as `not-needed`. If it's needed, follow the order in the README exactly:
   1. shut down antares and regulus;
-  2. sirius;
-  3. polaris;
-  4. confirm polaris's pools and NFS exports;
+  2. all of polaris's steps, ending with its clean shutdown (`stop-for-sirius`);
+  3. sirius, with polaris stopped;
+  4. start polaris, and confirm its pools and NFS exports;
   5. start antares and regulus, and check their mounts.
 - **bellatrix** is last. Its reboot and cleaning are `deferred`, because this session runs on it.
 

@@ -156,15 +156,15 @@ prepare:
 # 3. bellatrix last: it hosts the session guiding the month, so its reboot and
 #    cleaning wait until after the release (`deferred`).
 hosts:
-  - name: sirius             # rebooting it restarts every VM, polaris included
-    window: storage
-  - name: polaris            # after sirius, so it only reboots once
+  - name: polaris            # all its work first, then it's shut down for sirius
     window: storage
     # Its own order (it replaces the platform's defaults): the backup checks and
     # the config export while it still serves NFS, then upgrade, capture,
-    # template and rebuild inside the window, then versions.
+    # template and rebuild inside the window, then versions, then shut down.
     steps: [local-backups, remote-backups, time-machine, config-export, os-upgrade, tailscale-upgrade, reboot,
-            boot-disk-capture, truenas-template, truenas-rebuild, versions, clean]
+            boot-disk-capture, truenas-template, truenas-rebuild, versions, clean, stop-for-sirius]
+  - name: sirius             # after polaris, with polaris shut down; nothing starts with it
+    window: storage
   - name: deneb              # proves the month's flake before any other NixOS host
   - name: altair
   - name: vega
@@ -200,9 +200,10 @@ storage_window:
     - title: Confirm polaris is back, with its pools imported and NFS exports up
       how: guided
       notes: >-
-        No VM starts with sirius (Terraform sets on_boot = false), so after a
-        sirius reboot polaris has to be started (`qm start`, or the Proxmox UI)
-        before it can come back, and antares likewise in the next step.
+        No VM starts with sirius (Terraform sets on_boot = false), so after
+        sirius's reboot polaris has to be started (`qm start`, or the Proxmox
+        UI, with a go-ahead) before it can come back, and antares likewise in
+        the next step.
     - title: Start antares and regulus again, and check their NFS mounts
       how: guided
       approval: true
@@ -278,6 +279,14 @@ steps:
   clean:
     title: Physically clean it (dust, vents, fans)
     how: manual
+  stop-for-sirius:
+    title: Shut polaris down cleanly, ready for sirius's upgrade and reboot
+    how: guided
+    approval: true
+    notes: >-
+      A clean shutdown (TrueNAS UI, or `qm shutdown <vmid>` with a go-ahead),
+      then `qm status <vmid>` read-only shows it stopped. It stays stopped
+      through sirius's steps, and is started in the window's `after` steps.
   os-upgrade:
     title: Upgrade the OS
     how: guided
