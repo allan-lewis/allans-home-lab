@@ -117,12 +117,28 @@ hosts:
   altair:
     steps:
       rebuild:
-        result: null
+        result: ok
+        date: '2026-12-29'
+        notes: 'destroy plan checked first (only VM 106, altair); destroy 1, then apply 1 (plan: 1 to
+          add, clone of 107)'
+        old_vmid: '106'
+        new_vmid: '103'
+        template: 107 (ubuntu-20261230)
       converge:
-        result: null
+        result: ok
+        date: '2026-12-29'
+        notes: first attempt seconds after creation was unreachable (still booting); retried once SSH
+          was up
+        recap: ok 63, changed 37, failed 0, unreachable 0
       versions:
-        result: null
-    versions: {}
+        result: ok
+        date: '2026-12-29'
+        notes: read over SSH after replacing altair's rebuilt host key in bellatrix's known_hosts
+    versions:
+      os: Ubuntu 26.04.1 LTS
+      kernel: 7.0.0-31-generic
+      packages:
+        homelab-herald: 1.0.1
   vega:
     steps:
       rebuild:
