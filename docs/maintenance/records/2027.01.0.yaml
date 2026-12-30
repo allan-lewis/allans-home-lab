@@ -350,7 +350,12 @@ hosts:
         newest: 2026-12-30 11:50:02 ./lidarr/config/logs/lidarr.debug.txt
         last_run: homelab-task-managed-state 16:50 UTC (11:50 local), success
       switch:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: '299s; restarted bazarr, lidarr, prowlarr (now on #831, #660, #832''s digests 91facbd,
+          b7e9ef4, 7595617), radarr, transmission and herald; seerr and sonarr untouched; no failed units'
+        system: nixos-system-regulus-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
       reboot:
         result: null
       versions:
