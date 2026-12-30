@@ -320,12 +320,23 @@ hosts:
         system: nixos-system-capella-26.11.20261228.c0e0185
         from: 26.11.20261223.a70507a
       reboot:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: booted_is_current was 0 after the switch (kernel unchanged); rebooted 11:49:01, SSH back
+          11:49:48, system running, booted = current, herald's metric 1 at 11:50, Frigate and herald up,
+          no failed units
       versions:
-        result: null
+        result: ok
+        date: '2026-12-30'
       clean:
         result: null
-    versions: {}
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/k920b39kvhy66y9s84a3y5rb0k7wnmc7-nixos-system-capella-26.11.20261228.c0e0185
+      packages:
+        frigate: 0.18.4
+        homelab-herald: 1.0.1
   regulus:
     steps:
       backup-to-polaris:
