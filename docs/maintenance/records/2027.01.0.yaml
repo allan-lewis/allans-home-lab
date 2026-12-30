@@ -170,12 +170,23 @@ hosts:
         new_vmid: '108'
         template: 106 (truenas-20261230)
       versions:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: read on the rebuilt VM 108 via midclt (system.version, app.query)
       clean:
-        result: null
+        result: not-needed
+        date: '2026-12-30'
+        notes: polaris is a VM; sirius's physical cleaning covers its hardware
       stop-for-sirius:
-        result: null
-    versions: {}
+        result: ok
+        date: '2026-12-30'
+        notes: clean shutdown by the user from the TrueNAS UI; VM 108 stopped at 10:27 (checked on sirius,
+          read-only). VM 101 and antares (110) also stopped.
+    versions:
+      os: TrueNAS 25.10.10
+      packages:
+        tailscale: v1.106.6_1.4.37
+        node-exporter: 1.0.0_custom
   sirius:
     steps:
       os-upgrade:
