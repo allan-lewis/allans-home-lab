@@ -143,7 +143,13 @@ hosts:
         date: '2026-12-30'
         notes: the upgrade's reboot; back at 09:58 with pool0 and pool1 ONLINE and healthy, no alerts
       boot-disk-capture:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: TrueNAS 25.10.10 + Tailscale v1.106.6, after the user's clean shutdown; 4 min. Retention
+          removed the 2026-08-20 capture; Sep 20 and Oct 30 kept. No temporary copies left on sirius or
+          bellatrix.
+        s3: proxmox-images/truenas/boot-disk-export-101-20261230-100627.qcow2 (16.1 GB)
+        manifest: infra/appliance/truenas/artifacts/disk-capture-20261230-151106.json
       truenas-template:
         result: null
       truenas-rebuild:
