@@ -329,7 +329,9 @@ hosts:
         result: ok
         date: '2026-12-30'
       clean:
-        result: null
+        result: deferred
+        date: '2026-12-30'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
     versions:
       os: NixOS 26.11.20261228.c0e0185
       kernel: '7.4'
