@@ -436,7 +436,15 @@ hosts:
         newest: 2026-12-30 12:10:10 ./checkmk/cmk/var/check_mk/last_job_runs.mk
         last_run: homelab-task-managed-state 17:10 UTC (12:10 local), success
       switch:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: '44s; only operator and herald restarted; no failed units; operator answers 200 with 8
+          public SLOs, allanshomelab.com 200. Pre-existing, not from the switch: checkmk''s container
+          has been unhealthy for ~84h (5057 failed checks): omd status shows rrdcached stopped.'
+        system: nixos-system-pollux-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
+        operator: f7ca6a871965 -> 1.0.4 (c74e918267d1)
+        herald: f81a9e42dd8a -> 1.0.1 (df38b0eeaf64)
       reboot:
         result: null
       versions:
