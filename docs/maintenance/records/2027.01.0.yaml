@@ -392,7 +392,13 @@ hosts:
         newest: 2026-12-30 12:03:38 ./immich/db-dumps/immich-20261230-170330.dump
         db_dump: immich-20261230-170330.dump (79.3 MB), taken on demand before the switch
       switch:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: 26s; restarted docker (so Immich's containers), Plex, herald and qemu-guest-agent; Jellyfin
+          and Tautulli untouched; both NFS mounts readable; Immich's 4 containers healthy, API 200; no
+          failed units. Immich stays on v3 (#758 deferred to January).
+        system: nixos-system-antares-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
       reboot:
         result: null
       versions:
