@@ -190,14 +190,28 @@ hosts:
   sirius:
     steps:
       os-upgrade:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: done by the user; no upgradable packages left
+        from: pve-manager 9.2.24, kernel 7.0.14-26-pve
+        to: pve-manager 9.3.1, kernel 7.0.14-37-pve
       reboot:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: by the user, with every VM stopped (polaris 108 after its stop-for-sirius; the sandboxes
+          by the user); back at 10:33, running the new kernel; storage local and local-lvm active; no
+          VM started by itself
       versions:
-        result: null
+        result: ok
+        date: '2026-12-30'
+        notes: read via pveversion and uname -r after the reboot
       clean:
-        result: null
-    versions: {}
+        result: deferred
+        date: '2026-12-30'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+    versions:
+      os: Proxmox VE 9.3.1
+      kernel: 7.0.14-37-pve
   deneb:
     steps:
       backup-to-polaris:
