@@ -174,18 +174,31 @@ These disks are separate from the boot disk and are used to build storage pools.
 
 ## Update / Rebuild TrueNAS
 
-Rebuild flow:
+The old VM is moved aside rather than destroyed, so it can be brought back if the
+new one doesn't work out. Run each command with `0` first to see what it would do:
 
 ```bash
-just all-terraform <hostname> destroy 1
-just all-terraform <hostname> apply 1
+just truenas-set-aside <hostname> 1    # clean shutdown, data disks detached, onboot=0,
+                                       # renamed <hostname>-old-<date>, dropped from Terraform state
+just all-terraform <hostname> apply 1  # a new VM from the stable template, next to the old one
+just truenas-attach-disks <new vmid>   # refuses any disk another VM still has
 ```
 
-Then reattach disks:
+Start it, and check the pools import and the shares are back. If it goes wrong:
 
 ```bash
-just truenas-attach-disks <vmid>
+just truenas-roll-back <hostname> <old vmid> 1
 ```
+
+That shuts the new VM down and detaches its disks (keeping it, renamed
+`<hostname>-failed-<date>`, to examine), then renames the old VM back, reattaches the
+disks, imports it into Terraform's state and starts it. Check `all-terraform <hostname>
+apply 0` before any later apply, since the imported VM wasn't created by this Terraform.
+
+Once the new VM has proven out, delete the old one in Proxmox by hand.
+
+The old and new VMs share the inventory's MAC address (and so the DHCP-reserved IP),
+so they must never run at the same time; the old one is left with `onboot=0`.
 
 Important:
 

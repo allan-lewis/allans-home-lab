@@ -101,7 +101,7 @@ The order is in `checklist.yaml`, in three parts:
       - its backup checks (replication, rsync, the Macs' Time Machine) and config export, done before the window while it still serves NFS;
       - then its OS and Tailscale upgrades, and a reboot;
       - then the boot-disk capture, with polaris stopped;
-      - then the new TrueNAS template, and a rebuild from it, reattaching its data disks.
+      - then the new TrueNAS template, and a rebuild from it. The old VM is moved aside (`truenas-set-aside`), never destroyed, so `truenas-roll-back` can bring it back; you delete it by hand once the new one has proven out.
 
       Every TrueNAS action changes something, so each one waits for an explicit go-ahead;
    4. confirm polaris's pools are imported and its NFS exports are up;

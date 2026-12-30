@@ -333,18 +333,24 @@ steps:
       sirius (with your go-ahead), and delete the TrueNAS manifests no
       stable pointer names.
   truenas-rebuild:
-    title: Rebuild polaris from the new template, and reattach its data disks
+    title: Rebuild polaris from the new template, keeping the old VM aside
     how: guided
     approval: true
     notes: >-
-      Per infra/docs/appliances.md, one go-ahead per command:
-      `just infra all-terraform polaris destroy 0` (check it targets only
-      polaris's VMID), `destroy 1`, `apply 0` (check it clones the new
-      TrueNAS template), `apply 1`, then `just infra truenas-attach-disks
-      <new vmid>` (the pools' disks, from polaris's inventory entry). Start
-      it and confirm both pools import healthy and the NFS exports are back
-      before the window's `after` steps. The data lives on the attached
-      disks; only the boot disk is replaced.
+      The old VM is moved aside, never destroyed, so it can be brought back.
+      One go-ahead per command, each shown first with 0:
+      `just infra truenas-set-aside polaris 0`, then `1` (a clean shutdown,
+      its data-disk lines removed, onboot=0, renamed polaris-old-<date>, and
+      dropped from Terraform's state; its boot disk stays);
+      `just infra all-terraform polaris apply 0` (it must create one new VM
+      from the new template and destroy nothing), then `apply 1`;
+      `just infra truenas-attach-disks <new vmid>` (it refuses disks another
+      VM still has). Start it and confirm both pools import healthy and the
+      NFS exports are back before the window's `after` steps. If it goes
+      wrong: `just infra truenas-roll-back polaris <old vmid> 0`, then `1`.
+      Record old_vmid and new_vmid. The user deletes the old VM by hand once
+      the new one has proven out (a day or so of NFS, replication and the
+      rsync), which the next run's truenas-rebuild checks first.
   photos-to-immich:
     title: Photos uploaded to Immich
     how: manual

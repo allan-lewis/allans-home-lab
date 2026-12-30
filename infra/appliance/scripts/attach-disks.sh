@@ -62,6 +62,28 @@ if [[ -z "$DEVICES_JSON" || "$DEVICES_JSON" == "null" ]]; then
   exit 1
 fi
 
+# A passthrough disk must never be on two VMs: refuse if any other VM's current
+# configuration (snapshot sections aside) references one of these disks.
+BY_IDS="$(jq -r '.[].by_id' <<<"$DEVICES_JSON" | paste -sd' ')"
+echo "==> Checking no other VM has these disks"
+ssh ${PROXMOX_SSH_OPTS} "${REMOTE}" "
+  set -euo pipefail
+  clash=0
+  for conf in /etc/pve/qemu-server/*.conf; do
+    id=\$(basename \"\$conf\" .conf)
+    [[ \"\$id\" == '${VMID}' ]] && continue
+    current=\$(awk '/^\\[/{exit} {print}' \"\$conf\")
+    for b in ${BY_IDS}; do
+      if grep -qF \"/dev/disk/by-id/\$b\" <<<\"\$current\"; then
+        echo \"ERROR: VM \$id still has \$b\" >&2
+        clash=1
+      fi
+    done
+  done
+  exit \$clash
+" || { echo "ERROR: detach those disks from the other VM first (nothing was changed)" >&2; exit 1; }
+echo "==> None do"
+
 echo
 echo "==> Stopping VM ${VMID} and waiting for it to be stopped..."
 ssh ${PROXMOX_SSH_OPTS} "${REMOTE}" "
