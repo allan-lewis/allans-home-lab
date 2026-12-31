@@ -181,11 +181,21 @@ hosts:
         manifest: infra/appliance/truenas/artifacts/disk-capture-20261230-151106.json
       truenas-template:
         result: ok
-        date: '2026-12-30'
+        date: '2026-12-31'
         notes: 'from today''s capture; 6 min. On sirius (read-only check): template=1, scsi0 local-lvm:base-106-disk-0
-          32G, onboot 0; no temporary copies left. Template 105 kept as the fallback.'
+          32G, onboot 0; no temporary copies left.'
         template: 106 (truenas-20261230)
         manifest: infra/appliance/truenas/artifacts/vm-template-20261230-151806.json
+        cleanup: '2026-12-31: September generation removed: template 100 (by the user), its S3 capture
+          boot-disk-export-108-20260920-175440 and 5 manifests (8a73ec6e). October (template 105, S3 capture,
+          manifests) kept as the one fallback.'
+        history:
+        - result: ok
+          date: '2026-12-30'
+          notes: 'from today''s capture; 6 min. On sirius (read-only check): template=1, scsi0 local-lvm:base-106-disk-0
+            32G, onboot 0; no temporary copies left. Template 105 kept as the fallback.'
+          template: 106 (truenas-20261230)
+          manifest: infra/appliance/truenas/artifacts/vm-template-20261230-151806.json
       truenas-rebuild:
         result: ok
         date: '2026-12-31'
