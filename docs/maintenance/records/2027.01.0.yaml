@@ -559,7 +559,9 @@ hosts:
       reboot:
         result: null
       versions:
-        result: null
+        result: ok
+        date: '2026-12-31'
+        notes: from Settings → About, given by the user
       clean:
         result: deferred
         date: '2026-12-31'
@@ -569,7 +571,12 @@ hosts:
         date: '2026-12-31'
         notes: full backup by the user, taken before the Core and OS upgrades
         saved: polaris
-    versions: {}
+    versions:
+      os: Home Assistant OS 18.4
+      packages:
+        core: 2026.12.4
+        supervisor: 2026.12.4
+        frontend: '20261125.7'
   canopus:
     steps:
       os-upgrade:
