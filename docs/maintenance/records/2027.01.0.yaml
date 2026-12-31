@@ -557,7 +557,11 @@ hosts:
         from: 2026.12.3
         to: 2026.12.4
       reboot:
-        result: null
+        result: ok
+        date: '2026-12-31'
+        notes: by the user after the Core upgrade; down 11:13:24, Home Assistant answering 11:14:55, booted
+          16:13:53Z (previous boot Dec 3); home.allanshomelab.com 200; Gatus's Home Assistant and procyon
+          checks passing
       versions:
         result: ok
         date: '2026-12-31'
