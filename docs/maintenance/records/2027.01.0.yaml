@@ -586,7 +586,10 @@ hosts:
       os-upgrade:
         result: null
       reboot:
-        result: null
+        result: ok
+        date: '2026-12-31'
+        notes: 'the ADM update''s reboot, by the user: ping down 11:19:57, back 11:21:07; both Gatus checks
+          passing. Its node-exporter (:9100) didn''t come back: connection refused at 16:22Z'
       versions:
         result: null
       clean:
