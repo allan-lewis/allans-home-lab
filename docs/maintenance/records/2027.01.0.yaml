@@ -590,7 +590,9 @@ hosts:
       versions:
         result: null
       clean:
-        result: null
+        result: deferred
+        date: '2026-12-31'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
     versions: {}
   rigel:
     steps:
