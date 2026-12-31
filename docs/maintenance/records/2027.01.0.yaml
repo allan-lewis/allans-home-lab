@@ -664,12 +664,17 @@ hosts:
         date: '2026-12-31'
         notes: by the user; scraped again 11:27:04, booted 16:26:34Z, kernel 7.2.8
       versions:
-        result: null
+        result: ok
+        date: '2026-12-31'
+        notes: from Batocera's System Information, given by the user (NucBoxG5, Intel N97, 213G free on
+          the data partition)
       clean:
         result: deferred
         date: '2026-12-31'
         reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
-    versions: {}
+    versions:
+      os: Batocera 44cu1 (2026/11/16)
+      kernel: 7.2.8
   gan:
     steps:
       os-upgrade:
