@@ -660,7 +660,9 @@ hosts:
         date: '2026-12-31'
         notes: no Batocera update offered (2026-12-31)
       reboot:
-        result: null
+        result: ok
+        date: '2026-12-31'
+        notes: by the user; scraped again 11:27:04, booted 16:26:34Z, kernel 7.2.8
       versions:
         result: null
       clean:
