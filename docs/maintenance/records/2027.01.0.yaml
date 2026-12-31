@@ -584,19 +584,31 @@ hosts:
   canopus:
     steps:
       os-upgrade:
-        result: null
+        result: ok
+        date: '2026-12-31'
+        notes: done by the user in ADM; the previous version wasn't noted (the first run with canopus
+          recorded)
+        from: unknown
+        to: ADM-5.1.5.RNU1
       reboot:
         result: ok
         date: '2026-12-31'
         notes: 'the ADM update''s reboot, by the user: ping down 11:19:57, back 11:21:07; both Gatus checks
           passing. Its node-exporter (:9100) didn''t come back: connection refused at 16:22Z'
       versions:
-        result: null
+        result: ok
+        date: '2026-12-31'
+        notes: ADM from the user; kernel and node-exporter from Prometheus after the user restarted node-exporter;
+          booted 16:20:43Z
       clean:
         result: deferred
         date: '2026-12-31'
         reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
-    versions: {}
+    versions:
+      os: ADM 5.1.5.RNU1
+      kernel: 6.6.x
+      packages:
+        node-exporter: 1.9.1
   rigel:
     steps:
       os-upgrade:
