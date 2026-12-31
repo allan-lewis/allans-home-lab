@@ -656,13 +656,17 @@ hosts:
   arcturus:
     steps:
       os-upgrade:
-        result: null
+        result: not-needed
+        date: '2026-12-31'
+        notes: no Batocera update offered (2026-12-31)
       reboot:
         result: null
       versions:
         result: null
       clean:
-        result: null
+        result: deferred
+        date: '2026-12-31'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
     versions: {}
   gan:
     steps:
