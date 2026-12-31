@@ -547,9 +547,15 @@ hosts:
   procyon:
     steps:
       os-upgrade:
-        result: null
+        result: not-needed
+        date: '2026-12-31'
+        notes: no Home Assistant OS update offered (2026-12-31)
       core-upgrade:
-        result: null
+        result: ok
+        date: '2026-12-31'
+        notes: done by the user in Home Assistant's UI
+        from: 2026.12.3
+        to: 2026.12.4
       reboot:
         result: null
       versions:
