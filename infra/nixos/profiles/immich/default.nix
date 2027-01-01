@@ -1,8 +1,13 @@
 { defaultNasHost, remoteBackupRoot, config, ... }:
 
 let
-  immichVersion = "v3.4.3";
-in 
+  immichVersion = "v4.0.1";
+
+  # v4's compose file moves the database to Postgres 19, but antares's data is
+  # Postgres 14, which only the -upgrade image migrates. Stay on 14 (v4 needs
+  # VectorChord >= 0.4; this is 0.4.3) until the upgrade is done separately (#785).
+  databaseImage = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23";
+in
 {
   imports = [
     ../../modules/immich
@@ -39,6 +44,7 @@ in
   services.homelab.immichCompose = {
     enable = true;
     version = immichVersion;
+    inherit databaseImage;
     environmentFile = config.sops.templates."immich.env".path;
   };
 
