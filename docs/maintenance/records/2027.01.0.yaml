@@ -527,12 +527,13 @@ hosts:
       switch:
         result: ok
         date: '2027-01-01'
-        notes: 'Switched again on 2027-01-01 for gan''s monitoring (c0adf268, a56f1e41): gan''s macOS
-          node_exporter in the node-exporter job, and a Gatus ping check. 23s; only prometheus restarted;
-          Gatus picked up its config by itself. gan up in Prometheus, its Gatus check passing; 21 targets
-          up outside todo, none down; 59 Gatus checks; no failed units. Kernel and initrd unchanged, but
-          booted != current again.'
-        system: nixos-system-castor-26.11.20261228.c0e0185 (d52vzcjv)
+        notes: 'Switched again on 2027-01-01 for gan''s monitoring (c0adf268, a56f1e41, 4aff75a0): gan''s
+          macOS node_exporter in the node-exporter job, and a Gatus ping check "Gan (Mac Mini)". Gatus
+          kept the old stored name after the rename (same key), so the check was removed (one switch,
+          confirmed gone) and re-added (a second switch): it now shows "Gan (Mac Mini)", passing. 59 Gatus
+          checks; no failed units. booted != current (kernel and initrd unchanged); the user chose to
+          leave NixOSCurrentGenerationNotBooted(castor) until the next reboot.'
+        system: nixos-system-castor-26.11.20261228.c0e0185
         from: 26.11.20261223.a70507a
         history:
         - result: ok
@@ -543,6 +544,15 @@ hosts:
             401 (routed, needs auth). Prometheus: 20 targets up; 2 down (job todo: gan and christine on
             192.168.86.x), down for at least 14 days, not from the switch.'
           system: nixos-system-castor-26.11.20261228.c0e0185
+          from: 26.11.20261223.a70507a
+        - result: ok
+          date: '2027-01-01'
+          notes: 'Switched again on 2027-01-01 for gan''s monitoring (c0adf268, a56f1e41): gan''s macOS
+            node_exporter in the node-exporter job, and a Gatus ping check. 23s; only prometheus restarted;
+            Gatus picked up its config by itself. gan up in Prometheus, its Gatus check passing; 21 targets
+            up outside todo, none down; 59 Gatus checks; no failed units. Kernel and initrd unchanged,
+            but booted != current again.'
+          system: nixos-system-castor-26.11.20261228.c0e0185 (d52vzcjv)
           from: 26.11.20261223.a70507a
       reboot:
         result: ok
