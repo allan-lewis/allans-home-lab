@@ -826,7 +826,11 @@ hosts:
   bellatrix:
     steps:
       backup-to-polaris:
-        result: null
+        result: not-needed
+        date: '2027-01-01'
+        notes: bellatrix has no managed directories (homelab.managedDirectories.entries is empty), so
+          nothing backs up to polaris; no bellatrix folder there. Its managed-state runner still runs
+          hourly and succeeds (12:05 today).
       switch:
         result: null
       reboot:
