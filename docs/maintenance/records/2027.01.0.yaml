@@ -947,6 +947,11 @@ finish:
     date: '2027-01-01'
     pr: '840'
   release:
-    result: null
+    result: ok
+    date: '2027-01-01'
+    notes: 'tagged on the #840 merge commit 546d482f (lightweight, like v2026.11.0 and v2026.12.0); release
+      with generated notes, marked Latest'
+    tag: v2027.01.0
+    release: https://github.com/allan-lewis/allans-home-lab/releases/tag/v2027.01.0
   deferred:
     result: null
