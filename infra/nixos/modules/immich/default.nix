@@ -8,6 +8,16 @@ let
       cfg.composeUrl
     else
       "https://github.com/immich-app/immich/releases/download/${cfg.version}/docker-compose.yml";
+
+  # Layered over upstream's compose file when databaseImage is set, so the
+  # database can stay on (or move to) an image other than upstream's default.
+  overrideFile = pkgs.writeText "immich-compose-override.yml" (builtins.toJSON {
+    services.database.image = cfg.databaseImage;
+  });
+
+  composeFiles =
+    "-f ${cfg.appDir}/docker-compose.yml"
+    + lib.optionalString (cfg.databaseImage != null) " -f ${overrideFile}";
 in
 {
   imports = [
@@ -35,6 +45,17 @@ in
       type = lib.types.nullOr lib.types.str;
       default = null;
       example = "https://github.com/immich-app/immich/releases/download/v1.132.3/docker-compose.yml";
+    };
+
+    databaseImage = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0";
+      description = ''
+        Overrides the database service's image from upstream's compose file.
+        Null uses upstream's. Used to stage a Postgres major upgrade apart
+        from an Immich upgrade.
+      '';
     };
 
     environmentFile = lib.mkOption {
@@ -102,12 +123,12 @@ in
       '';
 
       script = ''
-        docker-compose -f ${cfg.appDir}/docker-compose.yml pull
-        docker-compose -f ${cfg.appDir}/docker-compose.yml up -d
+        docker-compose ${composeFiles} pull
+        docker-compose ${composeFiles} up -d
       '';
 
       preStop = ''
-        docker-compose -f ${cfg.appDir}/docker-compose.yml down
+        docker-compose ${composeFiles} down
       '';
     };
   };
