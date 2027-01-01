@@ -832,7 +832,11 @@ hosts:
       versions:
         result: ok
         date: '2027-01-01'
-        notes: from the user
+        notes: from the user; tak stays on macOS 15 deliberately (older hardware that can't run 27)
+        history:
+        - result: ok
+          date: '2027-01-01'
+          notes: from the user
       clean:
         result: deferred
         date: '2027-01-01'
@@ -934,7 +938,10 @@ devices:
       os: iOS 27.3.1
 finish:
   record:
-    result: null
+    result: ok
+    date: '2027-01-01'
+    notes: every host and device step has a result; 19 steps deferred, carried over to the next run (rigel,
+      the cleaning, bellatrix's reboot)
   pr:
     result: null
   release:
