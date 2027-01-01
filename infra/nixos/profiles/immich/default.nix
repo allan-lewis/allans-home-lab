@@ -2,12 +2,6 @@
 
 let
   immichVersion = "v4.0.1";
-
-  # v4's compose file moves the database to Postgres 19, but antares's data was
-  # Postgres 14. The -upgrade image migrates it in place on start (the old
-  # cluster is kept as 14.bak); then this override is removed so upstream's
-  # plain 19 image applies (#785).
-  databaseImage = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade";
 in
 {
   imports = [
@@ -45,7 +39,6 @@ in
   services.homelab.immichCompose = {
     enable = true;
     version = immichVersion;
-    inherit databaseImage;
     environmentFile = config.sops.templates."immich.env".path;
   };
 
