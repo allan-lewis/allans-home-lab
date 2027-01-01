@@ -527,12 +527,12 @@ hosts:
       switch:
         result: ok
         date: '2027-01-01'
-        notes: 'Switched again on 2027-01-01 for new Gatus host checks: "Gan (Mac Mini)" (passing, with
-          gan''s node_exporter in the node-exporter job; renamed by removing and re-adding the check,
-          since Gatus kept the stored name) and "Christine (Windows 11)" (failing as expected until the
-          user''s network changes on christine). 60 Gatus checks; no failed units; only Gatus''s config
-          changed. booted != current (kernel and initrd unchanged); the user chose to leave NixOSCurrentGenerationNotBooted(castor)
-          until the next reboot.'
+        notes: 'Switched again on 2027-01-01: (1) gan''s monitoring (node-exporter job, Gatus "Gan (Mac
+          Mini)", renamed by removing and re-adding it); (2) Gatus "Christine (Windows 11)", passing since
+          the user''s Windows firewall changes; (3) the S3 local mirror now includes allans-home-lab-haos,
+          procyon''s new Home Assistant backup bucket (4182e94a; checked in the deployed mirror script;
+          next run Sat 07:00 UTC). No failed units. booted != current (kernel and initrd unchanged); the
+          user chose to leave NixOSCurrentGenerationNotBooted(castor) until the next reboot.'
         system: nixos-system-castor-26.11.20261228.c0e0185
         from: 26.11.20261223.a70507a
         history:
@@ -562,6 +562,16 @@ hosts:
             confirmed gone) and re-added (a second switch): it now shows "Gan (Mac Mini)", passing. 59
             Gatus checks; no failed units. booted != current (kernel and initrd unchanged); the user chose
             to leave NixOSCurrentGenerationNotBooted(castor) until the next reboot.'
+          system: nixos-system-castor-26.11.20261228.c0e0185
+          from: 26.11.20261223.a70507a
+        - result: ok
+          date: '2027-01-01'
+          notes: 'Switched again on 2027-01-01 for new Gatus host checks: "Gan (Mac Mini)" (passing, with
+            gan''s node_exporter in the node-exporter job; renamed by removing and re-adding the check,
+            since Gatus kept the stored name) and "Christine (Windows 11)" (failing as expected until
+            the user''s network changes on christine). 60 Gatus checks; no failed units; only Gatus''s
+            config changed. booted != current (kernel and initrd unchanged); the user chose to leave NixOSCurrentGenerationNotBooted(castor)
+            until the next reboot.'
           system: nixos-system-castor-26.11.20261228.c0e0185
           from: 26.11.20261223.a70507a
       reboot:
@@ -643,9 +653,17 @@ hosts:
         reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
       config-export:
         result: ok
-        date: '2026-12-31'
+        date: '2027-01-01'
         notes: full backup by the user, taken before the Core and OS upgrades
         saved: polaris
+        s3: 'allans-home-lab-haos (from 2027-01-01: automatic backups via Home Assistant''s AWS S3 location;
+          first test backup 3.3 MB)'
+        emergency_kit: on polaris, with the other January backup artifacts
+        history:
+        - result: ok
+          date: '2026-12-31'
+          notes: full backup by the user, taken before the Core and OS upgrades
+          saved: polaris
     versions:
       os: Home Assistant OS 19.0
       packages:
