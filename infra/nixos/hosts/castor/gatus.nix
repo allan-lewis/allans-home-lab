@@ -79,7 +79,7 @@
       conditions = [ "[CONNECTED] == true" ];
     }
     {
-      name = "Gan (Mac mini)";
+      name = "Gan (Mac Mini)";
       group = "Hosts (Local)";
       enabled = true;
       url = "icmp://gan.ip.allanshomelab.com";

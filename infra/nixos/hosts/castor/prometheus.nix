@@ -57,7 +57,7 @@ in
           labels.__meta_friendly_instance = "antares";
         }
         {
-          # macOS node_exporter (darwin/arm64) on the Mac mini.
+          # macOS node_exporter (darwin/arm64) on the Mac Mini.
           targets = [ "gan.ip.allanshomelab.com:9100" ];
           labels.__meta_friendly_instance = "gan";
         }
