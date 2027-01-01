@@ -832,14 +832,25 @@ hosts:
           nothing backs up to polaris; no bellatrix folder there. Its managed-state runner still runs
           hourly and succeeds (12:05 today).
       switch:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: 208s; restarted docker, herald and polkit; no failed units; no reboot (the user's call;
+          this session runs here)
+        system: nixos-system-bellatrix-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
       reboot:
         result: null
       versions:
-        result: null
+        result: ok
+        date: '2027-01-01'
       clean:
         result: null
-    versions: {}
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/s27784c7j48c3fccap2gj5km19gva7y3-nixos-system-bellatrix-26.11.20261228.c0e0185
+      packages:
+        homelab-herald: 1.0.1
 devices:
   Allan's iPad Pro:
     steps:
