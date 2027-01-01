@@ -839,12 +839,16 @@ hosts:
         system: nixos-system-bellatrix-26.11.20261228.c0e0185
         from: 26.11.20261223.a70507a
       reboot:
-        result: null
+        result: deferred
+        date: '2027-01-01'
+        reason: this session runs on bellatrix; the user reboots it after the run
       versions:
         result: ok
         date: '2027-01-01'
       clean:
-        result: null
+        result: deferred
+        date: '2027-01-01'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
     versions:
       os: NixOS 26.11.20261228.c0e0185
       kernel: '7.4'
