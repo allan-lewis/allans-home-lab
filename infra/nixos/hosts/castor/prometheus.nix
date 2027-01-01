@@ -58,8 +58,8 @@ in
         }
         {
           # macOS node_exporter (darwin/arm64) on the Mac Mini.
-          targets = [ "gan.ip.allanshomelab.com:9100" ];
-          labels.__meta_friendly_instance = "gan";
+          targets = [ "electra.ip.allanshomelab.com:9100" ];
+          labels.__meta_friendly_instance = "electra";
         }
       ];
       relabel_configs = friendlyRelabelConfigs;
