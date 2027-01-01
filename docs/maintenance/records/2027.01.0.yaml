@@ -943,7 +943,9 @@ finish:
     notes: every host and device step has a result; 19 steps deferred, carried over to the next run (rigel,
       the cleaning, bellatrix's reboot)
   pr:
-    result: null
+    result: ok
+    date: '2027-01-01'
+    pr: '840'
   release:
     result: null
   deferred:
