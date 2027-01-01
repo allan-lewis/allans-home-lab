@@ -30,6 +30,8 @@ Commands:
                                      of its host or device
     versions RUN HOST                capture a NixOS host's versions from its switched config
     set-versions RUN HOST k=v ...    record another platform's versions (os=..., pkg.<name>=...)
+    carryover [RUN]                  the steps left deferred, skipped, unavailable or failed in the
+                                     run before RUN (default: the latest run), to pick up next
     close RUN                        mark the run done (refuses while steps are open)
     history HOST [--package NAME]    a host's versions across every record, in run order
 
@@ -205,6 +207,50 @@ def step_entry(in_scope: bool) -> dict:
     return {"result": OPEN} if in_scope else {"result": "out-of-scope"}
 
 
+CARRY_RESULTS = ("deferred", "skipped", "unavailable", "failed")
+
+
+def previous_run(before: str | None) -> str | None:
+    """The latest run with a record, older than `before` (or the latest of all)."""
+    runs = [p.stem for p in sorted(RECORDS.glob("*.yaml"), key=run_sort_key) if RUN_ID.match(p.stem)]
+    if before:
+        key = tuple(int(x) for x in RUN_ID.match(before).groups())
+        runs = [r for r in runs if tuple(int(x) for x in RUN_ID.match(r).groups()) < key]
+    return runs[-1] if runs else None
+
+
+def carryover_items(run: str) -> list[dict]:
+    """Host, device, prepare and window steps that `run` left undone, to carry forward.
+    Its own finish steps aren't carried: they belong to that run."""
+    record = yaml.safe_load(record_path(run).read_text())
+    items = []
+    for path, entry in iter_steps(record):
+        if path.startswith("finish."):
+            continue
+        result = entry.get("result")
+        if result in CARRY_RESULTS:
+            item = {"step": path, "result": result}
+            if entry.get("reason"):
+                item["reason"] = entry["reason"]
+            items.append(item)
+    return items
+
+
+def cmd_carryover(args) -> None:
+    if args.run:
+        record_path(args.run)  # validates the id
+        source = previous_run(args.run) if not record_path(args.run).exists() or args.before else args.run
+    else:
+        source = previous_run(None)
+    if not source:
+        die("no earlier run to carry over from")
+    items = carryover_items(source)
+    print(f"carried over from {source}: {len(items) or 'nothing'}")
+    for item in items:
+        reason = f"  ({item['reason']})" if item.get("reason") else ""
+        print(f"  {item['result']:12} {item['step']}{reason}")
+
+
 def cmd_start(args) -> None:
     run = args.run
     path = record_path(run)
@@ -250,6 +296,11 @@ def cmd_start(args) -> None:
         for d in checklist.get("devices", [])
     }
     record["finish"] = {f["id"]: {"result": OPEN} for f in checklist["finish"]}
+    source = previous_run(run)
+    if source:
+        # What the last run left undone, so this run picks it up: each item is a step this
+        # run has too (do it as usual), listed so it isn't forgotten.
+        record["carried_over"] = {"from": source, "items": carryover_items(source)}
     branch = record["branch"]
     if not args.no_git:
         if git("status", "--porcelain"):
@@ -266,6 +317,9 @@ def cmd_start(args) -> None:
         print(f"started run {run} on {branch} (pushed): {path.relative_to(ROOT)}")
     else:
         print(f"started run {run}: {path.relative_to(ROOT)} (no git)")
+    carried = record.get("carried_over")
+    if carried and carried["items"]:
+        print(f"carried over from {carried['from']} ({len(carried['items'])}): see `status {run}`")
 
 
 # --- save --------------------------------------------------------------------
@@ -406,6 +460,19 @@ def cmd_status(args) -> None:
         redone = f"  [{len(entry['history'])} earlier]" if entry.get("history") else ""
         print(f"  {result:12} {path}{extra}{redone}")
     print("totals:", ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    carried = record.get("carried_over") or {}
+    if carried.get("items"):
+        steps = dict(iter_steps(record))
+        pending = 0
+        print(f"carried over from {carried['from']}:")
+        for item in carried["items"]:
+            here = steps.get(item["step"])
+            now = (here or {}).get("result") or ("open" if here is not None else "not in this run")
+            if now not in ("ok", "not-needed"):
+                pending += 1
+            reason = f"  ({item['reason']})" if item.get("reason") else ""
+            print(f"  {item['result']:12} {item['step']}{reason}  -> here: {now}")
+        print(f"carried over, still to do: {pending} of {len(carried['items'])}")
     print(f"next: {first_open}" if first_open else "next: nothing open; close the run when you're happy with it")
 
 
@@ -646,6 +713,8 @@ def main() -> None:
     p = sub.add_parser("save"); p.add_argument("run"); p.add_argument("-m", "--message"); p.set_defaults(func=cmd_save)
     p = sub.add_parser("sync"); p.add_argument("run"); p.set_defaults(func=cmd_sync)
     p = sub.add_parser("status"); p.add_argument("run"); p.set_defaults(func=cmd_status)
+    p = sub.add_parser("carryover"); p.add_argument("run", nargs="?"); p.add_argument("--before", action="store_true", help="treat RUN as the new run, and show what the run before it left")
+    p.set_defaults(func=cmd_carryover)
     p = sub.add_parser("set"); p.add_argument("run"); p.add_argument("step"); p.add_argument("result")
     p.add_argument("--reason"); p.add_argument("--notes"); p.add_argument("--field", action="append")
     p.add_argument("--bring-into-scope", action="store_true"); p.set_defaults(func=cmd_set)

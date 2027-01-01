@@ -162,6 +162,7 @@ uv run -q --with pyyaml python3 .claude/skills/monthly-checklist/scripts/maint.p
 | `set` | Record a step's result, keeping any earlier one. |
 | `versions`, `set-versions` | Record what a host runs. |
 | `sync` | Add steps the checklist gained mid-run to an open run's record. |
+| `carryover` | What the previous run left deferred, skipped, unavailable or failed. `start` records these in the new run (`carried_over`), and `status` shows which are still to do. |
 | `close` | Close a run. It refuses while steps are open. |
 | `history <host> [--package <name>]` | A host's versions across every run. |
 
