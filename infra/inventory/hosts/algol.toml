@@ -2,8 +2,8 @@
 # the monthly checklist). provisioner = "none" and converger = "manual" keep it out
 # of Terraform, Ansible and NixOS. It has a fixed address, which DNS also serves
 # (<host>.ip.allanshomelab.com); castor's Prometheus and Gatus use the name.
-name = "christine"
-hostname = "christine"
+name = "algol"
+hostname = "algol"
 
 platform = "workstation"
 variant = "windows"
