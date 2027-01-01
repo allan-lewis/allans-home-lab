@@ -62,6 +62,12 @@ flowchart LR
 
 watchman discovers the public set by querying `gatus_results_endpoint_success{slo_public="true"}`. No app's code keeps a list of checks.
 
+One more label is read by the alert rules, not by watchman:
+
+| Label | Required | Meaning |
+|---|---|---|
+| `alert` | no | `"false"` keeps a failing check out of `HomelabGatusFailures` (`infra/nixos/profiles/prometheus-stack/rules.yaml`). It's for checks that are expected to fail sometimes, such as a workstation that sleeps. Checks without the label alert as usual.
+
 ## SLO recording rules
 
 - **Producer:** `infra/nixos/profiles/prometheus-stack/slo-rules.yaml`.

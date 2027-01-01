@@ -55,8 +55,10 @@ groups:
             The public IP update metric has not refreshed in over 20 minutes.
 
       - alert: HomelabGatusFailures
+        # Checks labelled alert="false" (e.g. workstations that sleep) are
+        # shown but don't alert; every other check has no such label.
         expr: |
-          gatus_results_endpoint_success == 0
+          gatus_results_endpoint_success{alert!="false"} == 0
         for: 5m
         labels:
           severity: critical
