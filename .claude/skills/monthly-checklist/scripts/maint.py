@@ -18,6 +18,9 @@ Commands:
                                      if --devices. It creates maintenance/RUN from origin/main,
                                      commits the record there and pushes it (--no-git skips that)
     save RUN [-m MESSAGE]            commit and push the run's record on its branch
+    sync RUN                         add steps the checklist gained since the run started (open,
+                                     or out-of-scope), and follow its step and host order;
+                                     nothing is removed
     status RUN                       every step's current result; the next open one
     set RUN STEP RESULT [--reason R] [--notes N] [--field k=v ...] [--bring-into-scope]
                                      record a step's result. An earlier result is kept in its
@@ -27,6 +30,8 @@ Commands:
                                      of its host or device
     versions RUN HOST                capture a NixOS host's versions from its switched config
     set-versions RUN HOST k=v ...    record another platform's versions (os=..., pkg.<name>=...)
+    carryover [RUN]                  the steps left deferred, skipped, unavailable or failed in the
+                                     run before RUN (default: the latest run), to pick up next
     close RUN                        mark the run done (refuses while steps are open)
     history HOST [--package NAME]    a host's versions across every record, in run order
 
@@ -76,6 +81,9 @@ def load_inventory() -> dict[str, dict]:
 
 
 def host_steps(checklist: dict, inventory: dict, entry: dict) -> list[str]:
+    if "steps" in entry:
+        # A host with its own order replaces its platform's defaults.
+        return list(entry["steps"])
     host = inventory[entry["name"]]
     platform = checklist["platforms"][host["platform"]]
     if host["role"] == "tinker" and "sandbox" in platform:
@@ -86,7 +94,11 @@ def host_steps(checklist: dict, inventory: dict, entry: dict) -> list[str]:
         key = "default"
     if key not in platform:
         die(f"{entry['name']}: no default steps for platform {host['platform']}/{host['variant']}")
-    return list(platform[key]) + list(entry.get("extra", []))
+    steps = list(platform[key]) + list(entry.get("extra", []))
+    if host.get("runtime", {}).get("kind") == "vm":
+        # A VM has no hardware of its own: its hypervisor's cleaning covers it.
+        steps = [s for s in steps if s != "clean"]
+    return steps
 
 
 def record_path(run: str) -> Path:
@@ -195,6 +207,50 @@ def step_entry(in_scope: bool) -> dict:
     return {"result": OPEN} if in_scope else {"result": "out-of-scope"}
 
 
+CARRY_RESULTS = ("deferred", "skipped", "unavailable", "failed")
+
+
+def previous_run(before: str | None) -> str | None:
+    """The latest run with a record, older than `before` (or the latest of all)."""
+    runs = [p.stem for p in sorted(RECORDS.glob("*.yaml"), key=run_sort_key) if RUN_ID.match(p.stem)]
+    if before:
+        key = tuple(int(x) for x in RUN_ID.match(before).groups())
+        runs = [r for r in runs if tuple(int(x) for x in RUN_ID.match(r).groups()) < key]
+    return runs[-1] if runs else None
+
+
+def carryover_items(run: str) -> list[dict]:
+    """Host, device, prepare and window steps that `run` left undone, to carry forward.
+    Its own finish steps aren't carried: they belong to that run."""
+    record = yaml.safe_load(record_path(run).read_text())
+    items = []
+    for path, entry in iter_steps(record):
+        if path.startswith("finish."):
+            continue
+        result = entry.get("result")
+        if result in CARRY_RESULTS:
+            item = {"step": path, "result": result}
+            if entry.get("reason"):
+                item["reason"] = entry["reason"]
+            items.append(item)
+    return items
+
+
+def cmd_carryover(args) -> None:
+    if args.run:
+        record_path(args.run)  # validates the id
+        source = previous_run(args.run) if not record_path(args.run).exists() or args.before else args.run
+    else:
+        source = previous_run(None)
+    if not source:
+        die("no earlier run to carry over from")
+    items = carryover_items(source)
+    print(f"carried over from {source}: {len(items) or 'nothing'}")
+    for item in items:
+        reason = f"  ({item['reason']})" if item.get("reason") else ""
+        print(f"  {item['result']:12} {item['step']}{reason}")
+
+
 def cmd_start(args) -> None:
     run = args.run
     path = record_path(run)
@@ -240,6 +296,11 @@ def cmd_start(args) -> None:
         for d in checklist.get("devices", [])
     }
     record["finish"] = {f["id"]: {"result": OPEN} for f in checklist["finish"]}
+    source = previous_run(run)
+    if source:
+        # What the last run left undone, so this run picks it up: each item is a step this
+        # run has too (do it as usual), listed so it isn't forgotten.
+        record["carried_over"] = {"from": source, "items": carryover_items(source)}
     branch = record["branch"]
     if not args.no_git:
         if git("status", "--porcelain"):
@@ -256,6 +317,9 @@ def cmd_start(args) -> None:
         print(f"started run {run} on {branch} (pushed): {path.relative_to(ROOT)}")
     else:
         print(f"started run {run}: {path.relative_to(ROOT)} (no git)")
+    carried = record.get("carried_over")
+    if carried and carried["items"]:
+        print(f"carried over from {carried['from']} ({len(carried['items'])}): see `status {run}`")
 
 
 # --- save --------------------------------------------------------------------
@@ -273,6 +337,52 @@ def cmd_save(args) -> None:
     git("commit", "--quiet", "-m", args.message or f"Maintenance {args.run}: update record")
     git("push", "--quiet", "origin", branch)
     print(f"saved and pushed {path.relative_to(ROOT)} on {branch}")
+
+
+# --- sync --------------------------------------------------------------------
+
+def cmd_sync(args) -> None:
+    record = load_record(args.run)
+    if record["status"] != "open":
+        die(f"run {args.run} is closed")
+    checklist, inventory = load_checklist(), load_inventory()
+    scope = record["scope"]
+    added = []
+    for entry in checklist["hosts"]:
+        name = entry["name"]
+        data = record["hosts"].setdefault(name, {"steps": {}, "versions": {}})
+        in_scope = scope == "all" or name in scope["hosts"]
+        wanted = host_steps(checklist, inventory, entry)
+        old = data["steps"]
+        new = {}
+        for step in wanted:
+            if step in old:
+                new[step] = old[step]
+            else:
+                new[step] = step_entry(in_scope)
+                added.append(f"hosts.{name}.{step}")
+        for step, value in old.items():  # never drop a recorded step
+            if step not in new:
+                new[step] = value
+        data["steps"] = new
+    # Hosts follow the checklist's order (a reordered checklist reorders the run).
+    order = [e["name"] for e in checklist["hosts"]]
+    hosts = record["hosts"]
+    reordered = {h: hosts[h] for h in order if h in hosts}
+    reordered.update({h: v for h, v in hosts.items() if h not in reordered})
+    if list(reordered) != list(hosts):
+        added.append("(hosts reordered to the checklist's order)")
+    record["hosts"] = reordered
+    for pid in [p["id"] for p in checklist["prepare"]]:
+        if pid not in record["prepare"]:
+            record["prepare"][pid] = step_entry(scope == "all" or pid in scope["prepare"])
+            added.append(f"prepare.{pid}")
+    for fid in [f["id"] for f in checklist["finish"]]:
+        if fid not in record["finish"]:
+            record["finish"][fid] = {"result": OPEN}
+            added.append(f"finish.{fid}")
+    save_record(args.run, record)
+    print("added: " + (", ".join(added) if added else "nothing (already in step with the checklist)"))
 
 
 # --- find --------------------------------------------------------------------
@@ -309,11 +419,23 @@ def iter_steps(record: dict):
     """Every (path, entry) in run order."""
     for pid, entry in record["prepare"].items():
         yield f"prepare.{pid}", entry
-    for sid, entry in (record.get("storage_window") or {}).items():
-        yield f"storage_window.{sid}", entry
-    for host, data in record["hosts"].items():
+    # The window wraps its hosts: shutdown, then the window's hosts, then the
+    # rest of the window (verify, startup), then the other hosts.
+    window = dict(record.get("storage_window") or {})
+    window_hosts = {h["name"] for h in load_checklist()["hosts"] if h.get("window") == "storage"}
+    if "shutdown" in window:
+        yield "storage_window.shutdown", window.pop("shutdown")
+    hosts = list(record["hosts"].items())
+    last_window = max((i for i, (h, _) in enumerate(hosts) if h in window_hosts), default=-1)
+    for i, (host, data) in enumerate(hosts):
         for step, entry in data["steps"].items():
             yield f"hosts.{host}.{step}", entry
+        if i == last_window:
+            for sid, entry in list(window.items()):
+                yield f"storage_window.{sid}", entry
+            window = {}
+    for sid, entry in window.items():  # no window hosts in the record
+        yield f"storage_window.{sid}", entry
     for device, data in record["devices"].items():
         for step, entry in data["steps"].items():
             yield f"devices.{device}.{step}", entry
@@ -338,6 +460,19 @@ def cmd_status(args) -> None:
         redone = f"  [{len(entry['history'])} earlier]" if entry.get("history") else ""
         print(f"  {result:12} {path}{extra}{redone}")
     print("totals:", ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    carried = record.get("carried_over") or {}
+    if carried.get("items"):
+        steps = dict(iter_steps(record))
+        pending = 0
+        print(f"carried over from {carried['from']}:")
+        for item in carried["items"]:
+            here = steps.get(item["step"])
+            now = (here or {}).get("result") or ("open" if here is not None else "not in this run")
+            if now not in ("ok", "not-needed"):
+                pending += 1
+            reason = f"  ({item['reason']})" if item.get("reason") else ""
+            print(f"  {item['result']:12} {item['step']}{reason}  -> here: {now}")
+        print(f"carried over, still to do: {pending} of {len(carried['items'])}")
     print(f"next: {first_open}" if first_open else "next: nothing open; close the run when you're happy with it")
 
 
@@ -576,7 +711,10 @@ def main() -> None:
     p.set_defaults(func=cmd_start)
     sub.add_parser("find").set_defaults(func=cmd_find)
     p = sub.add_parser("save"); p.add_argument("run"); p.add_argument("-m", "--message"); p.set_defaults(func=cmd_save)
+    p = sub.add_parser("sync"); p.add_argument("run"); p.set_defaults(func=cmd_sync)
     p = sub.add_parser("status"); p.add_argument("run"); p.set_defaults(func=cmd_status)
+    p = sub.add_parser("carryover"); p.add_argument("run", nargs="?"); p.add_argument("--before", action="store_true", help="treat RUN as the new run, and show what the run before it left")
+    p.set_defaults(func=cmd_carryover)
     p = sub.add_parser("set"); p.add_argument("run"); p.add_argument("step"); p.add_argument("result")
     p.add_argument("--reason"); p.add_argument("--notes"); p.add_argument("--field", action="append")
     p.add_argument("--bring-into-scope", action="store_true"); p.set_defaults(func=cmd_set)

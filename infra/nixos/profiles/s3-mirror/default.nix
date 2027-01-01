@@ -21,8 +21,9 @@
     syncFlags = "--delete --only-show-errors";
 
     buckets = [
+      "allans-home-lab-haos" # procyon's Home Assistant backups
       "gitops-homelab-orchestrator-disks"
-      "gitops-homelab-orchestrator-haos"
+      "gitops-homelab-orchestrator-haos" # the Allan & Vaia Home Assistant; remove when it's decommissioned
       "gitops-homelab-orchestrator-tf"
     ];
   }; 

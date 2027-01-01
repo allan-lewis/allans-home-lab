@@ -131,6 +131,14 @@ truenas-boot-disk-capture vmid update_stable="yes":
 truenas-attach-disks vmid: all-inventory-build
   {{run_prefix}} appliance/scripts/attach-disks.sh "{{vmid}}" "truenas" "nas"
 
+# Move a TrueNAS VM aside for a rebuild instead of destroying it (approve=0 shows what it would do)
+truenas-set-aside host approve="0": all-inventory-build
+  {{run_prefix}} appliance/scripts/set-aside.sh "{{host}}" "{{approve}}"
+
+# Bring back a TrueNAS VM that truenas-set-aside moved aside (approve=0 shows what it would do)
+truenas-roll-back host old_vmid approve="0": all-inventory-build
+  {{run_prefix}} appliance/scripts/roll-back.sh "{{host}}" "{{old_vmid}}" "{{approve}}"
+
 # Prepare a Proxmox VM template for cloning TrueNAS VMs
 truenas-vm-template update_stable="yes":
   {{run_prefix}} appliance/scripts/vm-template.sh truenas {{update_stable}}

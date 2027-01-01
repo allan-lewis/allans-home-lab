@@ -41,7 +41,17 @@ check | test | switch) ;;
 esac
 
 if [[ "${MODE}" == "check" ]]; then
-  exec nix flake show "${HOST_DIR}"
+  # Evaluate the host's whole system, as a switch would build it, without
+  # building anything or contacting the host. This catches errors inside the
+  # configuration (unknown options, failed assertions, missing files or
+  # packages), which listing the flake's outputs doesn't. It uses the
+  # committed hardware-configuration.nix; a switch first refreshes that from
+  # a bare-metal host.
+  echo "==> Evaluating ${HOST}'s full system (nothing is built or deployed)"
+  drv_path="$(nix eval --raw "${NIXOS_GITOPS_DIR}#nixosConfigurations.${HOST}.config.system.build.toplevel.drvPath")"
+  echo "==> ${HOST}: OK"
+  echo "    ${drv_path}"
+  exit 0
 fi
 
 HOST_JSON_PATH=".build/inventory/terraform/${HOST}.json"

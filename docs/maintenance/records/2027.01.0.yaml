@@ -1,0 +1,952 @@
+run: 2027.01.0
+status: open
+branch: maintenance/2027.01.0
+release: v2027.01.0
+started: '2026-12-29'
+finished: null
+scope: all
+prepare:
+  runway:
+    result: ok
+    date: '2026-12-29'
+    summary: all checks passed, 0 warn, 0 fail; local-lvm 82.86% free
+  app-deps:
+    result: ok
+    date: '2026-12-29'
+    notes: 'Left open: #774 (reqwest 0.13, blocked until openidconnect moves; commented) and #763 (leptos
+      alone fails CI; superseded by #777, which updates leptos to 0.8.23 with the rest of the tree and
+      passes). #777 checked on bellatrix: frontend builds, UI clicked through.'
+    merged: 750,773,775,777
+  app-releases:
+    result: ok
+    date: '2026-12-29'
+    notes: 'operator bump PR #825; tags herald/v1.0.1 and operator/v1.0.4 on 27140e2b; both images published'
+    herald: 1.0.0 -> 1.0.1
+    watchman: not-needed (no changes since 1.1.0)
+    operator: 1.0.3 -> 1.0.4
+  renovate-run:
+    result: ok
+    date: '2026-12-29'
+    notes: Took several Renovate runs after the tags were published (Docker tag-list caching); both PRs
+      pin the published digests
+    prs: 827 (herald 1.0.1), 828 (operator 1.0.4)
+  infra-deps:
+    result: ok
+    date: '2026-12-29'
+    merged: 824, 811, 797, 704, 827, 828
+    left_open: '758 (immich v4: major; release notes and compose diff first, in #785)'
+  terraform:
+    result: ok
+    date: '2026-12-29'
+    notes: 'init -upgrade found nothing newer (lock unchanged); deneb dry run: no changes'
+    providers: bpg/proxmox 0.127.0, hashicorp/local 2.9.1
+  branch:
+    result: ok
+    date: '2026-12-29'
+    notes: Rebased onto main after app-deps, app-releases and infra-deps; the branch had 7 record commits
+      only
+    base: c084699f
+  flake-fleet:
+    result: ok
+    date: '2026-12-29'
+    nixpkgs_rev: c0e0185
+    home_manager_rev: aa0a6b1
+    sops_nix_rev: 031cadb (unchanged)
+  flake-template:
+    result: ok
+    date: '2026-12-29'
+    nixpkgs_rev: c0e0185 (equals the fleet's)
+  nixos-check:
+    result: ok
+    date: '2026-12-29'
+    notes: 'just infra nixos-check only evaluates the flake''s outputs (cached, ~0s each), so every host''s
+      system.build.toplevel.drvPath was also fully evaluated: all 7 succeeded with no warnings (4-10s
+      each). Nothing was built; switches build on each host.'
+    hosts: deneb, antares, capella, regulus, pollux, castor, bellatrix
+  vm-artifacts:
+    result: ok
+    date: '2026-12-29'
+    notes: 'One OS at a time: user deleted the old ISO/templates (102, 103, 104, ISO 2026.12.27) in Proxmox
+      after each new one; old manifests removed from the repo; sirius checked read-only. TrueNAS capture/template
+      moved to polaris''s steps in the storage window (#829).'
+    arch: ISO 2026.12.29 + template 111
+    nixos: template 109
+    ubuntu: template 107
+storage_window:
+  shutdown:
+    result: ok
+    date: '2026-12-30'
+    notes: antares's NFS mounts (/data/immich, /data/media-library) had no open files beforehand; waited
+      for polaris's rsync (job 179947) to finish first
+    antares: poweroff over SSH 2026-12-30 09:51; VM 110 stopped (checked on sirius, read-only)
+    regulus: shut down by the user
+  verify:
+    result: ok
+    date: '2026-12-30'
+    notes: VM 108 started (qm start, with the user's go-ahead) at 10:35 after sirius's reboot; TrueNAS
+      ready ~70s later. pool0 (2 disks) and pool1 (4 disks) ONLINE and healthy, 0 alerts, NFS running
+      with all 7 exports, Tailscale and node-exporter running, rsync, replication and snapshot tasks enabled.
+  startup:
+    result: ok
+    date: '2026-12-30'
+    notes: 'The sandboxes (vega, altair, deneb) were started by the user too. regulus''s movies is empty,
+      as it was on polaris at today''s 04:05 snapshot (before the window); the 12-28 snapshot had 2 entries:
+      the arr stack''s staging, not a rebuild issue.'
+    antares: qm start 110 at 10:37; /data/immich and /data/media-library mounted and readable (sudo);
+      Plex, Jellyfin, Tautulli, herald active; Immich's 4 containers healthy, API 200
+    regulus: started by the user; all 5 NFS mounts (media-acquisition and downloads, music, movies, tv)
+      readable; arr stack and herald running; 0 failed units
+hosts:
+  polaris:
+    steps:
+      local-backups:
+        result: ok
+        date: '2026-12-30'
+        notes: rechecked after the user said a run was in progress; waited for it before touching polaris
+        task: rsync /mnt/pool1 -> canopus
+        finished: 2026-12-30 09:50 (job 179947, 40 min, SUCCESS)
+        history:
+        - result: ok
+          date: '2026-12-29'
+          notes: 'read-only: midclt rsynctask.query'
+          task: rsync /mnt/pool1 -> canopus
+          finished: 2026-12-29 09:13 (10.7h before the check; limit 36h)
+      remote-backups:
+        result: ok
+        date: '2026-12-29'
+        notes: 'read-only: midclt replication.query'
+        pool1: FINISHED 2026-12-29 04:17 (15.7h; limit 36h)
+        pool0: FINISHED 2026-12-26 01:06 (90.9h; weekly, limit 180h)
+      time-machine:
+        result: ok
+        date: '2026-12-29'
+        notes: 'read-only: newest file in each Mac''s sparsebundle on polaris'
+        gan: newest 2026-12-29 19:55 (0.2h before the check)
+        tak: newest 2026-12-29 17:37 (2.5h before the check)
+      config-export:
+        result: ok
+        date: '2026-12-30'
+        notes: both downloaded by the user from the TrueNAS UI; to be uploaded to polaris later with the
+          other manual backups
+        first: before the upgrade (TrueNAS 25.10.7), tak Desktop
+        second: after TrueNAS 25.10.10 and Tailscale v1.106.6, before the capture
+        history:
+        - result: ok
+          date: '2026-12-30'
+          notes: downloaded by the user from the TrueNAS UI; to be uploaded to polaris later with the
+            other manual backups
+          saved: tak, local Desktop
+      os-upgrade:
+        result: ok
+        date: '2026-12-30'
+        notes: 'done by the user in the TrueNAS UI (Goldeye train, General profile); rollback boot environments
+          25.10.7 and 25.10.5 kept. TrueNAS 27 is offered as a stable train: a major, left for a separate
+          plan. FOUND LATER: the new boot environment recreated /var/lib/node_exporter/textfile_collector
+          empty and root-owned at 09:58:50, so media-sync.sh (cron, user allan) fails at mktemp before
+          its rsyncs; it hasn''t run since, and its homelab_task metric is gone (HomelabTaskMetricsCountMismatch).'
+        from: TrueNAS-25.10.7
+        to: TrueNAS-25.10.10
+        history:
+        - result: ok
+          date: '2026-12-30'
+          notes: 'done by the user in the TrueNAS UI (Goldeye train, General profile); rollback boot environments
+            25.10.7 and 25.10.5 kept. TrueNAS 27 is offered as a stable train: a major, left for a separate
+            plan.'
+          from: TrueNAS-25.10.7
+          to: TrueNAS-25.10.10
+      tailscale-upgrade:
+        result: ok
+        date: '2026-12-30'
+        notes: done by the user in the TrueNAS UI; app RUNNING, no alerts, polaris connected on the tailnet
+        from: v1.104.7_1.4.30
+        to: v1.106.6_1.4.37
+      reboot:
+        result: ok
+        date: '2026-12-30'
+        notes: the upgrade's reboot; back at 09:58 with pool0 and pool1 ONLINE and healthy, no alerts
+      media-sync:
+        result: ok
+        date: '2026-12-30'
+        notes: 'Found after castor''s reboot via HomelabTaskMetricsCountMismatch: broken by the 25.10.10
+          upgrade (textfile dir recreated root-owned at 09:58:50; the 10:36 and 11:36 cron runs failed).
+          Fixed with the user''s go-ahead: chown allan, ran media-sync.sh once (exit 0, nothing pending),
+          metric back at 17:27:20Z, the alert cleared. Lasting fix: #834.'
+      boot-disk-capture:
+        result: ok
+        date: '2026-12-30'
+        notes: TrueNAS 25.10.10 + Tailscale v1.106.6, after the user's clean shutdown; 4 min. Retention
+          removed the 2026-08-20 capture; Sep 20 and Oct 30 kept. No temporary copies left on sirius or
+          bellatrix.
+        s3: proxmox-images/truenas/boot-disk-export-101-20261230-100627.qcow2 (16.1 GB)
+        manifest: infra/appliance/truenas/artifacts/disk-capture-20261230-151106.json
+      truenas-template:
+        result: ok
+        date: '2026-12-31'
+        notes: 'from today''s capture; 6 min. On sirius (read-only check): template=1, scsi0 local-lvm:base-106-disk-0
+          32G, onboot 0; no temporary copies left.'
+        template: 106 (truenas-20261230)
+        manifest: infra/appliance/truenas/artifacts/vm-template-20261230-151806.json
+        cleanup: '2026-12-31: September generation removed: template 100 (by the user), its S3 capture
+          boot-disk-export-108-20260920-175440 and 5 manifests (8a73ec6e). October (template 105, S3 capture,
+          manifests) kept as the one fallback.'
+        history:
+        - result: ok
+          date: '2026-12-30'
+          notes: 'from today''s capture; 6 min. On sirius (read-only check): template=1, scsi0 local-lvm:base-106-disk-0
+            32G, onboot 0; no temporary copies left. Template 105 kept as the fallback.'
+          template: 106 (truenas-20261230)
+          manifest: infra/appliance/truenas/artifacts/vm-template-20261230-151806.json
+      truenas-rebuild:
+        result: ok
+        date: '2026-12-31'
+        notes: 'set-aside 1 → apply 0 (1 to add, 0 destroy, clone of 106) → apply 1 → user''s clean shutdown
+          → attach-disks 108 (guard: no other VM had the disks) → qm start 108. After boot: TrueNAS 25.10.10,
+          pool0 (2 disks) and pool1 (4 disks) ONLINE and healthy, 0 alerts, NFS running with all 7 exports,
+          SMB running (allan, timemachine), Tailscale and node-exporter running, rsync and both replications
+          and 2 snapshot tasks enabled.'
+        old_vmid: '101'
+        old_name: polaris-old-20261230
+        old_vm_deleted: 2026-12-31, by the user, after VM 108's first night of backups (09:31 rsync, 04:07
+          pool1 replication); confirmed gone from sirius
+        new_vmid: '108'
+        template: 106 (truenas-20261230)
+        history:
+        - result: ok
+          date: '2026-12-30'
+          notes: 'set-aside 1 → apply 0 (1 to add, 0 destroy, clone of 106) → apply 1 → user''s clean
+            shutdown → attach-disks 108 (guard: no other VM had the disks) → qm start 108. After boot:
+            TrueNAS 25.10.10, pool0 (2 disks) and pool1 (4 disks) ONLINE and healthy, 0 alerts, NFS running
+            with all 7 exports, SMB running (allan, timemachine), Tailscale and node-exporter running,
+            rsync and both replications and 2 snapshot tasks enabled. The user deletes VM 101 once 108
+            has proven out.'
+          old_vmid: '101'
+          old_name: 'polaris-old-20261230 (kept aside: stopped, onboot 0, boot disk only)'
+          new_vmid: '108'
+          template: 106 (truenas-20261230)
+      versions:
+        result: ok
+        date: '2026-12-30'
+        notes: read on the rebuilt VM 108 via midclt (system.version, app.query)
+      stop-for-sirius:
+        result: ok
+        date: '2026-12-30'
+        notes: clean shutdown by the user from the TrueNAS UI; VM 108 stopped at 10:27 (checked on sirius,
+          read-only). VM 101 and antares (110) also stopped.
+      clean:
+        result: not-needed
+        date: '2026-12-30'
+        notes: polaris is a VM; sirius's physical cleaning covers its hardware
+    versions:
+      os: TrueNAS 25.10.10
+      packages:
+        tailscale: v1.106.6_1.4.37
+        node-exporter: 1.0.0_custom
+  sirius:
+    steps:
+      os-upgrade:
+        result: ok
+        date: '2026-12-30'
+        notes: done by the user; no upgradable packages left
+        from: pve-manager 9.2.24, kernel 7.0.14-26-pve
+        to: pve-manager 9.3.1, kernel 7.0.14-37-pve
+      reboot:
+        result: ok
+        date: '2026-12-30'
+        notes: by the user, with every VM stopped (polaris 108 after its stop-for-sirius; the sandboxes
+          by the user); back at 10:33, running the new kernel; storage local and local-lvm active; no
+          VM started by itself
+      versions:
+        result: ok
+        date: '2026-12-30'
+        notes: read via pveversion and uname -r after the reboot
+      clean:
+        result: deferred
+        date: '2026-12-30'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+    versions:
+      os: Proxmox VE 9.3.1
+      kernel: 7.0.14-37-pve
+  deneb:
+    steps:
+      backup-to-polaris:
+        result: not-needed
+        date: '2026-12-29'
+        notes: deneb has no managed directories (homelab.managedDirectories.entries is empty); its folder
+          on polaris is a testing leftover
+      rebuild:
+        result: ok
+        date: '2026-12-29'
+        notes: 'destroy plan checked first (only VM 108, deneb); destroy 1, then apply 1 (plan: 1 to add,
+          clone of 109); host key replaced in bellatrix''s known_hosts'
+        old_vmid: '108'
+        new_vmid: '104'
+        template: 109 (nixos-20261229)
+      switch:
+        result: ok
+        date: '2026-12-29'
+        notes: 83s from the fresh template
+        system: nixos-system-deneb-26.11.20261228.c0e0185
+      versions:
+        result: ok
+        date: '2026-12-29'
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/ija86lin3djrkpfiy7swc7fl96g886jg-nixos-system-deneb-26.11.20261228.c0e0185
+      packages:
+        gatus: 5.38.0
+        homelab-herald: 1.0.1
+        prometheus: 3.16.0
+  altair:
+    steps:
+      rebuild:
+        result: ok
+        date: '2026-12-29'
+        notes: 'destroy plan checked first (only VM 106, altair); destroy 1, then apply 1 (plan: 1 to
+          add, clone of 107)'
+        old_vmid: '106'
+        new_vmid: '103'
+        template: 107 (ubuntu-20261230)
+      converge:
+        result: ok
+        date: '2026-12-29'
+        notes: first attempt seconds after creation was unreachable (still booting); retried once SSH
+          was up
+        recap: ok 63, changed 37, failed 0, unreachable 0
+      versions:
+        result: ok
+        date: '2026-12-29'
+        notes: read over SSH after replacing altair's rebuilt host key in bellatrix's known_hosts
+    versions:
+      os: Ubuntu 26.04.1 LTS
+      kernel: 7.0.0-31-generic
+      packages:
+        homelab-herald: 1.0.1
+  vega:
+    steps:
+      rebuild:
+        result: ok
+        date: '2026-12-29'
+        notes: 'destroy plan checked first (only VM 107, vega); destroy 1, then apply 1 (plan: 1 to add,
+          clone of 111)'
+        old_vmid: '107'
+        new_vmid: '102'
+        template: 111 (arch-20261229)
+      converge:
+        result: ok
+        date: '2026-12-29'
+        recap: ok 63, changed 32, failed 0, unreachable 0
+      versions:
+        result: ok
+        date: '2026-12-29'
+        notes: read over SSH after replacing vega's rebuilt host key in bellatrix's known_hosts (new ED25519
+          key SHA256:qmf6edOC..., the one the rebuilt VM presented)
+    versions:
+      os: Arch Linux
+      kernel: 7.3.11-arch1-2
+      packages:
+        homelab-herald: 1.0.1
+  capella:
+    steps:
+      backup-to-polaris:
+        result: ok
+        date: '2026-12-30'
+        notes: 'managed directory: frigate_config. The newest file''s mtime is older than the latest run
+          because nothing changed since; the hourly runs at 14:00, 15:00 and 16:00 UTC all succeeded.'
+        newest: 2026-12-30 10:30:56 ./frigate/frigate.db-shm
+        last_run: homelab-task-managed-state 16:00 UTC (11:00 local), success
+      switch:
+        result: ok
+        date: '2026-12-30'
+        notes: 944s (fresh nixpkgs builds); only herald restarted; Frigate stayed up; no failed units
+        system: nixos-system-capella-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
+      reboot:
+        result: ok
+        date: '2026-12-30'
+        notes: booted_is_current was 0 after the switch (kernel unchanged); rebooted 11:49:01, SSH back
+          11:49:48, system running, booted = current, herald's metric 1 at 11:50, Frigate and herald up,
+          no failed units
+      versions:
+        result: ok
+        date: '2026-12-30'
+      clean:
+        result: deferred
+        date: '2026-12-30'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/k920b39kvhy66y9s84a3y5rb0k7wnmc7-nixos-system-capella-26.11.20261228.c0e0185
+      packages:
+        frigate: 0.18.4
+        homelab-herald: 1.0.1
+  regulus:
+    steps:
+      backup-to-polaris:
+        result: ok
+        date: '2026-12-30'
+        notes: '7 backed-up managed directories (the arr stack and transmission''s config). Checked after
+          the user merged #832, #831 and #660 and the branch was rebased onto main (e8d08c4a); nixos-check
+          regulus and its toplevel evaluate cleanly.'
+        newest: 2026-12-30 11:50:02 ./lidarr/config/logs/lidarr.debug.txt
+        last_run: homelab-task-managed-state 16:50 UTC (11:50 local), success
+      switch:
+        result: ok
+        date: '2026-12-30'
+        notes: '299s; restarted bazarr, lidarr, prowlarr (now on #831, #660, #832''s digests 91facbd,
+          b7e9ef4, 7595617), radarr, transmission and herald; seerr and sonarr untouched; no failed units'
+        system: nixos-system-regulus-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
+      reboot:
+        result: ok
+        date: '2026-12-30'
+        notes: booted_is_current was 0 after the switch (kernel unchanged); rebooted 11:59:11, SSH back
+          11:59:59 over the VPN, booted = current, herald's metric 1 at 12:00; all 5 NFS mounts readable;
+          all 8 containers up, seerr healthy; no failed units
+      versions:
+        result: ok
+        date: '2026-12-30'
+      clean:
+        result: deferred
+        date: '2026-12-30'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/8px3hpkzy2pas1483cil9ypvlp8b7gvb-nixos-system-regulus-26.11.20261228.c0e0185
+      packages:
+        bazarr: 1.6.3
+        homelab-herald: 1.0.1
+        lidarr: 3.1.6
+        prowlarr: 3.2.1
+        radarr: 7.1.2
+        seerr: v3.5.2
+        sonarr: 4.0.20
+        transmission: 4.1.5
+  antares:
+    steps:
+      backup-to-polaris:
+        result: ok
+        date: '2026-12-30'
+        notes: homelab-task-postgres-db-backup (8s) then homelab-task-managed-state (13s), both started
+          by hand with the user's go-ahead, both success; the previous dump was the daily 01:10 one
+        newest: 2026-12-30 12:03:38 ./immich/db-dumps/immich-20261230-170330.dump
+        db_dump: immich-20261230-170330.dump (79.3 MB), taken on demand before the switch
+      switch:
+        result: ok
+        date: '2026-12-30'
+        notes: 26s; restarted docker (so Immich's containers), Plex, herald and qemu-guest-agent; Jellyfin
+          and Tautulli untouched; both NFS mounts readable; Immich's 4 containers healthy, API 200; no
+          failed units. Immich stays on v3 (#758 deferred to January).
+        system: nixos-system-antares-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
+      reboot:
+        result: ok
+        date: '2026-12-30'
+        notes: booted_is_current was 0 after the switch (kernel unchanged); rebooted 12:06:13, SSH back
+          12:06:35, booted = current, herald's metric 1 at 12:07; both NFS mounts readable; Plex, Jellyfin,
+          Tautulli, herald and docker active; Immich's 4 containers healthy, API 200; no failed units
+      versions:
+        result: ok
+        date: '2026-12-30'
+      photos-to-immich:
+        result: ok
+        date: '2026-12-30'
+        notes: the user backed up the phone's photos and saw them in Immich's UI (after the switch and
+          reboot)
+      clean:
+        result: not-needed
+        date: '2026-12-30'
+        notes: antares is a VM; sirius's cleaning covers its hardware
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/25g11bg2ihm3jdy8iimpyb51hwpw7knq-nixos-system-antares-26.11.20261228.c0e0185
+      packages:
+        homelab-herald: 1.0.1
+        immich: v3.4.3
+        jellyfin: '12.4'
+        plex: 1.43.6
+        tautulli: v2.19.2
+  pollux:
+    steps:
+      backup-to-polaris:
+        result: ok
+        date: '2026-12-30'
+        notes: 'managed directories: checkmk, trilium'
+        newest: 2026-12-30 12:10:10 ./checkmk/cmk/var/check_mk/last_job_runs.mk
+        last_run: homelab-task-managed-state 17:10 UTC (12:10 local), success
+      switch:
+        result: ok
+        date: '2026-12-30'
+        notes: '44s; only operator and herald restarted; no failed units; operator answers 200 with 8
+          public SLOs, allanshomelab.com 200. Pre-existing, not from the switch: checkmk''s container
+          has been unhealthy for ~84h (5057 failed checks): omd status shows rrdcached stopped.'
+        system: nixos-system-pollux-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
+        operator: f7ca6a871965 -> 1.0.4 (c74e918267d1)
+        herald: f81a9e42dd8a -> 1.0.1 (df38b0eeaf64)
+      reboot:
+        result: ok
+        date: '2026-12-30'
+        notes: 'booted_is_current was 0 after the switch; rebooted 12:13:58, SSH back 12:14:35, booted
+          = current, herald''s metric 1 at 12:14:42; all 9 containers up; operator 200 and 8 public SLOs
+          (watchman refreshed at 17:14:43Z); no failed units. checkmk still unhealthy (rrdcached stopped;
+          a stale Nov 1 socket), noted on #536.'
+      versions:
+        result: ok
+        date: '2026-12-30'
+      clean:
+        result: deferred
+        date: '2026-12-30'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/gncs5hh7lsw51hbjxhcb47kr8fxxn5jv-nixos-system-pollux-26.11.20261228.c0e0185
+      packages:
+        checkmk: 2.5.0
+        homelab-herald: 1.0.1
+        homelab-operator: 1.0.4
+        homelab-watchman: 1.1.0
+        homepage: v2.11.0
+        it-tools: 2024.10.22-7ca5933
+        nginx: 1.31.11
+        trilium: v0.109.0
+        twingate-connector: 1.98.0
+  castor:
+    steps:
+      backup-to-polaris:
+        result: ok
+        date: '2026-12-30'
+        notes: homelab-task-postgres-db-backup (3s) then homelab-task-managed-state (3s), both started
+          by hand with the user's go-ahead, both success; the previous dump was the daily 00:00 one
+        newest: 2026-12-30 12:18:24 ./authentik/db-dumps/authentik-20261230-171821.dump
+        db_dump: authentik-20261230-171821.dump (19.8 MB), taken on demand before the switch
+      switch:
+        result: ok
+        date: '2027-01-01'
+        notes: 'Switched again on 2027-01-01: (1) gan''s monitoring (node-exporter job, Gatus "Gan (Mac
+          Mini)", renamed by removing and re-adding it); (2) Gatus "Christine (Windows 11)", passing since
+          the user''s Windows firewall changes; (3) the S3 local mirror includes allans-home-lab-haos
+          (procyon''s Home Assistant backups); (4) christine''s todo-job target is now christine.ip.allanshomelab.com:9182
+          (windows_exporter''s port), down as expected until #838. No failed units; no targets down outside
+          todo. booted != current (kernel and initrd unchanged); the user chose to leave NixOSCurrentGenerationNotBooted(castor)
+          until the next reboot.'
+        system: nixos-system-castor-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
+        history:
+        - result: ok
+          date: '2026-12-30'
+          notes: '40s; restarted docker (so Authentik''s 3 containers, healthy again in ~20s), grafana
+            and herald; Traefik, Prometheus, Alertmanager, Gatus, cloudflared, Twingate and Vaultwarden
+            untouched; no failed units. allanshomelab.com, Prometheus, authn and vault answer 200; watchman
+            401 (routed, needs auth). Prometheus: 20 targets up; 2 down (job todo: gan and christine on
+            192.168.86.x), down for at least 14 days, not from the switch.'
+          system: nixos-system-castor-26.11.20261228.c0e0185
+          from: 26.11.20261223.a70507a
+        - result: ok
+          date: '2027-01-01'
+          notes: 'Switched again on 2027-01-01 for gan''s monitoring (c0adf268, a56f1e41): gan''s macOS
+            node_exporter in the node-exporter job, and a Gatus ping check. 23s; only prometheus restarted;
+            Gatus picked up its config by itself. gan up in Prometheus, its Gatus check passing; 21 targets
+            up outside todo, none down; 59 Gatus checks; no failed units. Kernel and initrd unchanged,
+            but booted != current again.'
+          system: nixos-system-castor-26.11.20261228.c0e0185 (d52vzcjv)
+          from: 26.11.20261223.a70507a
+        - result: ok
+          date: '2027-01-01'
+          notes: 'Switched again on 2027-01-01 for gan''s monitoring (c0adf268, a56f1e41, 4aff75a0): gan''s
+            macOS node_exporter in the node-exporter job, and a Gatus ping check "Gan (Mac Mini)". Gatus
+            kept the old stored name after the rename (same key), so the check was removed (one switch,
+            confirmed gone) and re-added (a second switch): it now shows "Gan (Mac Mini)", passing. 59
+            Gatus checks; no failed units. booted != current (kernel and initrd unchanged); the user chose
+            to leave NixOSCurrentGenerationNotBooted(castor) until the next reboot.'
+          system: nixos-system-castor-26.11.20261228.c0e0185
+          from: 26.11.20261223.a70507a
+        - result: ok
+          date: '2027-01-01'
+          notes: 'Switched again on 2027-01-01 for new Gatus host checks: "Gan (Mac Mini)" (passing, with
+            gan''s node_exporter in the node-exporter job; renamed by removing and re-adding the check,
+            since Gatus kept the stored name) and "Christine (Windows 11)" (failing as expected until
+            the user''s network changes on christine). 60 Gatus checks; no failed units; only Gatus''s
+            config changed. booted != current (kernel and initrd unchanged); the user chose to leave NixOSCurrentGenerationNotBooted(castor)
+            until the next reboot.'
+          system: nixos-system-castor-26.11.20261228.c0e0185
+          from: 26.11.20261223.a70507a
+        - result: ok
+          date: '2027-01-01'
+          notes: 'Switched again on 2027-01-01: (1) gan''s monitoring (node-exporter job, Gatus "Gan (Mac
+            Mini)", renamed by removing and re-adding it); (2) Gatus "Christine (Windows 11)", passing
+            since the user''s Windows firewall changes; (3) the S3 local mirror now includes allans-home-lab-haos,
+            procyon''s new Home Assistant backup bucket (4182e94a; checked in the deployed mirror script;
+            next run Sat 07:00 UTC). No failed units. booted != current (kernel and initrd unchanged);
+            the user chose to leave NixOSCurrentGenerationNotBooted(castor) until the next reboot.'
+          system: nixos-system-castor-26.11.20261228.c0e0185
+          from: 26.11.20261223.a70507a
+      reboot:
+        result: ok
+        date: '2027-01-01'
+        notes: 'Rebooted again on 2027-01-01 at the user''s request, after the day''s switches: 13:41:22
+          → SSH back 13:41:56, booted = current, herald''s metric 1, NixOSCurrentGenerationNotBooted(castor)
+          cleared. All of castor''s services back (Traefik, Prometheus, Alertmanager, Grafana, Gatus,
+          Authentik, cloudflared, Twingate, Vaultwarden); public site, authn and vault 200. Side effects,
+          both cleared by themselves: operator''s generations page showed castor twice until about 18:46Z
+          (Prometheus runs on castor, so the pre-reboot nixos_system_info series got no staleness marker
+          and lingered for the 5m lookback); Gatus''s Tailscale ping to pollux failed until castor''s
+          direct Tailscale path came back (~5 min). (The first reboot, 2026-12-30 12:21, is in history.)'
+        history:
+        - result: ok
+          date: '2026-12-30'
+          notes: booted_is_current was 0 after the switch; rebooted 12:21:58, SSH back 12:22:38, booted
+            = current, herald's metric 1 at 12:23:19; Traefik, Prometheus, Alertmanager, Grafana, Gatus,
+            docker active; Authentik's 3 containers healthy; cloudflared, Twingate, Vaultwarden up; allanshomelab.com,
+            Prometheus, authn, vault 200; no targets down outside job todo (intentional); watchman SLO
+            refresh 8 entries at 17:24:45Z; no failed units
+      versions:
+        result: ok
+        date: '2026-12-30'
+      clean:
+        result: deferred
+        date: '2026-12-30'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+      vaultwarden-backup:
+        result: ok
+        date: '2026-12-31'
+        notes: export done by the user (2026-12-31)
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/6pql6hm0d7x4cq741bhhn3x7fdzwrinc-nixos-system-castor-26.11.20261228.c0e0185
+      packages:
+        alertmanager: 0.35.1
+        authentik: 2026.11.1
+        cloudflared-tunnel: 2026.10.7
+        gatus: 5.38.0
+        grafana: 13.3.4
+        homelab-herald: 1.0.1
+        prometheus: 3.16.0
+        traefik: 3.8.3
+        twingate-connector: 1.98.0
+        vaultwarden: 1.38.0
+        whoami: v1.12
+  procyon:
+    steps:
+      os-upgrade:
+        result: ok
+        date: '2027-01-01'
+        notes: done by the user on 2027-01-01, after the update became available (none was offered on
+          2026-12-31)
+        from: Home Assistant OS 18.4
+        to: Home Assistant OS 19.0
+        history:
+        - result: not-needed
+          date: '2026-12-31'
+          notes: no Home Assistant OS update offered (2026-12-31)
+      core-upgrade:
+        result: ok
+        date: '2026-12-31'
+        notes: done by the user in Home Assistant's UI
+        from: 2026.12.3
+        to: 2026.12.4
+      reboot:
+        result: ok
+        date: '2027-01-01'
+        notes: rebooted again by the user on 2027-01-01 for the OS 19.0 update (the first was on 2026-12-31,
+          after the Core upgrade)
+        history:
+        - result: ok
+          date: '2026-12-31'
+          notes: by the user after the Core upgrade; down 11:13:24, Home Assistant answering 11:14:55,
+            booted 16:13:53Z (previous boot Dec 3); home.allanshomelab.com 200; Gatus's Home Assistant
+            and procyon checks passing
+      versions:
+        result: ok
+        date: '2027-01-01'
+        notes: from Settings → About, given by the user after the OS 19.0 update
+        history:
+        - result: ok
+          date: '2026-12-31'
+          notes: from Settings → About, given by the user
+      clean:
+        result: deferred
+        date: '2026-12-31'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+      config-export:
+        result: ok
+        date: '2027-01-01'
+        notes: full backup by the user, taken before the Core and OS upgrades
+        saved: polaris
+        s3: 'allans-home-lab-haos (from 2027-01-01: automatic backups via Home Assistant''s AWS S3 location;
+          first test backup 3.3 MB)'
+        emergency_kit: on polaris, with the other January backup artifacts
+        history:
+        - result: ok
+          date: '2026-12-31'
+          notes: full backup by the user, taken before the Core and OS upgrades
+          saved: polaris
+    versions:
+      os: Home Assistant OS 19.0
+      packages:
+        core: 2026.12.4
+        supervisor: 2026.12.4
+        frontend: '20261125.7'
+  canopus:
+    steps:
+      os-upgrade:
+        result: ok
+        date: '2026-12-31'
+        notes: done by the user in ADM; the previous version wasn't noted (the first run with canopus
+          recorded)
+        from: unknown
+        to: ADM-5.1.5.RNU1
+      reboot:
+        result: ok
+        date: '2026-12-31'
+        notes: 'the ADM update''s reboot, by the user: ping down 11:19:57, back 11:21:07; both Gatus checks
+          passing. node-exporter (:9100) refused connections at 16:22Z and was back a few minutes later
+          by itself: canopus is an old host that takes a while to finish booting (no manual start)'
+        history:
+        - result: ok
+          date: '2026-12-31'
+          notes: 'the ADM update''s reboot, by the user: ping down 11:19:57, back 11:21:07; both Gatus
+            checks passing. Its node-exporter (:9100) didn''t come back: connection refused at 16:22Z'
+      versions:
+        result: ok
+        date: '2026-12-31'
+        notes: ADM from the user; kernel and node-exporter from Prometheus once node-exporter came up
+          by itself; booted 16:20:43Z
+        history:
+        - result: ok
+          date: '2026-12-31'
+          notes: ADM from the user; kernel and node-exporter from Prometheus after the user restarted
+            node-exporter; booted 16:20:43Z
+      clean:
+        result: deferred
+        date: '2026-12-31'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+    versions:
+      os: ADM 5.1.5.RNU1
+      kernel: 6.6.x
+      packages:
+        node-exporter: 1.9.1
+  rigel:
+    steps:
+      os-upgrade:
+        result: deferred
+        date: '2026-12-31'
+        reason: 'rigel is at a remote location: the user does it when there, later in this run or in a
+          separate run for it'
+      tailscale-upgrade:
+        result: deferred
+        date: '2026-12-31'
+        reason: 'rigel is at a remote location: the user does it when there, later in this run or in a
+          separate run for it'
+      reboot:
+        result: deferred
+        date: '2026-12-31'
+        reason: 'rigel is at a remote location: the user does it when there, later in this run or in a
+          separate run for it'
+      versions:
+        result: deferred
+        date: '2026-12-31'
+        reason: 'rigel is at a remote location: the user does it when there, later in this run or in a
+          separate run for it'
+      clean:
+        result: deferred
+        date: '2026-12-31'
+        reason: 'rigel is at a remote location: the user does it when there, later in this run or in a
+          separate run for it'
+      config-export:
+        result: deferred
+        date: '2026-12-31'
+        reason: 'rigel is at a remote location: the user does it when there, later in this run or in a
+          separate run for it'
+    versions: {}
+  arcturus:
+    steps:
+      os-upgrade:
+        result: not-needed
+        date: '2026-12-31'
+        notes: no Batocera update offered (2026-12-31)
+      reboot:
+        result: ok
+        date: '2026-12-31'
+        notes: by the user; scraped again 11:27:04, booted 16:26:34Z, kernel 7.2.8
+      versions:
+        result: ok
+        date: '2026-12-31'
+        notes: from Batocera's System Information, given by the user (NucBoxG5, Intel N97, 213G free on
+          the data partition)
+      clean:
+        result: deferred
+        date: '2026-12-31'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+    versions:
+      os: Batocera 44cu1 (2026/11/16)
+      kernel: 7.2.8
+  gan:
+    steps:
+      os-upgrade:
+        result: ok
+        date: '2027-01-01'
+        notes: done by the user
+        from: macOS 27.3
+        to: macOS 27.3.1
+      reboot:
+        result: ok
+        date: '2027-01-01'
+        notes: the update's reboot, by the user
+      versions:
+        result: ok
+        date: '2027-01-01'
+        notes: from the user
+      clean:
+        result: deferred
+        date: '2027-01-01'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+      quicken:
+        result: ok
+        date: '2027-01-01'
+        notes: Quicken backup done by the user (2027-01-01)
+        saved: polaris
+      time-machine:
+        result: not-needed
+        date: '2026-12-29'
+        notes: moved to polaris.time-machine (checked before the storage window)
+    versions:
+      os: macOS 27.3.1
+  tak:
+    steps:
+      os-upgrade:
+        result: ok
+        date: '2027-01-01'
+        notes: done by the user
+        from: macOS 15.8.4
+        to: macOS 15.8.5
+      reboot:
+        result: ok
+        date: '2027-01-01'
+        notes: the update's reboot, by the user
+      versions:
+        result: ok
+        date: '2027-01-01'
+        notes: from the user; tak stays on macOS 15 deliberately (older hardware that can't run 27)
+        history:
+        - result: ok
+          date: '2027-01-01'
+          notes: from the user
+      clean:
+        result: deferred
+        date: '2027-01-01'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+      time-machine:
+        result: not-needed
+        date: '2026-12-29'
+        notes: moved to polaris.time-machine (checked before the storage window)
+    versions:
+      os: macOS 15.8.5
+  christine:
+    steps:
+      os-upgrade:
+        result: ok
+        date: '2027-01-01'
+        notes: latest Windows updates applied by the user; versions aren't tracked for this host
+      reboot:
+        result: ok
+        date: '2027-01-01'
+        notes: by the user, after the updates
+      clean:
+        result: deferred
+        date: '2027-01-01'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+      versions:
+        result: not-needed
+        date: '2027-01-01'
+        notes: the user doesn't track versions for christine; the checklist no longer has this step for
+          it
+    versions: {}
+  bellatrix:
+    steps:
+      backup-to-polaris:
+        result: not-needed
+        date: '2027-01-01'
+        notes: bellatrix has no managed directories (homelab.managedDirectories.entries is empty), so
+          nothing backs up to polaris; no bellatrix folder there. Its managed-state runner still runs
+          hourly and succeeds (12:05 today).
+      switch:
+        result: ok
+        date: '2027-01-01'
+        notes: 208s; restarted docker, herald and polkit; no failed units; no reboot (the user's call;
+          this session runs here)
+        system: nixos-system-bellatrix-26.11.20261228.c0e0185
+        from: 26.11.20261223.a70507a
+      reboot:
+        result: deferred
+        date: '2027-01-01'
+        reason: this session runs on bellatrix; the user reboots it after the run
+      versions:
+        result: ok
+        date: '2027-01-01'
+      clean:
+        result: deferred
+        date: '2027-01-01'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
+    versions:
+      os: NixOS 26.11.20261228.c0e0185
+      kernel: '7.4'
+      system: /nix/store/s27784c7j48c3fccap2gj5km19gva7y3-nixos-system-bellatrix-26.11.20261228.c0e0185
+      packages:
+        homelab-herald: 1.0.1
+devices:
+  Allan's iPad Pro:
+    steps:
+      os-upgrade:
+        result: ok
+        date: '2027-01-01'
+        notes: done by the user
+        from: iPadOS 27.3
+        to: iPadOS 27.3.1
+      versions:
+        result: ok
+        date: '2027-01-01'
+        notes: from the user
+      clean:
+        result: ok
+        date: '2027-01-01'
+        notes: cleaned by the user
+    versions:
+      os: iPadOS 27.3.1
+  Allan's iPhone:
+    steps:
+      os-upgrade:
+        result: ok
+        date: '2027-01-01'
+        notes: done by the user
+        from: iOS 27.3
+        to: iOS 27.3.1
+      versions:
+        result: ok
+        date: '2027-01-01'
+        notes: from the user
+      clean:
+        result: ok
+        date: '2027-01-01'
+        notes: cleaned by the user
+    versions:
+      os: iOS 27.3.1
+finish:
+  record:
+    result: ok
+    date: '2027-01-01'
+    notes: every host and device step has a result; 19 steps deferred, carried over to the next run (rigel,
+      the cleaning, bellatrix's reboot)
+  pr:
+    result: ok
+    date: '2027-01-01'
+    pr: '840'
+  release:
+    result: null
+  deferred:
+    result: null

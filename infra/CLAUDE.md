@@ -11,7 +11,7 @@ The homelab's infrastructure, under `infra/` of the allans-home-lab monorepo: Ni
 ```bash
 just all-inventory-build              # validate inventory TOML against the schema and render .build/inventory/
 just all-terraform <host> apply 0     # Terraform dry run; 1 applies (also: destroy)
-just nixos-check <host>               # check a host's flake config without touching the host
+just nixos-check <host>               # evaluate a host's full system (no build, host untouched)
 just nixos-test <host>                # remote build + temporary activation
 just nixos-switch <host>              # remote build + permanent switch
 just nixos-flake-update [input]       # refresh nixos/flake.lock (one input, or all) and print the diff
@@ -26,7 +26,7 @@ just linux-converge "<tags>" "<host>" # Ansible converge of legacy Linux hosts
 
 **Inventory is the source of truth.** Each host is `inventory/hosts/<host>.toml`, validated against `inventory/schemas/host.schema.json`. `shared/scripts/render-inventory.py` renders tool-specific JSON into `.build/inventory/{terraform,ansible,proxmox}/` (gitignored). Tools consume that derived state rather than owning host config.
 
-**Unmanaged hosts are listed too.** Machines this repo doesn't provision or configure are in the inventory so it covers every machine, for the monthly checklist (#817) among other things. That covers the Proxmox hypervisor, the HAOS, TrueNAS, ADM and Batocera boxes, and the workstations. They use `platform = "hypervisor"` or `"workstation"` (or `"appliance"` with a variant), `provisioner = "none"` and `converger = "manual"`. That keeps them out of Terraform, Ansible and the NixOS flake: the renderer only emits Terraform/Proxmox JSON for `provisioner = "terraform"` and Ansible inventory for `converger = "ansible"`. They carry no IPs (DNS is the source) and no `resources`, which the schema only requires for Terraform-provisioned hosts.
+**Unmanaged hosts are listed too.** Machines this repo doesn't provision or configure are in the inventory so it covers every machine, for the monthly checklist (#817) among other things. That covers the Proxmox hypervisor, the HAOS, TrueNAS, ADM and Batocera boxes, and the workstations. They use `platform = "hypervisor"` or `"workstation"` (or `"appliance"` with a variant), `provisioner = "none"` and `converger = "manual"`. That keeps them out of Terraform, Ansible and the NixOS flake: the renderer only emits Terraform/Proxmox JSON for `provisioner = "terraform"` and Ansible inventory for `converger = "ansible"`. Most carry no IPs (DNS is the source); the workstations gan and christine record their fixed addresses. None carry `resources`, which the schema only requires for Terraform-provisioned hosts.
 
 The repo separates three questions:
 - Inventory: what is this host?

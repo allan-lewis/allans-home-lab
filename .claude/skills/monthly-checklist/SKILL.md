@@ -21,6 +21,7 @@ M set <run> <step> <result> [--reason "…"] [--notes "…"] [--field k=v]
 M versions <run> <nixos-host>   # after its switch: reads versions from its configuration
 M set-versions <run> <host> os="macOS 15.3" pkg.<name>=<version>
 M history <host> [--package <name>]
+M carryover [<run>]             what the previous run left deferred, skipped, unavailable or failed
 ```
 
 Step paths are `prepare.<id>`, `storage_window.<shutdown|verify|startup>`, `hosts.<host>.<step>`, `devices.<device>.<step>` and `finish.<id>`. Results are the checklist's `results`. `skipped` and `unavailable` need a reason:
@@ -35,7 +36,8 @@ Keep the difference between them exact.
 2. **Is a run already open?** Run `M find`. It looks in this checkout and on every `origin/maintenance/*` branch, so it works from any checkout and after any gap.
    - **If there is one,** resume it: `git switch maintenance/<run>` (and `git pull`), then `M status <run>`. Days or weeks may have passed, so recheck anything time-sensitive before relying on an earlier result. That means backups, reboot state, and anything the user changed in the meantime.
    - **Otherwise,** propose the id from `M next-id`, plus the scope: everything, or the hosts and prepare steps the user wants. Once they agree, run `M start <run> [--hosts …] [--prepare …] [--devices]`. That creates `maintenance/<run>` from `origin/main`, commits the record and pushes it, so the run can be resumed from the first day. The checkout must be clean.
-3. **Say what's next:** the next open step, and what it involves.
+3. **Carried over:** `M start` records what the previous run left deferred, skipped, unavailable or failed, under `carried_over`, and `M status` lists them with their state in this run. Each is an ordinary step of this run (for example a cleaning deferred to a later date, or a host that was away), so do it in its usual place, not separately. Tell the user what's carried over when the run starts, and mention each one as you reach its host. When resuming, `M status` still shows which are left.
+4. **Say what's next:** the next open step, and what it involves.
 
 **The prepare steps from `app-deps` to `terraform` change `main`, through their own PRs.** Make each change on a new branch from `origin/main` (for example an app's version bump), never on the maintenance branch. The user merges it. Then switch back to `maintenance/<run>` to record the result. When those steps are done, `prepare.branch` rebases the maintenance branch onto the updated `main`.
 
@@ -82,9 +84,9 @@ Go in run order (`M status` shows it), one step at a time. For each one:
 - **`versions`:** for NixOS, run `M versions <run> <host>`. It refuses unless the host runs exactly the evaluated configuration, which is the point. For other platforms, read what their API or CLI reports, otherwise ask, then `M set-versions`.
 - **The storage window:** do it only if sirius or polaris will be rebooted or stopped this run. Otherwise record the three `storage_window` steps as `not-needed`. If it's needed, follow the order in the README exactly:
   1. shut down antares and regulus;
-  2. sirius;
-  3. polaris;
-  4. confirm polaris's pools and NFS exports;
+  2. all of polaris's steps, ending with its clean shutdown (`stop-for-sirius`);
+  3. sirius, with polaris stopped;
+  4. start polaris, and confirm its pools and NFS exports;
   5. start antares and regulus, and check their mounts.
 - **bellatrix** is last. Its reboot and cleaning are `deferred`, because this session runs on it.
 
@@ -99,7 +101,7 @@ A step outside the run's scope needs `--bring-into-scope`, which brings in its w
 Only the user decides that a run is done. Leave steps open, and keep offering to redo or catch up, until they say so. When they do:
 
 1. **Settle the open steps:** walk through any that are still open, each needing a result. `M close` refuses otherwise.
-2. **Record and open the PR:** record `finish.record` as `ok`, then `M save`. Open the PR, `Maintenance <run>`, listing the run's highlights: what was updated, anything skipped or failed, and the versions that changed. Record `finish.pr ok --field pr=<number>`.
+2. **Record and open the PR:** record `finish.record` as `ok`, then `M save`. Open the PR, `Maintenance <run>`, listing the run's highlights: what was updated, anything skipped or failed, the versions that changed, and which carried-over items were done (and which carry on to the next run). Record `finish.pr ok --field pr=<number>`.
 3. **Mark the post-merge steps deferred:** `finish.release` and `finish.deferred`, plus bellatrix's reboot and cleaning, are `deferred` with a reason. They happen after the merge. Then `M close <run>`, and `M save`.
 4. **The user merges the PR.**
 5. **Then, on the go-ahead:** tag `v<run>` on `main`, and `gh release create v<run> --generate-notes`. Remind them about bellatrix's reboot and cleaning.

@@ -115,9 +115,14 @@ prepare:
     check: its nixpkgs revision equals the fleet flake's
     records: [nixpkgs_rev]
   - id: nixos-check
-    title: Check every NixOS host builds
+    title: Check every NixOS host's configuration evaluates
     how: auto
     run: just infra nixos-check <host>   # for every platform=nixos host
+    check: >-
+      Each prints "<host>: OK" and its system's derivation. It evaluates the
+      host's whole system (system.build.toplevel) without building it or
+      contacting the host, so it catches unknown options, failed assertions and
+      missing files or packages before any switch.
   - id: vm-artifacts
     title: Refresh the sandbox VM artifacts on Proxmox
     how: guided
@@ -156,11 +161,15 @@ prepare:
 # 3. bellatrix last: it hosts the session guiding the month, so its reboot and
 #    cleaning wait until after the release (`deferred`).
 hosts:
-  - name: sirius             # rebooting it restarts every VM, polaris included
+  - name: polaris            # all its work first, then it's shut down for sirius
     window: storage
-  - name: polaris            # after sirius, so it only reboots once
+    # Its own order (it replaces the platform's defaults): the backup checks and
+    # the config export while it still serves NFS, then upgrade, capture,
+    # template and rebuild inside the window, then versions, then shut down.
+    steps: [local-backups, remote-backups, time-machine, config-export, os-upgrade, tailscale-upgrade, reboot,
+            media-sync, boot-disk-capture, truenas-template, truenas-rebuild, versions, stop-for-sirius]
+  - name: sirius             # after polaris, with polaris shut down; nothing starts with it
     window: storage
-    extra: [config-export, local-backups, remote-backups, boot-disk-capture, truenas-template]
   - name: deneb              # proves the month's flake before any other NixOS host
   - name: altair
   - name: vega
@@ -178,10 +187,10 @@ hosts:
     extra: [config-export]
   - name: arcturus
   - name: gan
-    extra: [time-machine, quicken]
+    extra: [quicken]
   - name: tak
-    extra: [time-machine]
-  - name: christine
+  - name: christine          # versions aren't tracked for this host (the user's call)
+    steps: [os-upgrade, reboot, clean]
   - name: bellatrix          # hosts the session: last, and its reboot and cleaning wait
     deferred: [reboot, clean]
 
@@ -196,6 +205,11 @@ storage_window:
   after:
     - title: Confirm polaris is back, with its pools imported and NFS exports up
       how: guided
+      notes: >-
+        No VM starts with sirius (Terraform sets on_boot = false), so after
+        sirius's reboot polaris has to be started (`qm start`, or the Proxmox
+        UI, with a go-ahead) before it can come back, and antares likewise in
+        the next step.
     - title: Start antares and regulus again, and check their NFS mounts
       how: guided
       approval: true
@@ -271,6 +285,34 @@ steps:
   clean:
     title: Physically clean it (dust, vents, fans)
     how: manual
+    applies: >-
+      Hardware only: VMs (runtime.kind = "vm" in the inventory) don't get
+      this step, since their hypervisor's cleaning covers them. The storage
+      window is a good time for the machines it takes down.
+  media-sync:
+    title: polaris's media-sync job still runs after the upgrade
+    how: auto
+    run: >-
+      ssh allan@polaris.ip.allanshomelab.com
+      'ls -ld /var/lib/node_exporter/textfile_collector; sudo -n midclt call core.get_jobs
+      "[[\"method\",\"=\",\"cronjob.run\"]]"', and
+      homelab_task_last_run_unix{task="media_sync"} in Prometheus
+    check: >-
+      A TrueNAS upgrade boots a new boot environment, which recreates
+      /var/lib/node_exporter/textfile_collector owned by root, so media-sync.sh
+      (cron, as allan) fails before its rsyncs and its metric vanishes (#834).
+      The directory must be owned by allan, the last cronjob.run must have
+      succeeded, and the metric must be under 1h old. If not, with a go-ahead:
+      `sudo chown allan` the directory, run the script once as allan, and check
+      the metric is back. Not needed once #834 moves the directory to a pool.
+  stop-for-sirius:
+    title: Shut polaris down cleanly, ready for sirius's upgrade and reboot
+    how: guided
+    approval: true
+    notes: >-
+      A clean shutdown (TrueNAS UI, or `qm shutdown <vmid>` with a go-ahead),
+      then `qm status <vmid>` read-only shows it stopped. It stays stopped
+      through sirius's steps, and is started in the window's `after` steps.
   os-upgrade:
     title: Upgrade the OS
     how: guided
@@ -317,9 +359,13 @@ steps:
     run: "just infra truenas-boot-disk-capture <polaris vmid>"
     notes: >-
       After its OS upgrade and reboot have proven out, inside the storage
-      window, so its NFS clients (antares, regulus) are already down. Stop
-      polaris, capture, then start it again. The window's `after` steps then
-      confirm its pools and exports.
+      window, so its NFS clients (antares, regulus) are already down. Shut
+      polaris down cleanly (the TrueNAS UI, or `qm shutdown <vmid>` with a
+      go-ahead), then capture. It stays stopped through truenas-template, and
+      truenas-set-aside, which starts the rebuild, takes it as already
+      stopped. Capture before set-aside, so the capture's manifest names the
+      VM polaris and polaris is still in Terraform's state if the capture or
+      template fails.
   truenas-template:
     title: Rebuild the TrueNAS VM template from that capture, and clean up
     how: guided
@@ -329,6 +375,26 @@ steps:
       vm-artifacts: propose removing the superseded TrueNAS templates on
       sirius (with your go-ahead), and delete the TrueNAS manifests no
       stable pointer names.
+  truenas-rebuild:
+    title: Rebuild polaris from the new template, keeping the old VM aside
+    how: guided
+    approval: true
+    notes: >-
+      The old VM is moved aside, never destroyed, so it can be brought back.
+      One go-ahead per command, each shown first with 0:
+      `just infra truenas-set-aside polaris 0`, then `1` (a clean shutdown,
+      its data-disk lines removed, onboot=0, renamed polaris-old-<date>, and
+      dropped from Terraform's state; its boot disk stays);
+      `just infra all-terraform polaris apply 0` (it must create one new VM
+      from the new template and destroy nothing), then `apply 1`;
+      `just infra truenas-attach-disks <new vmid>` (it refuses disks another
+      VM still has). Start it (no VM starts with sirius: Terraform sets
+      on_boot = false) and confirm both pools import healthy and the
+      NFS exports are back before the window's `after` steps. If it goes
+      wrong: `just infra truenas-roll-back polaris <old vmid> 0`, then `1`.
+      Record old_vmid and new_vmid. The user deletes the old VM by hand once
+      the new one has proven out (a day or so of NFS, replication and the
+      rsync), which the next run's truenas-rebuild checks first.
   photos-to-immich:
     title: Photos uploaded to Immich
     how: manual
@@ -336,17 +402,19 @@ steps:
     title: Vaultwarden export
     how: manual
   time-machine:
-    title: Time Machine backup is current
+    title: The Macs' Time Machine backups on polaris are current
     how: auto
     run: >-
-      ssh allan@polaris.ip.allanshomelab.com
-      'find /mnt/pool1/timemachine/allan/<host>.sparsebundle -type f -printf "%T@\\n" | sort -n | tail -1'
+      For each Mac (gan, tak): ssh allan@polaris.ip.allanshomelab.com
+      'find /mnt/pool1/timemachine/allan/<mac>.sparsebundle -type f -printf "%T@\\n" | sort -n | tail -1'
     check: >-
-      The newest file in the host's bundle on polaris's Time Machine share is
-      within the last 24h. If not, ask for a backup to be run on the Mac
+      A step of polaris's, before the storage window, so both Macs' backups are
+      known before polaris is upgraded, captured or rebuilt. For each Mac, the
+      newest file in its bundle on polaris's Time Machine share is within the
+      last 24h. If not, ask for a backup to be run on the Mac
       (Time Machine > Back Up Now), then check again. If it can't run right
       now, record unavailable with the reason and the bundle's age, rather
-      than failed: the Mac is off (gan while you're away), or it's away from
+      than failed: the Mac is unexpectedly off (gan should always be on), or it's away from
       home (tak can't back up over the VPN).
     records: [newest]
   quicken:

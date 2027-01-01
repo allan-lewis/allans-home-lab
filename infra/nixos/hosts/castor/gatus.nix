@@ -79,6 +79,20 @@
       conditions = [ "[CONNECTED] == true" ];
     }
     {
+      name = "Gan (Mac Mini)";
+      group = "Hosts (Local)";
+      enabled = true;
+      url = "icmp://gan.ip.allanshomelab.com";
+      conditions = [ "[CONNECTED] == true" ];
+    }
+    {
+      name = "Christine (Windows 11)";
+      group = "Hosts (Local)";
+      enabled = true;
+      url = "icmp://christine.ip.allanshomelab.com";
+      conditions = [ "[CONNECTED] == true" ];
+    }
+    {
       name = "Sirius (Hypervisor)";
       group = "Hosts (Local)";
       enabled = true;

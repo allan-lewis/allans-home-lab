@@ -78,7 +78,7 @@ On the maintenance branch, in this order, before touching any host:
 
 1. **Fleet flake:** `just infra nixos-flake-update` refreshes `infra/nixos/flake.lock`.
 2. **Template flake:** `just infra nixos-template-flake-update` refreshes `infra/nixos/template/flake.lock`. Its nixpkgs should equal the fleet's, so rebuilt VMs start where the fleet is.
-3. **Check every NixOS host builds:** `just infra nixos-check <host>` for each.
+3. **Check every NixOS host's configuration evaluates:** `just infra nixos-check <host>` for each. It evaluates the host's whole system without building it or touching the host.
 4. **Sandbox VM artifacts,** in this order:
    1. the Arch ISO;
    2. the Arch template, which installs from that ISO;
@@ -94,11 +94,19 @@ Commit the two lock files to the branch.
 
 The order is in `checklist.yaml`, in three parts:
 
-1. **The storage window: sirius, then polaris.** polaris (the NAS, a VM on sirius) serves NFS to antares (`/data/immich`, `/data/media-library`) and regulus (`/data/media-library`), so their downtime affects the rest of the lab. If either will be rebooted or stopped this month:
+1. **The storage window: polaris, then sirius.** polaris (the NAS, a VM on sirius) serves NFS to antares (`/data/immich`, `/data/media-library`) and regulus (`/data/media-library`), so their downtime affects the rest of the lab. If either will be rebooted or stopped this month:
    1. shut down antares and regulus;
-   2. do sirius. Rebooting the hypervisor restarts every VM, polaris included;
-   3. do polaris. Coming after sirius, it only reboots once;
-   4. confirm polaris's pools are imported and its NFS exports are up;
+   2. do all of polaris's work. polaris has its own order:
+      - its backup checks (replication, rsync, the Macs' Time Machine) and config export, done before the window while it still serves NFS;
+      - then its OS and Tailscale upgrades, and a reboot;
+      - then the boot-disk capture, with polaris stopped;
+      - then the new TrueNAS template, and a rebuild from it. The old VM is moved aside (`truenas-set-aside`), never destroyed, so `truenas-roll-back` can bring it back; you delete it by hand once the new one has proven out.
+
+      - then its versions, and a clean shutdown, ready for sirius.
+
+      Every TrueNAS action changes something, so each one waits for an explicit go-ahead;
+   3. do sirius, with polaris shut down. No VM starts with sirius (Terraform sets `on_boot = false`), so nothing comes back by itself;
+   4. start polaris, and confirm its pools are imported and its NFS exports are up;
    5. start antares and regulus again, and check their mounts.
 
    If neither will be rebooted or stopped, skip the shut-down and start-up. Scheduled backups to polaris that run during the window may fail once. They recover on their next run, and each host's backups step comes later.
@@ -109,7 +117,7 @@ The order is in `checklist.yaml`, in three parts:
    - then the appliances and the workstations.
 3. **bellatrix last.** It hosts the session guiding the month. Its backups, switch and versions happen in-session, but its **reboot and cleaning wait until after the release**, and are recorded as `deferred`.
 
-A host's steps depend on its platform. Before a NixOS host is switched, its backups on polaris are confirmed fresh: `~/.scripts/recent-files.sh`, run in `backups-automated/<host>` on polaris (as `allan@polaris.ip.allanshomelab.com`), lists the newest files, which should be from the last hourly managed-state run. If they aren't, a backup is started on the host and the check repeated. A switch can restore managed state, so a fresh copy has to exist first. Then it's switched, rebooted if needed, its versions recorded, and it's cleaned. Some hosts have extra steps, such as polaris's replication or gan's Time Machine and Quicken.
+A host's steps depend on its platform. Before a NixOS host is switched, its backups on polaris are confirmed fresh: `~/.scripts/recent-files.sh`, run in `backups-automated/<host>` on polaris (as `allan@polaris.ip.allanshomelab.com`), lists the newest files, which should be from the last hourly managed-state run. If they aren't, a backup is started on the host and the check repeated. A switch can restore managed state, so a fresh copy has to exist first. Then it's switched, rebooted if needed, its versions recorded, and it's cleaned. Some hosts have extra steps, such as polaris's replication and the Macs' Time Machine checks, or gan's Quicken.
 
 - **Switches and reboots need your go-ahead,** except on bellatrix and deneb ([development](../development.md#deploying)).
 - **Hosts switch from the maintenance branch** (`just infra nixos-switch <host>` on the branch). A NixOS host's versions are recorded once its `/run/current-system` equals what the branch evaluates to.
@@ -117,7 +125,7 @@ A host's steps depend on its platform. Before a NixOS host is switched, its back
 - **Backups that are checked automatically.** These read from polaris, as `allan@polaris.ip.allanshomelab.com`, with `sudo midclt` for TrueNAS's API:
   - **polaris's replication to rigel** (`remote-backups`): every replication task's last run is `FINISHED`, within its snapshot schedule plus 12h. pool1 runs daily, so 36h. pool0 runs weekly on Saturdays, so 7.5 days.
   - **polaris's rsync to canopus** (`local-backups`): every rsync task's last run is `SUCCESS`, within 36h (it runs daily).
-  - **Time Machine for gan and tak:** the newest file in `/mnt/pool1/timemachine/allan/<host>.sparsebundle` is under 24h old.
+  - **Time Machine for gan and tak** (a polaris step, before the storage window, so the Macs' backups are known before polaris is touched): the newest file in `/mnt/pool1/timemachine/allan/<mac>.sparsebundle` is under 24h old.
 
   A stale or failed one shows its error, or asks for a backup to be run, then checks again.
 - **Stopping part-way is fine.** The record shows what's done, and the skill picks up from there.
@@ -153,6 +161,8 @@ uv run -q --with pyyaml python3 .claude/skills/monthly-checklist/scripts/maint.p
 | `save` | Commit and push the record on the run's branch. |
 | `set` | Record a step's result, keeping any earlier one. |
 | `versions`, `set-versions` | Record what a host runs. |
+| `sync` | Add steps the checklist gained mid-run to an open run's record. |
+| `carryover` | What the previous run left deferred, skipped, unavailable or failed. `start` records these in the new run (`carried_over`), and `status` shows which are still to do. |
 | `close` | Close a run. It refuses while steps are open. |
 | `history <host> [--package <name>]` | A host's versions across every run. |
 

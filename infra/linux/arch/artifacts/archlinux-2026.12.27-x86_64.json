@@ -1,8 +1,0 @@
-{
-  "iso_name": "archlinux-2026.12.27-x86_64.iso",
-  "built_at": "2026-12-27T03:31:38Z",
-  "git_sha": "18c7504cd765e5a9ef539b06a952bb8e5f44b67f",
-  "proxmox_node": "sirius",
-  "proxmox_storage": "local",
-  "uploader_host": "bellatrix"
-}

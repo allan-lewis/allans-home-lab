@@ -56,6 +56,11 @@ in
           targets = [ "antares.ip.allanshomelab.com:9100" ];
           labels.__meta_friendly_instance = "antares";
         }
+        {
+          # macOS node_exporter (darwin/arm64) on the Mac Mini.
+          targets = [ "gan.ip.allanshomelab.com:9100" ];
+          labels.__meta_friendly_instance = "gan";
+        }
       ];
       relabel_configs = friendlyRelabelConfigs;
     }
@@ -75,12 +80,10 @@ in
       job_name = "todo";
       static_configs = [
         {
-          targets = [ "192.168.86.212:9100" ];
+          # windows_exporter's default port. It isn't installed yet, so this
+          # target is down; the todo job keeps that from alerting.
+          targets = [ "christine.ip.allanshomelab.com:9182" ];
           labels.__meta_friendly_instance = "christine";
-        }
-        {
-          targets = [ "192.168.86.211:9100" ];
-          labels.__meta_friendly_instance = "gan";
         }
       ];
       relabel_configs = friendlyRelabelConfigs;
