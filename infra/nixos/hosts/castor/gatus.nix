@@ -79,16 +79,11 @@
       conditions = [ "[CONNECTED] == true" ];
     }
     {
-      # A workstation: it sleeps, and is off while away, so it's shown but
-      # doesn't alert (HomelabGatusFailures skips alert = "false").
       name = "Gan (Mac mini)";
       group = "Hosts (Local)";
       enabled = true;
       url = "icmp://gan.ip.allanshomelab.com";
       conditions = [ "[CONNECTED] == true" ];
-      extra-labels = {
-        alert = "false";
-      };
     }
     {
       name = "Sirius (Hypervisor)";
