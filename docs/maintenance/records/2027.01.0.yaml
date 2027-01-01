@@ -804,7 +804,9 @@ hosts:
         date: '2027-01-01'
         notes: by the user, after the updates
       clean:
-        result: null
+        result: deferred
+        date: '2027-01-01'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
       versions:
         result: not-needed
         date: '2027-01-01'
