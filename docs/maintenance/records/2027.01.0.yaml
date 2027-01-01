@@ -844,7 +844,9 @@ devices:
       versions:
         result: null
       clean:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: cleaned by the user
     versions: {}
   Allan's iPhone:
     steps:
@@ -853,7 +855,9 @@ devices:
       versions:
         result: null
       clean:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: cleaned by the user
     versions: {}
 finish:
   record:
