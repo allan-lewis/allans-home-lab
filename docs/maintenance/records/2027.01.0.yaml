@@ -709,9 +709,14 @@ hosts:
       versions:
         result: null
       clean:
-        result: null
+        result: deferred
+        date: '2027-01-01'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
       quicken:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: Quicken backup done by the user (2027-01-01)
+        saved: polaris
       time-machine:
         result: not-needed
         date: '2026-12-29'
