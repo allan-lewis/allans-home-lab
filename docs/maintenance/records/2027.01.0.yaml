@@ -592,9 +592,16 @@ hosts:
   procyon:
     steps:
       os-upgrade:
-        result: not-needed
-        date: '2026-12-31'
-        notes: no Home Assistant OS update offered (2026-12-31)
+        result: ok
+        date: '2027-01-01'
+        notes: done by the user on 2027-01-01, after the update became available (none was offered on
+          2026-12-31)
+        from: Home Assistant OS 18.4
+        to: Home Assistant OS 19.0
+        history:
+        - result: not-needed
+          date: '2026-12-31'
+          notes: no Home Assistant OS update offered (2026-12-31)
       core-upgrade:
         result: ok
         date: '2026-12-31'
@@ -603,14 +610,23 @@ hosts:
         to: 2026.12.4
       reboot:
         result: ok
-        date: '2026-12-31'
-        notes: by the user after the Core upgrade; down 11:13:24, Home Assistant answering 11:14:55, booted
-          16:13:53Z (previous boot Dec 3); home.allanshomelab.com 200; Gatus's Home Assistant and procyon
-          checks passing
+        date: '2027-01-01'
+        notes: rebooted again by the user on 2027-01-01 for the OS 19.0 update (the first was on 2026-12-31,
+          after the Core upgrade)
+        history:
+        - result: ok
+          date: '2026-12-31'
+          notes: by the user after the Core upgrade; down 11:13:24, Home Assistant answering 11:14:55,
+            booted 16:13:53Z (previous boot Dec 3); home.allanshomelab.com 200; Gatus's Home Assistant
+            and procyon checks passing
       versions:
         result: ok
-        date: '2026-12-31'
-        notes: from Settings → About, given by the user
+        date: '2027-01-01'
+        notes: from Settings → About, given by the user after the OS 19.0 update
+        history:
+        - result: ok
+          date: '2026-12-31'
+          notes: from Settings → About, given by the user
       clean:
         result: deferred
         date: '2026-12-31'
@@ -621,7 +637,7 @@ hosts:
         notes: full backup by the user, taken before the Core and OS upgrades
         saved: polaris
     versions:
-      os: Home Assistant OS 18.4
+      os: Home Assistant OS 19.0
       packages:
         core: 2026.12.4
         supervisor: 2026.12.4
@@ -754,18 +770,29 @@ hosts:
   tak:
     steps:
       os-upgrade:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: done by the user
+        from: macOS 15.8.4
+        to: macOS 15.8.5
       reboot:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: the update's reboot, by the user
       versions:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: from the user
       clean:
-        result: null
+        result: deferred
+        date: '2027-01-01'
+        reason: the whole lab is powered down for re-cabling in January 2027; cleaned then
       time-machine:
         result: not-needed
         date: '2026-12-29'
         notes: moved to polaris.time-machine (checked before the storage window)
-    versions: {}
+    versions:
+      os: macOS 15.8.5
   christine:
     steps:
       os-upgrade:
