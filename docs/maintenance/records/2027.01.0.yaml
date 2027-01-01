@@ -587,12 +587,23 @@ hosts:
           from: 26.11.20261223.a70507a
       reboot:
         result: ok
-        date: '2026-12-30'
-        notes: booted_is_current was 0 after the switch; rebooted 12:21:58, SSH back 12:22:38, booted
-          = current, herald's metric 1 at 12:23:19; Traefik, Prometheus, Alertmanager, Grafana, Gatus,
-          docker active; Authentik's 3 containers healthy; cloudflared, Twingate, Vaultwarden up; allanshomelab.com,
-          Prometheus, authn, vault 200; no targets down outside job todo (intentional); watchman SLO refresh
-          8 entries at 17:24:45Z; no failed units
+        date: '2027-01-01'
+        notes: 'Rebooted again on 2027-01-01 at the user''s request, after the day''s switches: 13:41:22
+          → SSH back 13:41:56, booted = current, herald''s metric 1, NixOSCurrentGenerationNotBooted(castor)
+          cleared. All of castor''s services back (Traefik, Prometheus, Alertmanager, Grafana, Gatus,
+          Authentik, cloudflared, Twingate, Vaultwarden); public site, authn and vault 200. Side effects,
+          both cleared by themselves: operator''s generations page showed castor twice until about 18:46Z
+          (Prometheus runs on castor, so the pre-reboot nixos_system_info series got no staleness marker
+          and lingered for the 5m lookback); Gatus''s Tailscale ping to pollux failed until castor''s
+          direct Tailscale path came back (~5 min). (The first reboot, 2026-12-30 12:21, is in history.)'
+        history:
+        - result: ok
+          date: '2026-12-30'
+          notes: booted_is_current was 0 after the switch; rebooted 12:21:58, SSH back 12:22:38, booted
+            = current, herald's metric 1 at 12:23:19; Traefik, Prometheus, Alertmanager, Grafana, Gatus,
+            docker active; Authentik's 3 containers healthy; cloudflared, Twingate, Vaultwarden up; allanshomelab.com,
+            Prometheus, authn, vault 200; no targets down outside job todo (intentional); watchman SLO
+            refresh 8 entries at 17:24:45Z; no failed units
       versions:
         result: ok
         date: '2026-12-30'
