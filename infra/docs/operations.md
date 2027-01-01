@@ -234,6 +234,18 @@ docker exec -i immich_postgres pg_restore \
   < /var/lib/postgres-db-dumps/immich-xxx.dump
 ```
 
+A dump restores into the Postgres major it was taken from, or a newer one. Dumps taken on Postgres 19 (since 2027-01-01) don't restore into 14.
+
+### Upgrade Immich across a Postgres major
+
+The immich profile's version selects upstream's `docker-compose.yml`, which also sets the database image. When a release moves to a new Postgres major, a bump alone would start the new Postgres on the old data folder, and it would fail. Stage it with the module's `databaseImage` option, which layers a compose override over upstream's file. This is how v3.4.3 → v4.0.1 and Postgres 14 → 19 went (#785):
+
+1. **Hold the database:** bump `immichVersion`, and set `databaseImage` to the current image, with its digest. Take a dump, then switch, and check for `No schema drift detected` in `immich_server`'s log.
+2. **Upgrade Postgres:** set `databaseImage` to upstream's `-upgrade` image (for example `ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade`). Take a dump, then switch. `immich_postgres`'s log should show `Major upgrade … complete`. The server then rebuilds `clip_index` and `face_index`.
+3. **Use upstream's image:** remove `databaseImage` and switch. Postgres finds the new cluster in `/srv/immich/postgres/<major>`.
+
+The upgrade keeps the old cluster as `/srv/immich/postgres/<old>.bak`. Delete it once you're sure, but don't rely on it for a rollback: the upgrade drops the `vchord` extension before archiving it. Roll back by restoring the dump taken before step 2 into the old image. Rehearse first on deneb, restoring a dump into throwaway containers.
+
 ---
 
 ## Encrypt / Decrypt a File with GPG
