@@ -125,7 +125,7 @@ A host's steps depend on its platform. Before a NixOS host is switched, its back
 - **Backups that are checked automatically.** These read from polaris, as `allan@polaris.ip.allanshomelab.com`, with `sudo midclt` for TrueNAS's API:
   - **polaris's replication to rigel** (`remote-backups`): every replication task's last run is `FINISHED`, within its snapshot schedule plus 12h. pool1 runs daily, so 36h. pool0 runs weekly on Saturdays, so 7.5 days.
   - **polaris's rsync to canopus** (`local-backups`): every rsync task's last run is `SUCCESS`, within 36h (it runs daily).
-  - **Time Machine for electra and tak** (a polaris step, before the storage window, so the Macs' backups are known before polaris is touched): the newest file in the Mac's bundle in `/mnt/pool1/timemachine/allan/` is under 24h old. A bundle keeps the Mac's name from when its backups began (electra's is `gan.sparsebundle`).
+  - **Time Machine for electra and mimosa** (a polaris step, before the storage window, so the Macs' backups are known before polaris is touched): the newest file in the Mac's bundle in `/mnt/pool1/timemachine/allan/` is under 24h old. A bundle keeps the Mac's name from when its backups began (electra's is `gan.sparsebundle`, and mimosa's is `tak.sparsebundle`).
 
   A stale or failed one shows its error, or asks for a backup to be run, then checks again.
 - **Stopping part-way is fine.** The record shows what's done, and the skill picks up from there.

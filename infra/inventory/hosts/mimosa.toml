@@ -1,8 +1,8 @@
 # Not managed by this repo: listed so the inventory covers every machine (e.g. for
 # the monthly checklist). provisioner = "none" and converger = "manual" keep it out
 # of Terraform, Ansible and NixOS. Its address comes from DNS (<host>.ip.allanshomelab.com).
-name = "tak"
-hostname = "tak"
+name = "mimosa"
+hostname = "mimosa"
 
 platform = "workstation"
 variant = "macos"

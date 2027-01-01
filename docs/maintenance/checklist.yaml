@@ -188,7 +188,7 @@ hosts:
   - name: arcturus
   - name: electra
     extra: [quicken]
-  - name: tak
+  - name: mimosa
   - name: christine          # versions aren't tracked for this host (the user's call)
     steps: [os-upgrade, reboot, clean]
   - name: bellatrix          # hosts the session: last, and its reboot and cleaning wait
@@ -405,7 +405,7 @@ steps:
     title: The Macs' Time Machine backups on polaris are current
     how: auto
     run: >-
-      For each Mac, by its bundle (electra: gan.sparsebundle; tak: tak.sparsebundle):
+      For each Mac, by its bundle (electra: gan.sparsebundle; mimosa: tak.sparsebundle):
       ssh allan@polaris.ip.allanshomelab.com
       'find /mnt/pool1/timemachine/allan/<bundle> -type f -printf "%T@\\n" | sort -n | tail -1'
     check: >-
@@ -416,12 +416,12 @@ steps:
       (Time Machine > Back Up Now), then check again. If it can't run right
       now, record unavailable with the reason and the bundle's age, rather
       than failed: the Mac is unexpectedly off (electra should always be on), or it's away from
-      home (tak can't back up over the VPN).
+      home (mimosa can't back up over the VPN).
     records: [newest]
     notes: >-
       A bundle keeps the name the Mac had when its backups began: renaming a
       Mac doesn't rename its bundle, since Time Machine finds it by the Mac's
-      ID. electra was gan until 2027-01-01.
+      ID. electra was gan, and mimosa was tak, until 2027-01-01.
   quicken:
     title: Quicken backup
     how: manual
