@@ -1,9 +1,9 @@
 run: 2027.01.0
-status: open
+status: done
 branch: maintenance/2027.01.0
 release: v2027.01.0
 started: '2026-12-29'
-finished: null
+finished: '2027-01-01'
 scope: all
 prepare:
   runway:
@@ -883,9 +883,15 @@ hosts:
         system: nixos-system-bellatrix-26.11.20261228.c0e0185
         from: 26.11.20261223.a70507a
       reboot:
-        result: deferred
+        result: ok
         date: '2027-01-01'
-        reason: this session runs on bellatrix; the user reboots it after the run
+        notes: rebooted by the user after the v2027.01.0 release (published 13:56 EST), at the start of
+          the close-out session; booted system = current system (s27784c7…-26.11.20261228.c0e0185)
+        booted: '2027-01-01T13:58:22-05:00'
+        history:
+        - result: deferred
+          date: '2027-01-01'
+          reason: this session runs on bellatrix; the user reboots it after the run
       versions:
         result: ok
         date: '2027-01-01'
@@ -947,6 +953,14 @@ finish:
     date: '2027-01-01'
     pr: '840'
   release:
-    result: null
+    result: ok
+    date: '2027-01-01'
+    notes: 'tagged on the #840 merge commit 546d482f (lightweight, like v2026.11.0 and v2026.12.0); release
+      with generated notes, marked Latest'
+    tag: v2027.01.0
+    release: https://github.com/allan-lewis/allans-home-lab/releases/tag/v2027.01.0
   deferred:
-    result: null
+    result: ok
+    date: '2027-01-01'
+    notes: bellatrix rebooted 2027-01-01 13:58 EST; its cleaning stays deferred to the January 2027 re-cabling,
+      with the other hosts' cleaning, and carries over to the next run
