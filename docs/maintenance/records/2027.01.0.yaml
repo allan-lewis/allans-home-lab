@@ -529,10 +529,11 @@ hosts:
         date: '2027-01-01'
         notes: 'Switched again on 2027-01-01: (1) gan''s monitoring (node-exporter job, Gatus "Gan (Mac
           Mini)", renamed by removing and re-adding it); (2) Gatus "Christine (Windows 11)", passing since
-          the user''s Windows firewall changes; (3) the S3 local mirror now includes allans-home-lab-haos,
-          procyon''s new Home Assistant backup bucket (4182e94a; checked in the deployed mirror script;
-          next run Sat 07:00 UTC). No failed units. booted != current (kernel and initrd unchanged); the
-          user chose to leave NixOSCurrentGenerationNotBooted(castor) until the next reboot.'
+          the user''s Windows firewall changes; (3) the S3 local mirror includes allans-home-lab-haos
+          (procyon''s Home Assistant backups); (4) christine''s todo-job target is now christine.ip.allanshomelab.com:9182
+          (windows_exporter''s port), down as expected until #838. No failed units; no targets down outside
+          todo. booted != current (kernel and initrd unchanged); the user chose to leave NixOSCurrentGenerationNotBooted(castor)
+          until the next reboot.'
         system: nixos-system-castor-26.11.20261228.c0e0185
         from: 26.11.20261223.a70507a
         history:
@@ -572,6 +573,16 @@ hosts:
             the user''s network changes on christine). 60 Gatus checks; no failed units; only Gatus''s
             config changed. booted != current (kernel and initrd unchanged); the user chose to leave NixOSCurrentGenerationNotBooted(castor)
             until the next reboot.'
+          system: nixos-system-castor-26.11.20261228.c0e0185
+          from: 26.11.20261223.a70507a
+        - result: ok
+          date: '2027-01-01'
+          notes: 'Switched again on 2027-01-01: (1) gan''s monitoring (node-exporter job, Gatus "Gan (Mac
+            Mini)", renamed by removing and re-adding it); (2) Gatus "Christine (Windows 11)", passing
+            since the user''s Windows firewall changes; (3) the S3 local mirror now includes allans-home-lab-haos,
+            procyon''s new Home Assistant backup bucket (4182e94a; checked in the deployed mirror script;
+            next run Sat 07:00 UTC). No failed units. booted != current (kernel and initrd unchanged);
+            the user chose to leave NixOSCurrentGenerationNotBooted(castor) until the next reboot.'
           system: nixos-system-castor-26.11.20261228.c0e0185
           from: 26.11.20261223.a70507a
       reboot:
