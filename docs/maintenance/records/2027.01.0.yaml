@@ -840,25 +840,39 @@ devices:
   Allan's iPad Pro:
     steps:
       os-upgrade:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: done by the user
+        from: iPadOS 27.3
+        to: iPadOS 27.3.1
       versions:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: from the user
       clean:
         result: ok
         date: '2027-01-01'
         notes: cleaned by the user
-    versions: {}
+    versions:
+      os: iPadOS 27.3.1
   Allan's iPhone:
     steps:
       os-upgrade:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: done by the user
+        from: iOS 27.3
+        to: iOS 27.3.1
       versions:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: from the user
       clean:
         result: ok
         date: '2027-01-01'
         notes: cleaned by the user
-    versions: {}
+    versions:
+      os: iOS 27.3.1
 finish:
   record:
     result: null
