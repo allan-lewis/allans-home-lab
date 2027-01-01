@@ -184,7 +184,8 @@ hosts:
   - name: gan
     extra: [quicken]
   - name: tak
-  - name: christine
+  - name: christine          # versions aren't tracked for this host (the user's call)
+    steps: [os-upgrade, reboot, clean]
   - name: bellatrix          # hosts the session: last, and its reboot and cleaning wait
     deferred: [reboot, clean]
 

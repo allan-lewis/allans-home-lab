@@ -796,13 +796,20 @@ hosts:
   christine:
     steps:
       os-upgrade:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: latest Windows updates applied by the user; versions aren't tracked for this host
       reboot:
-        result: null
-      versions:
-        result: null
+        result: ok
+        date: '2027-01-01'
+        notes: by the user, after the updates
       clean:
         result: null
+      versions:
+        result: not-needed
+        date: '2027-01-01'
+        notes: the user doesn't track versions for christine; the checklist no longer has this step for
+          it
     versions: {}
   bellatrix:
     steps:
