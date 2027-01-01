@@ -132,16 +132,22 @@ A host's steps depend on its platform. Before a NixOS host is switched, its back
 
 ## 5. Finish and release
 
+The record is finished and the run closed **before** the PR merges, so the merged PR holds the final record. The tag comes last, and nothing about the run is committed after it.
+
 1. **Commit the run's record** (`records/<run>.yaml`) to the branch.
-2. **Open the PR,** titled `Maintenance <run>`, with the flake bumps, any fixes and the record. Merge it once its checks pass.
-3. **Tag `main` and publish the release:**
+2. **Open the PR,** titled `Maintenance <run>`, with the flake bumps, any fixes and the record, and record its number (`finish.pr`).
+3. **Record the post-merge steps as `deferred`:** `finish.release`, `finish.deferred`, and bellatrix's reboot and cleaning. They happen after the merge.
+4. **Close the run** (`maint.py close <run>`), and push the record to the PR.
+5. **Merge the PR** once its checks pass.
+6. **Tag `main` and publish the release:**
    ```bash
    git switch main && git pull
    git tag -a v<run> -m "Maintenance release <run>"
    git push origin v<run>
    gh release create v<run> --generate-notes
    ```
-4. **Then bellatrix's deferred steps:** reboot it if it needs one, and clean it. The next run's record notes when they were done.
+   This isn't recorded in the run's record: the tag and the release are the record.
+7. **Then bellatrix's deferred steps:** reboot it if it needs one, and clean it. Don't commit them to the closed run. The next run carries bellatrix's reboot and cleaning over (`carried_over`), and its record notes when they happened, for example the boot time.
 
 These repo-wide tags never clash with the apps' own `<app>/vX.Y.Z` tags.
 

@@ -427,15 +427,20 @@ finish:
     title: Commit the month's record to the maintenance branch
     how: auto
   - id: pr
-    title: Open the maintenance PR (record and config changes) and merge it
+    title: Open the maintenance PR (record and config changes); the user merges it after the run is closed
     how: guided
   - id: release
-    title: Tag main as the monthly release, and publish its GitHub release
+    title: After the merge, tag main as the monthly release, and publish its GitHub release
     how: guided
     run: git tag -a v{run} && git push origin v{run} && gh release create v{run} --generate-notes
+    notes: >-
+      Recorded as `deferred` before the run is closed, since it happens after
+      the merge. The tag is the last thing, and nothing about the run is
+      committed after it.
   - id: deferred
-    title: bellatrix's deferred steps (reboot if needed, cleaning), once the session is done
+    title: bellatrix's deferred steps (reboot if needed, cleaning), after the release
     how: manual
     notes: >-
-      They're recorded as `deferred` in this run's record. The next run's
-      record notes when they were done.
+      Recorded as `deferred` before the run is closed, like bellatrix's reboot
+      and cleaning. They aren't committed to the closed run. The next run
+      carries them over and notes when they happened.

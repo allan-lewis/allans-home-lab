@@ -102,8 +102,10 @@ Only the user decides that a run is done. Leave steps open, and keep offering to
 
 1. **Settle the open steps:** walk through any that are still open, each needing a result. `M close` refuses otherwise.
 2. **Record and open the PR:** record `finish.record` as `ok`, then `M save`. Open the PR, `Maintenance <run>`, listing the run's highlights: what was updated, anything skipped or failed, the versions that changed, and which carried-over items were done (and which carry on to the next run). Record `finish.pr ok --field pr=<number>`.
-3. **Mark the post-merge steps deferred:** `finish.release` and `finish.deferred`, plus bellatrix's reboot and cleaning, are `deferred` with a reason. They happen after the merge. Then `M close <run>`, and `M save`.
+3. **Mark the post-merge steps deferred:** `finish.release` and `finish.deferred`, plus bellatrix's reboot and cleaning, are `deferred` with a reason. They happen after the merge. Then `M close <run>`, and `M save`, which pushes the final record to the PR.
 4. **The user merges the PR.**
 5. **Then, on the go-ahead:** tag `v<run>` on `main`, and `gh release create v<run> --generate-notes`. Remind them about bellatrix's reboot and cleaning.
 
-The next run's record notes when the deferred items happened. Once a run is closed, any more work is a new run: the next id, the same month.
+**After the merge, never commit to the run's record.** That means no release result and no bellatrix reboot time. The merged PR holds the final record, and the tag is the last act. Anything later would leave commits that aren't on `main` or in the release.
+
+In the next run, bellatrix's reboot and cleaning come back as carried-over steps. When recording them, note when they actually happened: the boot time (`uptime -s`), and when the cleaning was done. Once a run is closed, any more work is a new run: the next id, the same month.
