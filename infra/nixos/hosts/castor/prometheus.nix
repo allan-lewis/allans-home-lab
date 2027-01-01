@@ -79,7 +79,10 @@ in
           labels.__meta_friendly_instance = "christine";
         }
         {
-          targets = [ "192.168.86.211:9100" ];
+          # macOS node_exporter on gan's fixed address. It stays in the todo job,
+          # which PrometheusTargetDown ignores, so the Mac sleeping or being off
+          # while away doesn't alert.
+          targets = [ "gan.ip.allanshomelab.com:9100" ];
           labels.__meta_friendly_instance = "gan";
         }
       ];
