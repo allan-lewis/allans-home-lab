@@ -115,9 +115,14 @@ prepare:
     check: its nixpkgs revision equals the fleet flake's
     records: [nixpkgs_rev]
   - id: nixos-check
-    title: Check every NixOS host builds
+    title: Check every NixOS host's configuration evaluates
     how: auto
     run: just infra nixos-check <host>   # for every platform=nixos host
+    check: >-
+      Each prints "<host>: OK" and its system's derivation. It evaluates the
+      host's whole system (system.build.toplevel) without building it or
+      contacting the host, so it catches unknown options, failed assertions and
+      missing files or packages before any switch.
   - id: vm-artifacts
     title: Refresh the sandbox VM artifacts on Proxmox
     how: guided

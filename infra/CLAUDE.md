@@ -11,7 +11,7 @@ The homelab's infrastructure, under `infra/` of the allans-home-lab monorepo: Ni
 ```bash
 just all-inventory-build              # validate inventory TOML against the schema and render .build/inventory/
 just all-terraform <host> apply 0     # Terraform dry run; 1 applies (also: destroy)
-just nixos-check <host>               # check a host's flake config without touching the host
+just nixos-check <host>               # evaluate a host's full system (no build, host untouched)
 just nixos-test <host>                # remote build + temporary activation
 just nixos-switch <host>              # remote build + permanent switch
 just nixos-flake-update [input]       # refresh nixos/flake.lock (one input, or all) and print the diff

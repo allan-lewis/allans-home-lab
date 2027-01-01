@@ -46,7 +46,7 @@ Every app has a workflow, `.github/workflows/<app>.yml`. It runs on pull request
 | watchman | `./gradlew check`: Spotless formatting, compile with `-Werror`, the tests (including that `openapi.json` is current). Then `docker build` |
 | operator | `cargo fmt --check`, clippy on the server and the WASM frontend, `cargo test --bin server` (including the contract test against watchman's `openapi.json`), `docker build`. It also runs when `apps/watchman/openapi.json` changes |
 
-`infra/` has no CI. Check a NixOS change locally before merging it: `just infra nixos-check <host>` builds the host's full system without touching the host.
+`infra/` has no CI. Check a NixOS change locally before merging it: `just infra nixos-check <host>` evaluates the host's full system (`system.build.toplevel`) without building it or touching the host. That catches unknown options, failed assertions and missing files or packages; `nixos-test` or `nixos-switch` then builds it.
 
 ## Dependencies
 

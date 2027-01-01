@@ -78,7 +78,7 @@ On the maintenance branch, in this order, before touching any host:
 
 1. **Fleet flake:** `just infra nixos-flake-update` refreshes `infra/nixos/flake.lock`.
 2. **Template flake:** `just infra nixos-template-flake-update` refreshes `infra/nixos/template/flake.lock`. Its nixpkgs should equal the fleet's, so rebuilt VMs start where the fleet is.
-3. **Check every NixOS host builds:** `just infra nixos-check <host>` for each.
+3. **Check every NixOS host's configuration evaluates:** `just infra nixos-check <host>` for each. It evaluates the host's whole system without building it or touching the host.
 4. **Sandbox VM artifacts,** in this order:
    1. the Arch ISO;
    2. the Arch template, which installs from that ISO;
