@@ -2,14 +2,14 @@
 # the monthly checklist). provisioner = "none" and converger = "manual" keep it out
 # of Terraform, Ansible and NixOS. It has a fixed address, which DNS also serves
 # (<host>.ip.allanshomelab.com); castor's Prometheus and Gatus use the name.
-name = "gan"
-hostname = "gan"
+name = "algol"
+hostname = "algol"
 
 platform = "workstation"
-variant = "macos"
+variant = "windows"
 
 role = "daily-driver"
-description = "Mac Mini"
+description = "Windows 11"
 
 groups = []
 
@@ -24,6 +24,6 @@ kind = "baremetal"
 mode = "static"
 
 [network.ipv4]
-address = "192.168.40.200"
+address = "192.168.40.201"
 prefix = 24
 gateway = "192.168.40.1"

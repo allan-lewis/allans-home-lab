@@ -79,17 +79,17 @@
       conditions = [ "[CONNECTED] == true" ];
     }
     {
-      name = "Gan (Mac Mini)";
+      name = "Electra (Mac Mini)";
       group = "Hosts (Local)";
       enabled = true;
-      url = "icmp://gan.ip.allanshomelab.com";
+      url = "icmp://electra.ip.allanshomelab.com";
       conditions = [ "[CONNECTED] == true" ];
     }
     {
-      name = "Christine (Windows 11)";
+      name = "Algol (Windows 11)";
       group = "Hosts (Local)";
       enabled = true;
-      url = "icmp://christine.ip.allanshomelab.com";
+      url = "icmp://algol.ip.allanshomelab.com";
       conditions = [ "[CONNECTED] == true" ];
     }
     {

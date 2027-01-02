@@ -58,8 +58,8 @@ in
         }
         {
           # macOS node_exporter (darwin/arm64) on the Mac Mini.
-          targets = [ "gan.ip.allanshomelab.com:9100" ];
-          labels.__meta_friendly_instance = "gan";
+          targets = [ "electra.ip.allanshomelab.com:9100" ];
+          labels.__meta_friendly_instance = "electra";
         }
       ];
       relabel_configs = friendlyRelabelConfigs;
@@ -82,8 +82,8 @@ in
         {
           # windows_exporter's default port. It isn't installed yet, so this
           # target is down; the todo job keeps that from alerting.
-          targets = [ "christine.ip.allanshomelab.com:9182" ];
-          labels.__meta_friendly_instance = "christine";
+          targets = [ "algol.ip.allanshomelab.com:9182" ];
+          labels.__meta_friendly_instance = "algol";
         }
       ];
       relabel_configs = friendlyRelabelConfigs;

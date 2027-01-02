@@ -1,14 +1,15 @@
 # Not managed by this repo: listed so the inventory covers every machine (e.g. for
 # the monthly checklist). provisioner = "none" and converger = "manual" keep it out
-# of Terraform, Ansible and NixOS. Its address comes from DNS (<host>.ip.allanshomelab.com).
-name = "tak"
-hostname = "tak"
+# of Terraform, Ansible and NixOS. It has a fixed address, which DNS also serves
+# (<host>.ip.allanshomelab.com); castor's Prometheus and Gatus use the name.
+name = "electra"
+hostname = "electra"
 
 platform = "workstation"
 variant = "macos"
 
 role = "daily-driver"
-description = "MacBook Pro daily driver"
+description = "Mac Mini"
 
 groups = []
 
@@ -20,4 +21,9 @@ converger = "manual"
 kind = "baremetal"
 
 [network]
-mode = "dhcp"
+mode = "static"
+
+[network.ipv4]
+address = "192.168.40.200"
+prefix = 24
+gateway = "192.168.40.1"

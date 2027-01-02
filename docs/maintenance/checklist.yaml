@@ -186,10 +186,10 @@ hosts:
   - name: rigel
     extra: [config-export]
   - name: arcturus
-  - name: gan
+  - name: electra
     extra: [quicken]
-  - name: tak
-  - name: christine          # versions aren't tracked for this host (the user's call)
+  - name: mimosa
+  - name: algol              # versions aren't tracked for this host (the user's call)
     steps: [os-upgrade, reboot, clean]
   - name: bellatrix          # hosts the session: last, and its reboot and cleaning wait
     deferred: [reboot, clean]
@@ -405,8 +405,9 @@ steps:
     title: The Macs' Time Machine backups on polaris are current
     how: auto
     run: >-
-      For each Mac (gan, tak): ssh allan@polaris.ip.allanshomelab.com
-      'find /mnt/pool1/timemachine/allan/<mac>.sparsebundle -type f -printf "%T@\\n" | sort -n | tail -1'
+      For each Mac, by its bundle (electra: gan.sparsebundle; mimosa: tak.sparsebundle):
+      ssh allan@polaris.ip.allanshomelab.com
+      'find /mnt/pool1/timemachine/allan/<bundle> -type f -printf "%T@\\n" | sort -n | tail -1'
     check: >-
       A step of polaris's, before the storage window, so both Macs' backups are
       known before polaris is upgraded, captured or rebuilt. For each Mac, the
@@ -414,9 +415,13 @@ steps:
       last 24h. If not, ask for a backup to be run on the Mac
       (Time Machine > Back Up Now), then check again. If it can't run right
       now, record unavailable with the reason and the bundle's age, rather
-      than failed: the Mac is unexpectedly off (gan should always be on), or it's away from
-      home (tak can't back up over the VPN).
+      than failed: the Mac is unexpectedly off (electra should always be on), or it's away from
+      home (mimosa can't back up over the VPN).
     records: [newest]
+    notes: >-
+      A bundle keeps the name the Mac had when its backups began: renaming a
+      Mac doesn't rename its bundle, since Time Machine finds it by the Mac's
+      ID. electra was gan, and mimosa was tak, until 2027-01-01.
   quicken:
     title: Quicken backup
     how: manual

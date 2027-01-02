@@ -117,7 +117,7 @@ The order is in `checklist.yaml`, in three parts:
    - then the appliances and the workstations.
 3. **bellatrix last.** It hosts the session guiding the month. Its backups, switch and versions happen in-session, but its **reboot and cleaning wait until after the release**, and are recorded as `deferred`.
 
-A host's steps depend on its platform. Before a NixOS host is switched, its backups on polaris are confirmed fresh: `~/.scripts/recent-files.sh`, run in `backups-automated/<host>` on polaris (as `allan@polaris.ip.allanshomelab.com`), lists the newest files, which should be from the last hourly managed-state run. If they aren't, a backup is started on the host and the check repeated. A switch can restore managed state, so a fresh copy has to exist first. Then it's switched, rebooted if needed, its versions recorded, and it's cleaned. Some hosts have extra steps, such as polaris's replication and the Macs' Time Machine checks, or gan's Quicken.
+A host's steps depend on its platform. Before a NixOS host is switched, its backups on polaris are confirmed fresh: `~/.scripts/recent-files.sh`, run in `backups-automated/<host>` on polaris (as `allan@polaris.ip.allanshomelab.com`), lists the newest files, which should be from the last hourly managed-state run. If they aren't, a backup is started on the host and the check repeated. A switch can restore managed state, so a fresh copy has to exist first. Then it's switched, rebooted if needed, its versions recorded, and it's cleaned. Some hosts have extra steps, such as polaris's replication and the Macs' Time Machine checks, or electra's Quicken.
 
 - **Switches and reboots need your go-ahead,** except on bellatrix and deneb ([development](../development.md#deploying)).
 - **Hosts switch from the maintenance branch** (`just infra nixos-switch <host>` on the branch). A NixOS host's versions are recorded once its `/run/current-system` equals what the branch evaluates to.
@@ -125,7 +125,7 @@ A host's steps depend on its platform. Before a NixOS host is switched, its back
 - **Backups that are checked automatically.** These read from polaris, as `allan@polaris.ip.allanshomelab.com`, with `sudo midclt` for TrueNAS's API:
   - **polaris's replication to rigel** (`remote-backups`): every replication task's last run is `FINISHED`, within its snapshot schedule plus 12h. pool1 runs daily, so 36h. pool0 runs weekly on Saturdays, so 7.5 days.
   - **polaris's rsync to canopus** (`local-backups`): every rsync task's last run is `SUCCESS`, within 36h (it runs daily).
-  - **Time Machine for gan and tak** (a polaris step, before the storage window, so the Macs' backups are known before polaris is touched): the newest file in `/mnt/pool1/timemachine/allan/<mac>.sparsebundle` is under 24h old.
+  - **Time Machine for electra and mimosa** (a polaris step, before the storage window, so the Macs' backups are known before polaris is touched): the newest file in the Mac's bundle in `/mnt/pool1/timemachine/allan/` is under 24h old. A bundle keeps the Mac's name from when its backups began (electra's is `gan.sparsebundle`, and mimosa's is `tak.sparsebundle`).
 
   A stale or failed one shows its error, or asks for a backup to be run, then checks again.
 - **Stopping part-way is fine.** The record shows what's done, and the skill picks up from there.
@@ -206,7 +206,7 @@ hosts:
         traefik: 3.8.3
         vaultwarden: 1.38.0
         homelab-herald: 1.0.0
-  gan:
+  electra:
     steps:
       os-upgrade: { date: 2027-01-01, from: "15.2", to: "15.3" }
       time-machine: { date: 2027-01-01, result: unavailable, reason: "away; can't back up over the VPN", newest: 2026-12-23 }
