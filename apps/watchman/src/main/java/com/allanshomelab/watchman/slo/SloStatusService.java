@@ -28,7 +28,11 @@ import org.springframework.stereotype.Service;
 public final class SloStatusService {
 
   static final int WINDOW_DAYS = 28;
-  static final String HEADLINE_QUERY = "homelab_slo_28d";
+  // homelab_slo_28d is a recording rule evaluated every 5m. Read on its own, it's missing for the
+  // second or so of each run (the last sample has left the lookback, and the new one isn't
+  // written yet), and entirely under watchman's short lookback. last_over_time over two runs
+  // always finds it.
+  static final String HEADLINE_QUERY = "last_over_time(homelab_slo_28d[10m])";
   // Every check, not just the public ones: filtering by key in Java avoids building a PromQL
   // regex out of keys full of metacharacters.
   static final String DAILY_QUERY =
@@ -37,7 +41,7 @@ public final class SloStatusService {
 
   private final PrometheusClient prometheus;
   private final Clock clock;
-  private final CachedView<SloCheckStatus> view = new CachedView<>("slo status", this::fetch);
+  private final CachedView<SloCheckStatus> view = new CachedView<>("slo status", this::fetch, true);
 
   @Autowired
   public SloStatusService(PrometheusClient prometheus) {
@@ -54,7 +58,10 @@ public final class SloStatusService {
     return view.current();
   }
 
-  /** Re-reads Prometheus. On failure, keeps the previous statuses and logs why. */
+  /**
+   * Re-reads Prometheus. On failure, keeps the previous statuses and logs why. A single empty
+   * result after a non-empty one is held over too.
+   */
   @Scheduled(fixedDelayString = "${watchman.slo-status.refresh-interval:5m}")
   public void refresh() {
     view.refresh();

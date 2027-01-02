@@ -67,6 +67,7 @@ watchman discovers the public set by querying `gatus_results_endpoint_success{sl
 - **Producer:** `infra/nixos/profiles/prometheus-stack/slo-rules.yaml`.
 - **Consumer:** watchman, for the headline SLO percentage and the live "Unstable" state.
 - **Contract:** `homelab_slo_1h`, `homelab_slo_7d` and `homelab_slo_28d`, each a 0–1 success ratio per Gatus check. They don't carry the `slo_*` labels, so consumers must look up the public set from the raw Gatus metric first.
+- **Evaluation:** every 5 minutes. Read them with `last_over_time(<rule>[10m])`, never on their own. An instant query can miss them for a moment during each run. watchman's queries use a 1-minute lookback, under which they'd be missing altogether.
 
 ## Task metrics
 
@@ -94,6 +95,7 @@ watchman discovers the public set by querying `gatus_results_endpoint_success{sl
     - `nixos_system_booted_is_current`
     - `nixos_system_info`, with the labels `current_system`, `booted_system`, `current_generation`, `booted_generation`, `current_version`, `booted_version` and `booted_is_current`.
   - herald's own health metrics (`herald_build_info`, `herald_nixos_collect_success`) aren't part of the contract.
+  - `nixos_system_info`'s state is in its labels, so a reboot or switch starts a new series. Consumers must expect two series for a host, briefly, and keep the newest (`timestamp()`).
 
 ## Renovate and GitHub
 

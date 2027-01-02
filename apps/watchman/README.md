@@ -25,7 +25,7 @@ watchman serves all the public status page's data, read from Prometheus: each pu
 | `GET /api/alerts` | **Needs a token.** Every firing Prometheus alert, with its Alertmanager silences: `[{"key", "alertname", "name", "rulegroup", "severity", "instance", "timestamp", "silenced", "silence_count", "longest_silence_remaining_seconds"}]`. See [Alerts](#alerts). |
 | `GET /api/certificates` | **Needs a token.** TLS certificate expiry for every endpoint Gatus checks, soonest first: `[{"key", "name", "group", "instance", "target", "cert_expiry_seconds"}]`, from `gatus_results_certificate_expiration_seconds`. |
 | `GET /api/tasks` | **Needs a token.** Every scheduled task's age against its allowance, by host then name: `[{"instance", "name", "age_ratio"}]`. `name` is the `task` label in title case (`dev_checkouts_sync` → `Dev Checkouts Sync`), and an `age_ratio` below 1 is on time. |
-| `GET /api/generations` | **Needs a token.** Every NixOS host's booted and current system, by host, from herald's `nixos_system_info`: `[{"instance", "booted_is_current", "booted_generation", "current_generation", "booted_version", "current_version", "booted_system", "current_system"}]`. |
+| `GET /api/generations` | **Needs a token.** Every NixOS host's booted and current system, by host, from herald's `nixos_system_info` (the newest series per host, via `timestamp()`): `[{"instance", "booted_is_current", "booted_generation", "current_generation", "booted_version", "current_version", "booted_system", "current_system"}]`. |
 | `GET /api/public/openapi.json` | The OpenAPI 3.1 contract for every endpoint operator uses. The same document is checked in as `openapi.json`; see [Contract](#contract). |
 | `GET /api/whoami` | **Needs a token.** Who the token says you are: `{"subject", "username", "name", "email", "groups"}`. |
 | `GET /.well-known/oauth-protected-resource` | Standard OAuth metadata (RFC 9728), naming Authentik as the token issuer. Spring Security always serves it. |
@@ -55,7 +55,7 @@ A missing or invalid token gets `401` with a `WWW-Authenticate: Bearer` challeng
 
 A public check is a Gatus endpoint labelled `slo_public="true"` (see [contracts](../../docs/contracts.md#gatus-slo-labels)). Every 30 seconds watchman runs two queries:
 - `gatus_results_endpoint_success{slo_public="true"}` for each check's current result;
-- `homelab_slo_1h` for its success ratio over the last hour.
+- `last_over_time(homelab_slo_1h[10m])` for its success ratio over the last hour (see [Querying Prometheus](#querying-prometheus)).
 
 It then answers from memory:
 
@@ -65,13 +65,13 @@ It then answers from memory:
 | `unstable` | The current result passed, but the hourly ratio is below 1. |
 | `healthy` | The current result passed, and the hour was clean (or has no data yet). |
 
-If a refresh fails, watchman keeps serving the previous states and logs a warning.
+If a refresh fails, watchman keeps serving the previous states and logs a warning. It does the same through a single empty result, so the public status page is never blank for one refresh.
 
 ### SLO status
 
 Every 5 minutes, since the data only moves daily, watchman reads:
 - the public checks and their `slo_*` labels, from `gatus_results_endpoint_success{slo_public="true"}`;
-- each check's 28-day success ratio, from `homelab_slo_28d`;
+- each check's 28-day success ratio, from `last_over_time(homelab_slo_28d[10m])`;
 - a daily success ratio for the last 28 days, from a range query over `gatus_results_total` with a one-day step.
 
 Each entry looks like this:
@@ -117,7 +117,15 @@ A host checked in both groups keeps whichever result Prometheus returns last. Mi
 
 ### Refreshing
 
-Every view is a `CachedView`. It's fetched in the background, served from memory, and keeps its previous data if a refresh fails. Hosts, scrape targets, alerts, certificates, tasks and generations refresh every 30 seconds, like live status. Values that aren't numbers (`NaN`, infinities) are served as `null`.
+Every view is a `CachedView`. It's fetched in the background, served from memory, and keeps its previous data if a refresh fails. Live status and SLO status also keep it through a single empty result. Hosts, scrape targets, alerts, certificates, tasks and generations refresh every 30 seconds, like live status. Values that aren't numbers (`NaN`, infinities) are served as `null`.
+
+### Querying Prometheus
+
+Every instant query is sent with `lookback_delta=1m`, rather than Prometheus's default of 5 minutes. Some series stop without being marked stale: a renamed target, or herald's `nixos_system_info` after a castor reboot or switch, because Prometheus restarted with it. With the default, those series would stay in results for 5 minutes, as duplicate or ghost rows. One minute is four 15-second scrapes.
+
+Because of that lookback:
+- **Anything watchman reads must update at least once a minute.** The `homelab.slo` recording rules run every 5 minutes, so watchman reads them with `last_over_time(…[10m])`, which spans two runs. That also covers the second or so of each run when the old sample has left the window and the new one isn't written yet.
+- **Generations also keep only the newest series per host,** from `timestamp(nixos_system_info)`. A castor switch restarts Prometheus within seconds while changing herald's labels, so the old series is still inside even a 1-minute window.
 
 ## Configuration
 
@@ -131,6 +139,7 @@ Every view is a `CachedView`. It's fetched in the background, served from memory
 | `ALERTMANAGER_URL` | `https://alertmanager.nixos.allanshomelab.com` | Alertmanager base URL. |
 | `WATCHMAN_ALERTMANAGER_TIMEOUT` | `10s` | Connect and read timeout for each Alertmanager request. |
 | `WATCHMAN_PROMETHEUS_TIMEOUT` | `10s` | Connect and read timeout for each Prometheus query. |
+| `WATCHMAN_PROMETHEUS_LOOKBACK_DELTA` | `1m` | How far back instant queries look for a series' latest sample (see [Querying Prometheus](#querying-prometheus)). |
 | `WATCHMAN_LIVE_STATUS_REFRESH_INTERVAL` | `30s` | How often live status is refreshed. |
 | `WATCHMAN_SLO_STATUS_REFRESH_INTERVAL` | `5m` | How often SLO status is refreshed. |
 | `WATCHMAN_ALERTS_REFRESH_INTERVAL`, `WATCHMAN_HOSTS_REFRESH_INTERVAL`, `WATCHMAN_SCRAPE_TARGETS_REFRESH_INTERVAL`, `WATCHMAN_CERTIFICATES_REFRESH_INTERVAL`, `WATCHMAN_TASKS_REFRESH_INTERVAL`, `WATCHMAN_GENERATIONS_REFRESH_INTERVAL` | `30s` | How often each of those views is refreshed. |

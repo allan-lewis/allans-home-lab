@@ -56,4 +56,45 @@ class CachedViewTests {
 
     assertThat(view.current()).containsExactly("a");
   }
+
+  @Test
+  void byDefaultAnEmptyResultReplacesTheData() {
+    var results = new ArrayList<List<String>>(List.of(List.of("a"), List.of()));
+    var view = new CachedView<>("test", () -> results.removeFirst());
+
+    view.refresh();
+    view.refresh();
+
+    assertThat(view.current()).isEmpty();
+  }
+
+  @Test
+  void holdingKeepsThePreviousDataThroughOneEmptyResult() {
+    var results =
+        new ArrayList<List<String>>(List.of(List.of("a"), List.of(), List.of("b"), List.of()));
+    var view = new CachedView<>("test", () -> results.removeFirst(), true);
+
+    view.refresh();
+    view.refresh();
+    assertThat(view.current()).containsExactly("a");
+
+    view.refresh();
+    assertThat(view.current()).containsExactly("b");
+
+    // Held again: the earlier hold ended when "b" arrived.
+    view.refresh();
+    assertThat(view.current()).containsExactly("b");
+  }
+
+  @Test
+  void holdingAcceptsAnEmptyResultTwiceInARow() {
+    var results = new ArrayList<List<String>>(List.of(List.of("a"), List.of(), List.of()));
+    var view = new CachedView<>("test", () -> results.removeFirst(), true);
+
+    view.refresh();
+    view.refresh();
+    view.refresh();
+
+    assertThat(view.current()).isEmpty();
+  }
 }

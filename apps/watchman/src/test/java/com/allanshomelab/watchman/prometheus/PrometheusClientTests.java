@@ -28,7 +28,7 @@ class PrometheusClientTests {
   void setUp() {
     var builder = RestClient.builder().baseUrl("http://prometheus.test");
     server = MockRestServiceServer.bindTo(builder).build();
-    client = new PrometheusClient(builder.build());
+    client = new PrometheusClient(builder.build(), Duration.ofMinutes(1));
   }
 
   @Test
@@ -113,5 +113,21 @@ class PrometheusClientTests {
                 MediaType.APPLICATION_JSON));
 
     assertThatThrownBy(() -> client.query("up{")).isInstanceOf(PrometheusException.class);
+  }
+
+  @Test
+  void instantQueriesSendTheLookback() {
+    server
+        .expect(method(HttpMethod.GET))
+        .andExpect(queryParam("lookback_delta", "60s"))
+        .andRespond(
+            withSuccess(
+                """
+                {"status":"success","data":{"resultType":"vector","result":[]}}
+                """,
+                MediaType.APPLICATION_JSON));
+
+    assertThat(client.query("up")).isEmpty();
+    server.verify();
   }
 }

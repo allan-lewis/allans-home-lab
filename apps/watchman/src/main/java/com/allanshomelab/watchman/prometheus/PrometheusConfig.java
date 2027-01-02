@@ -16,6 +16,6 @@ class PrometheusConfig {
 
     var restClient =
         builder.baseUrl(properties.url().toString()).requestFactory(requestFactory).build();
-    return new PrometheusClient(restClient);
+    return new PrometheusClient(restClient, properties.lookbackDelta());
   }
 }
