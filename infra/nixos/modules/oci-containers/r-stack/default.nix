@@ -134,7 +134,7 @@
   };
 
   virtualisation.oci-containers.containers.sonarr = {
-    image = "ghcr.io/linuxserver/sonarr:4.0.20@sha256:edf01b3173778d3c5ab75b40ad6952d752d08f1bcb12baeb3517a2de0c33cb37";
+    image = "ghcr.io/linuxserver/sonarr:4.0.20@sha256:5186c45d7d37ff0cc4bdc7c313b27f272a301fb263f8595453c0fdc337b7a9a0";
 
     autoStart = true;
 
