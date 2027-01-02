@@ -111,7 +111,7 @@ groups:
 
       - alert: PrometheusTargetDown
         expr: |
-          max_over_time(up{job!="todo"}[5m]) == 0
+          max_over_time(up[5m]) == 0
         for: 5m
         labels:
           severity: critical
