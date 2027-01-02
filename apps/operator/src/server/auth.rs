@@ -14,6 +14,7 @@ use openidconnect::{
     core::{CoreAuthenticationFlow, CoreClient, CoreProviderMetadata, CoreTokenResponse},
 };
 
+use oauth2_reqwest::ReqwestClient;
 use tower_sessions::Session;
 
 use super::{
@@ -87,17 +88,15 @@ fn internal_error(message: impl std::fmt::Display) -> (StatusCode, String) {
     )
 }
 
-fn http_client() -> Result<reqwest::Client, reqwest::Error> {
+fn http_client() -> Result<ReqwestClient, reqwest::Error> {
     // No redirects, as the openidconnect crate requires against SSRF.
     reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .build()
+        .map(ReqwestClient::from)
 }
 
-async fn oidc_client(
-    state: &AppState,
-    http_client: &reqwest::Client,
-) -> Result<OidcClient, String> {
+async fn oidc_client(state: &AppState, http_client: &ReqwestClient) -> Result<OidcClient, String> {
     let provider_metadata = CoreProviderMetadata::discover_async(
         IssuerUrl::new(state.config.auth.issuer_url.clone()).map_err(|e| e.to_string())?,
         http_client,
