@@ -11,13 +11,20 @@ import org.springframework.web.client.RestClientException;
 public class PrometheusClient {
 
   private final RestClient restClient;
+  private final String lookbackDelta;
 
-  public PrometheusClient(RestClient restClient) {
+  /**
+   * @param lookbackDelta sent with every instant query as {@code lookback_delta} (see {@link
+   *     PrometheusProperties#lookbackDelta()})
+   */
+  public PrometheusClient(RestClient restClient, Duration lookbackDelta) {
     this.restClient = restClient;
+    this.lookbackDelta = lookbackDelta.toSeconds() + "s";
   }
 
   /**
-   * Runs an instant query and returns one sample per series.
+   * Runs an instant query and returns one sample per series. Series whose latest sample is older
+   * than the lookback are left out.
    *
    * @throws PrometheusException if Prometheus can't be reached, or answers with an error
    */
@@ -29,8 +36,12 @@ public class PrometheusClient {
               .get()
               // A URI template variable, so PromQL's braces and quotes get encoded rather than
               // read as template syntax.
-              .uri(
-                  builder -> builder.path("/api/v1/query").queryParam("query", "{q}").build(promql))
+              .uri(builder ->
+                  builder
+                      .path("/api/v1/query")
+                      .queryParam("query", "{q}")
+                      .queryParam("lookback_delta", lookbackDelta)
+                      .build(promql))
               .retrieve()
               .body(QueryResponse.class);
     } catch (RestClientException e) {

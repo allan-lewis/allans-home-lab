@@ -8,7 +8,7 @@ plugins {
 
 group = "com.allanshomelab"
 // The release version. A watchman/vX.Y.Z tag must match it (docs/releasing.md).
-version = "1.1.0"
+version = "1.1.1"
 
 java {
     toolchain {

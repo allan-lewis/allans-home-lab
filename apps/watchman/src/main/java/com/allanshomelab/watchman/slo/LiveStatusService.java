@@ -17,10 +17,12 @@ import org.springframework.stereotype.Service;
 public final class LiveStatusService {
 
   static final String CURRENT_QUERY = PublicChecks.QUERY;
-  static final String HOURLY_QUERY = "homelab_slo_1h";
+  // A recording rule evaluated every 5m: see SloStatusService.HEADLINE_QUERY.
+  static final String HOURLY_QUERY = "last_over_time(homelab_slo_1h[10m])";
 
   private final PrometheusClient prometheus;
-  private final CachedView<LiveCheckStatus> view = new CachedView<>("live status", this::fetch);
+  private final CachedView<LiveCheckStatus> view =
+      new CachedView<>("live status", this::fetch, true);
 
   public LiveStatusService(PrometheusClient prometheus) {
     this.prometheus = prometheus;

@@ -169,4 +169,23 @@ class SloStatusServiceTests {
 
     assertThat(service.current()).extracting(SloCheckStatus::key).containsExactly(GRAFANA);
   }
+
+  @Test
+  void readsTheHeadlineRuleOverTwoRunsSoItsTimingDoesntMatter() {
+    assertThat(HEADLINE_QUERY).isEqualTo("last_over_time(homelab_slo_28d[10m])");
+  }
+
+  @Test
+  void aRefreshInTheRecordingRuleGapKeepsThePreviousStatuses() {
+    publicChecks(Map.of("key", AUTHENTIK, "slo_name", "Authentik"));
+    when(prometheus.query(HEADLINE_QUERY))
+        .thenReturn(List.of(headline(AUTHENTIK, "authentik", "Sites", "0.9993")));
+    service.refresh();
+
+    // The gap: the public checks are all there, but the headline query finds nothing.
+    when(prometheus.query(HEADLINE_QUERY)).thenReturn(List.of());
+    service.refresh();
+
+    assertThat(service.current()).extracting(SloCheckStatus::key).containsExactly(AUTHENTIK);
+  }
 }

@@ -18,15 +18,29 @@ public final class CachedView<T> {
 
   private final String name;
   private final Supplier<List<T>> fetch;
+  private final boolean holdOneEmpty;
   private final AtomicReference<List<T>> data = new AtomicReference<>(List.of());
+  private boolean heldEmpty;
 
   /**
    * @param name what the view is, for logs
    * @param fetch reads the view from its source; may throw {@link DataSourceException}
    */
   public CachedView(String name, Supplier<List<T>> fetch) {
+    this(name, fetch, false);
+  }
+
+  /**
+   * @param name what the view is, for logs
+   * @param fetch reads the view from its source; may throw {@link DataSourceException}
+   * @param holdOneEmpty if an empty result follows a non-empty one, keep the previous data for that
+   *     one refresh; an empty result twice in a row is accepted. For views that should never be
+   *     briefly empty, such as the public status page.
+   */
+  public CachedView(String name, Supplier<List<T>> fetch, boolean holdOneEmpty) {
     this.name = name;
     this.fetch = fetch;
+    this.holdOneEmpty = holdOneEmpty;
   }
 
   /** The most recent data. Empty until the first refresh succeeds. */
@@ -34,10 +48,19 @@ public final class CachedView<T> {
     return data.get();
   }
 
-  /** Re-reads the source. On failure, keeps the previous data. */
-  public void refresh() {
+  /** Re-reads the source. On failure, keeps the previous data. Refreshes run one at a time. */
+  public synchronized void refresh() {
     try {
       var fresh = List.copyOf(fetch.get());
+      if (holdOneEmpty && fresh.isEmpty() && !current().isEmpty() && !heldEmpty) {
+        heldEmpty = true;
+        log.warn(
+            "{} refresh found nothing, keeping the previous {} entries until the next one",
+            name,
+            current().size());
+        return;
+      }
+      heldEmpty = false;
       var previous = data.getAndSet(fresh);
       log.info("{} refreshed: {} entries (was {})", name, fresh.size(), previous.size());
     } catch (DataSourceException e) {

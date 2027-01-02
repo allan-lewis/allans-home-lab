@@ -3,7 +3,7 @@
   "info" : {
     "description" : "The homelab's API. Everything under /api/public needs no token; every other call needs an Authentik access token for operator's application, from a member of homelab-operators.",
     "title" : "watchman",
-    "version" : "1.1.0"
+    "version" : "1.1.1"
   },
   "servers" : [ {
     "url" : "/"
