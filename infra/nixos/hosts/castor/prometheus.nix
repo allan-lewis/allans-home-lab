@@ -77,11 +77,10 @@ in
     }
 
     {
-      job_name = "todo";
+      job_name = "windows-exporter";
       static_configs = [
         {
-          # windows_exporter's default port. It isn't installed yet, so this
-          # target is down; the todo job keeps that from alerting.
+          # windows_exporter on the Windows 11 PC, on its default port.
           targets = [ "algol.ip.allanshomelab.com:9182" ];
           labels.__meta_friendly_instance = "algol";
         }
