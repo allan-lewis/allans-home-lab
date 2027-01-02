@@ -8,15 +8,24 @@
     "description": "Weekly PR refreshing lock files (Cargo.lock, .terraform.lock.hcl), so in-range updates that no manifest bump would trigger still arrive. Go modules have no lock file maintenance; go.sum follows go.mod bumps.",
     "enabled": true
   },
+  "packageRules": [
+    {
+      "description": "wasm-bindgen's crates (wasm-bindgen, js-sys, web-sys, wasm-bindgen-futures, ...) pin each other to exact versions. Renovate updates a lock file one crate at a time, so each step breaks a sibling's pin: the artifact update fails and the branch is never created. Leave their in-range updates to weekly lock file maintenance, whose full cargo update moves them together.",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["wasm-bindgen", "/^wasm-bindgen-/", "js-sys", "web-sys"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "enabled": false
+    }
+  ],
   "kubernetes": {
-    "fileMatch": ["\\.yaml$"]
+    "managerFilePatterns": ["/\\.yaml$/"]
   },
   "docker-compose": {
-    "fileMatch": [
-      "docker-compose\\.ya?ml$",
-      "docker-compose\\.ya?ml\\.j2$",
-      "compose\\.yaml\\.j2$",
-      "compose\\.yaml$"
+    "managerFilePatterns": [
+      "/docker-compose\\.ya?ml$/",
+      "/docker-compose\\.ya?ml\\.j2$/",
+      "/compose\\.yaml\\.j2$/",
+      "/compose\\.yaml$/"
     ]
   },
   "customManagers": [
